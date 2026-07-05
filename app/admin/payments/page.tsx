@@ -1,0 +1,177 @@
+import { CreditCard, IndianRupee, RotateCcw, Clock } from "lucide-react";
+import { dbConnect } from "@/lib/db";
+import { Purchase } from "@/models/Purchase";
+import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/Card";
+import { Avatar } from "@/components/ui/Avatar";
+import { Pill } from "@/components/ui/Badge";
+import { TableWrap, Table, Th, Td } from "@/components/ui/Table";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { formatINR, formatUSD, formatDate } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
+
+const STATUS_TONE = {
+  completed: "green",
+  created: "amber",
+  failed: "red",
+  refunded: "blue",
+} as const;
+
+const STATUS_LABEL = {
+  completed: "Paid",
+  created: "Pending",
+  failed: "Failed",
+  refunded: "Refunded",
+} as const;
+
+export default async function AdminPaymentsPage() {
+  await dbConnect();
+
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+  const [agg, purchases] = await Promise.all([
+    Purchase.aggregate([
+      {
+        $group: {
+          _id: "$status",
+          inr: { $sum: "$amountINR" },
+          count: { $sum: 1 },
+          thisMonth: {
+            $sum: {
+              $cond: [{ $gte: ["$createdAt", monthStart] }, "$amountINR", 0],
+            },
+          },
+        },
+      },
+    ]),
+    Purchase.find()
+      .sort({ createdAt: -1 })
+      .limit(200)
+      .populate("userId", "name email")
+      .populate("courseId", "title"),
+  ]);
+
+  const completed = agg.find((a) => a._id === "completed");
+  const pending = agg.find((a) => a._id === "created");
+  const refunded = agg.find((a) => a._id === "refunded");
+
+  const kpis = [
+    {
+      label: "Revenue This Month",
+      value: formatINR(completed?.thisMonth ?? 0),
+      icon: <IndianRupee size={16} />,
+      bg: "bg-wa-green-soft text-wa-green-dark",
+    },
+    {
+      label: "Pending Checkouts",
+      value: String(pending?.count ?? 0),
+      icon: <Clock size={16} />,
+      bg: "bg-[#fdf1dd] text-[#b07a1e]",
+    },
+    {
+      label: "Refunded",
+      value: String(refunded?.count ?? 0),
+      icon: <RotateCcw size={16} />,
+      bg: "bg-[#fbe7e6] text-[#b0413e]",
+    },
+  ];
+
+  return (
+    <div>
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {kpis.map((k) => (
+          <Card key={k.label} className="p-4">
+            <span
+              className={`mb-2.5 flex size-8 items-center justify-center rounded-[9px] ${k.bg}`}
+            >
+              {k.icon}
+            </span>
+            <p className="text-[19px] font-bold leading-tight text-navy">
+              {k.value}
+            </p>
+            <p className="text-[11.5px] text-ink-muted">{k.label}</p>
+          </Card>
+        ))}
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>All Transactions</CardTitle>
+        </CardHeader>
+        <CardBody>
+          {purchases.length === 0 ? (
+            <EmptyState
+              icon={<CreditCard size={28} />}
+              title="No transactions yet"
+              description="PayPal purchases will appear here."
+              className="border-0"
+            />
+          ) : (
+            <TableWrap>
+              <Table>
+                <thead>
+                  <tr>
+                    <Th>Student</Th>
+                    <Th>Course</Th>
+                    <Th>Amount (INR)</Th>
+                    <Th>Charged (USD)</Th>
+                    <Th>Status</Th>
+                    <Th>Date</Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {purchases.map((p) => (
+                    <tr key={String(p._id)}>
+                      <Td>
+                        <span className="flex items-center gap-2.5">
+                          <Avatar
+                            name={p.userId?.name ?? "?"}
+                            size="sm"
+                            tone="soft"
+                          />
+                          <span>
+                            <span className="block text-[13px] font-semibold text-navy">
+                              {p.userId?.name ?? "Deleted user"}
+                            </span>
+                            <span className="text-[11.5px] text-ink-muted">
+                              {p.payerEmail ?? p.userId?.email ?? ""}
+                            </span>
+                          </span>
+                        </span>
+                      </Td>
+                      <Td className="text-[13px]">
+                        {p.courseId?.title ?? "Deleted course"}
+                      </Td>
+                      <Td className="font-semibold text-navy">
+                        {formatINR(p.amountINR)}
+                      </Td>
+                      <Td className="text-[12.5px] text-ink-muted">
+                        {formatUSD(p.amountUSD)} @ {p.fxRate}
+                      </Td>
+                      <Td>
+                        <Pill
+                          tone={
+                            STATUS_TONE[p.status as keyof typeof STATUS_TONE] ??
+                            "gray"
+                          }
+                        >
+                          {STATUS_LABEL[
+                            p.status as keyof typeof STATUS_LABEL
+                          ] ?? p.status}
+                        </Pill>
+                      </Td>
+                      <Td className="text-[12.5px] text-ink-muted">
+                        {formatDate(p.createdAt)}
+                      </Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </TableWrap>
+          )}
+        </CardBody>
+      </Card>
+    </div>
+  );
+}
