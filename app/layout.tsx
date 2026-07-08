@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Rubik } from "next/font/google";
 import { SessionProvider } from "next-auth/react";
+import ContentProtection from "@/components/ContentProtection";
 import "./globals.css";
 
 const rubik = Rubik({
@@ -25,6 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${rubik.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans">
+        <ContentProtection />
         <SessionProvider>{children}</SessionProvider>
       </body>
     </html>
