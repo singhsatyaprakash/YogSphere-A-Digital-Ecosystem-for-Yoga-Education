@@ -89,8 +89,8 @@ export function AuthForm({
         ))}
       </div>
 
-      <h2 className="mb-1 text-xl font-bold text-navy">
-        {tab === "login" ? "Welcome back 🙏" : "Start Your Journey"}
+      <h2 className="mb-1 font-serif text-[26px] font-medium text-navy">
+        {tab === "login" ? "Welcome back" : "Start Your Journey"}
       </h2>
       <p className="mb-5 text-[13px] text-ink-muted">
         {tab === "login"

@@ -1,116 +1,130 @@
-import { Play, CheckCircle2, Trophy } from "lucide-react";
+import Image from "next/image";
+import { CheckCircle2 } from "lucide-react";
+import { LANDING_IMAGES } from "@/lib/landing-images";
+import { OmMark, Mandala, LotusMark, MountainDivider } from "./Motifs";
+import { Reveal } from "./Reveal";
 
 const STATS = [
   { value: "3,000+", label: "Alumni Worldwide" },
   { value: "15+", label: "Years Teaching" },
-  { value: "71%", label: "Course Completion" },
-  { value: "4.9★", label: "Student Rating" },
+  { value: "40+", label: "Countries" },
+  { value: "4.9", label: "Student Rating" },
 ];
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden bg-[linear-gradient(160deg,#1a2b4a_0%,#22355c_55%,#2a3f68_100%)] pb-[90px] pt-[76px] text-white">
-      {/* plum glow */}
-      <div className="pointer-events-none absolute -right-20 -top-20 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(115,72,117,0.20),transparent_70%)]" />
+    <section className="relative overflow-hidden bg-linen">
+      {/* soft plum wash + faint mandala */}
+      <div className="pointer-events-none absolute -left-24 top-10 size-[380px] rounded-full bg-[radial-gradient(circle,rgba(115,72,117,0.10),transparent_70%)]" />
+      <div className="pointer-events-none absolute -right-16 -top-10 size-[340px] rounded-full bg-[radial-gradient(circle,rgba(200,155,60,0.10),transparent_70%)]" />
+      <Mandala className="pointer-events-none absolute -right-20 top-24 hidden h-[360px] w-[360px] text-plum/[0.06] lg:block" />
 
-      <div className="mx-auto grid max-w-[1180px] items-center gap-14 px-5 md:px-8 lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="relative mx-auto grid max-w-[1180px] items-center gap-16 px-5 pb-28 pt-20 md:px-8 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
-          <span className="mb-5 inline-flex items-center gap-1.5 rounded-[20px] bg-white/10 px-3.5 py-1.5 text-[12px] font-semibold">
-            🕉️ Yoga Alliance Certified · Rishikesh, India
+          <span className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-plum/15 bg-white/60 px-4 py-2 text-[12.5px] font-medium tracking-wide text-plum-dark backdrop-blur-sm">
+            <OmMark className="h-4 w-4 text-plum" />
+            Yoga Alliance Certified · Rishikesh, India
           </span>
-          <h1 className="mb-4 text-[32px] font-bold leading-[1.15] tracking-tight md:text-[43px]">
-            Become a Certified Yoga Teacher,{" "}
-            <span className="text-plum">Anywhere in the World.</span>
+          <h1 className="mb-5 font-serif text-[44px] font-medium leading-[1.08] tracking-tight text-navy md:text-[60px]">
+            Become a Certified
+            <br />
+            Yoga Teacher,{" "}
+            <span className="italic text-plum">wherever you are.</span>
           </h1>
-          <p className="mb-7 max-w-[480px] text-[15px] leading-relaxed text-[#c3cadd]">
+          <p className="mb-9 max-w-[470px] text-[15.5px] leading-[1.75] text-ink-soft">
             Authentic teacher training from Hari Om Yoga Vidya School,
             Rishikesh — recorded courses taught by real Himalayan teachers,
-            with certification that studios worldwide recognize.
+            with certification that studios worldwide recognise.
           </p>
-          <div className="mb-10 flex flex-wrap gap-3.5">
+          <div className="mb-12 flex flex-wrap items-center gap-4">
             <a
               href="#courses"
-              className="inline-flex items-center justify-center rounded-[10px] bg-plum px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-px hover:bg-plum-dark"
+              className="inline-flex items-center justify-center rounded-full bg-plum px-7 py-3.5 text-[14px] font-semibold text-white shadow-[0_10px_30px_-8px_rgba(115,72,117,0.55)] transition-all hover:-translate-y-0.5 hover:bg-plum-dark"
             >
               Explore Courses
             </a>
             <a
               href="#how"
-              className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-white/30 px-6 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-px hover:border-white/60"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-navy/20 px-7 py-3.5 text-[14px] font-semibold text-navy transition-all hover:-translate-y-0.5 hover:border-plum hover:text-plum-dark"
             >
-              <Play size={15} className="fill-current" /> How It Works
+              How It Works
             </a>
           </div>
-          <div className="flex flex-wrap gap-6 md:gap-0">
+          <div className="grid grid-cols-4">
             {STATS.map((s, i) => (
               <div
                 key={s.label}
                 className={
                   i === 0
-                    ? "md:pr-7"
-                    : "md:border-l md:border-white/15 md:px-7"
+                    ? "pr-3 md:pr-6"
+                    : "border-l border-sand px-3 md:px-6"
                 }
               >
-                <p className="text-2xl font-bold">{s.value}</p>
-                <p className="text-[11.5px] text-[#a9b1c8]">{s.label}</p>
+                <p className="font-serif text-[24px] font-semibold leading-none text-plum md:text-[30px]">
+                  {s.value}
+                </p>
+                <p className="mt-1.5 text-[10.5px] leading-tight tracking-wide text-ink-muted md:text-[12px]">
+                  {s.label}
+                </p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Visual */}
-        <div className="relative hidden lg:block">
-          <div className="rounded-[20px] border border-white/15 bg-white/8 p-4 backdrop-blur-sm">
-            <div className="flex aspect-[4/3] items-center justify-center rounded-[14px] bg-[linear-gradient(135deg,#0e1626,#1a2b4a_60%,#5c3a5e)]">
-              <span className="flex size-16 items-center justify-center rounded-full border border-white/40 bg-white/15 backdrop-blur-sm">
-                <Play size={22} className="ml-1 fill-white text-white" />
-              </span>
-            </div>
+        {/* Visual — real photo in an organic frame */}
+        <Reveal className="relative hidden lg:block" delay={120}>
+          <div className="relative overflow-hidden rounded-[28px] rounded-tr-[110px] border border-white/60 shadow-card-lg">
+            <Image
+              src={LANDING_IMAGES.hero.src}
+              alt={LANDING_IMAGES.hero.alt}
+              width={720}
+              height={860}
+              priority
+              className="h-[520px] w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-linear-to-t from-navy/25 via-transparent to-transparent" />
           </div>
-          <div className="absolute -bottom-5 -left-6 flex items-center gap-3 rounded-[14px] bg-white px-4 py-3 text-navy shadow-card-lg">
-            <span className="flex size-9 items-center justify-center rounded-[9px] bg-wa-green-soft">
-              <CheckCircle2 size={18} className="text-wa-green-dark" />
+          {/* floating trust card */}
+          <div className="absolute -bottom-6 -left-6 flex items-center gap-3 rounded-2xl border border-sand bg-white/95 px-5 py-3.5 shadow-card-lg backdrop-blur-sm">
+            <span className="flex size-10 items-center justify-center rounded-full bg-sage-soft">
+              <CheckCircle2 size={19} className="text-sage" />
             </span>
             <span>
-              <p className="text-[12.5px] font-bold">Learn at Your Pace</p>
+              <p className="text-[13px] font-bold text-navy">Learn at Your Pace</p>
               <p className="text-[11px] text-ink-muted">
                 Lifetime access · All devices
               </p>
             </span>
           </div>
-          <div className="absolute -right-4 -top-5 flex items-center gap-3 rounded-[14px] bg-white px-4 py-3 text-navy shadow-card-lg">
-            <span className="flex size-9 items-center justify-center rounded-[9px] bg-plum-soft">
-              <Trophy size={18} className="text-plum-dark" />
-            </span>
-            <span>
-              <p className="text-[12.5px] font-bold">312 Certified</p>
-              <p className="text-[11px] text-ink-muted">This Year</p>
-            </span>
-          </div>
-        </div>
+          {/* lotus accent */}
+          <span className="absolute -right-4 -top-5 flex size-14 items-center justify-center rounded-full border border-gold/30 bg-white/95 shadow-card">
+            <LotusMark className="h-7 w-7 text-plum" />
+          </span>
+        </Reveal>
       </div>
+
+      {/* mountain silhouette footer */}
+      <MountainDivider className="block h-[70px] w-full text-cream md:h-[90px]" />
     </section>
   );
 }
 
 export function TrustBar() {
   const items = [
-    <>🏅 Yoga Alliance Registered School (RYS 200)</>,
-    <>
-      <span className="text-plum">★★★★★</span> 4.9/5 from 340+ student
-      reviews
-    </>,
-    <>🌍 Students from 40+ countries</>,
-    <>📍 Rooted in Tapovan, Rishikesh since 2011</>,
+    "Yoga Alliance Registered School · RYS 200",
+    "4.9 / 5 from 340+ student reviews",
+    "Students from 40+ countries",
+    "Rooted in Tapovan, Rishikesh since 2011",
   ];
   return (
-    <div className="border-b border-sand bg-white py-[22px]">
-      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-center gap-x-10 gap-y-3 px-5 md:justify-between md:px-8">
+    <div className="border-b border-sand bg-cream py-6">
+      <div className="mx-auto flex max-w-[1180px] flex-nowrap items-center justify-between gap-5 overflow-x-auto px-5 md:px-8">
         {items.map((item, i) => (
           <span
             key={i}
-            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-navy"
+            className="inline-flex items-center gap-2 whitespace-nowrap text-[12.5px] font-medium text-ink-soft"
           >
+            <LotusMark className="h-3.5 w-4 shrink-0 text-gold" strokeWidth={1.6} />
             {item}
           </span>
         ))}
