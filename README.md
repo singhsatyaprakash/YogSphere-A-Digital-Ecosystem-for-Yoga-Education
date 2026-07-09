@@ -10,7 +10,7 @@ Online learning platform for **Hari Om Yoga Vidya School, Rishikesh**. Students 
 - **Mongoose / MongoDB** (all app data)
 - **WordPress** (video storage only — media library via REST API + Application Password)
 - **PayPal** (prices shown in INR, charged in USD via configurable FX rate)
-- Rubik font, saffron `#e8861a` / navy `#1a2b4a` theme
+- Rubik font, plum `#734875` / gold `#c89b3c` / navy `#1a2b4a` theme
 
 ## Areas
 

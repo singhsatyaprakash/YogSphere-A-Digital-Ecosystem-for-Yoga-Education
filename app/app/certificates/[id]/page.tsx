@@ -52,10 +52,10 @@ export default async function CertificateSheetPage({
       </div>
 
       {/* Certificate sheet */}
-      <div className="rounded-[4px] border-[3px] border-saffron bg-white p-2 shadow-card-lg">
+      <div className="rounded-[4px] border-[3px] border-plum bg-white p-2 shadow-card-lg">
         <div className="border border-sand px-8 py-12 text-center md:px-16">
           <p className="mb-1 text-[20px] font-bold text-navy">
-            Hari Om <span className="text-saffron">Online</span>
+            Hari Om <span className="text-plum">Online</span>
           </p>
           <p className="mb-8 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-muted">
             {settings.schoolName} · Tapovan, Rishikesh
@@ -64,7 +64,7 @@ export default async function CertificateSheetPage({
           <p className="mb-2 text-[13px] uppercase tracking-[0.25em] text-ink-muted">
             Certificate of Completion
           </p>
-          <div className="mx-auto mb-8 h-[2.5px] w-24 bg-saffron" />
+          <div className="mx-auto mb-8 h-[2.5px] w-24 bg-plum" />
 
           <p className="mb-2 text-[13px] text-ink-muted">This certifies that</p>
           <p className="mb-2 text-[32px] font-bold text-navy">
@@ -73,7 +73,7 @@ export default async function CertificateSheetPage({
           <p className="mb-1 text-[13px] text-ink-muted">
             has successfully completed the
           </p>
-          <p className="mb-8 text-[19px] font-bold text-saffron-dark">
+          <p className="mb-8 text-[19px] font-bold text-plum-dark">
             {course.title}
           </p>
 

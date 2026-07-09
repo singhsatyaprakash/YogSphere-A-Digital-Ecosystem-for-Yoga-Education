@@ -53,7 +53,7 @@ export function Shell({
     <div className="flex h-full flex-col overflow-y-auto bg-navy px-[18px] py-[26px]">
       <Link href="/" className="mb-8 block px-2">
         <span className="text-[19px] font-bold text-white">
-          Hari Om <span className="text-saffron">Online</span>
+          Hari Om <span className="text-plum">Online</span>
         </span>
         <span className="mt-0.5 block text-[10.5px] font-medium uppercase tracking-[0.14em] text-white/45">
           {brandSubtitle}
@@ -77,7 +77,7 @@ export function Shell({
                     className={cn(
                       "flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[13.5px] font-medium transition-colors",
                       active
-                        ? "bg-saffron text-white"
+                        ? "bg-plum text-white"
                         : "text-white/70 hover:bg-white/8 hover:text-white"
                     )}
                   >
@@ -148,7 +148,7 @@ export function Shell({
               <span className="relative flex size-[38px] items-center justify-center rounded-full bg-navy-soft text-navy">
                 <Bell size={17} />
               </span>
-              <Avatar name={userName} tone="saffron" />
+              <Avatar name={userName} tone="plum" />
             </div>
           </header>
 

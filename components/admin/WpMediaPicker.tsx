@@ -118,7 +118,7 @@ function BrowseTab({
                     title: item.title,
                   })
                 }
-                className="flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-sand bg-white px-3.5 py-3 text-left transition-colors hover:border-saffron/60 hover:bg-saffron-soft/30"
+                className="flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-sand bg-white px-3.5 py-3 text-left transition-colors hover:border-plum/60 hover:bg-plum-soft/30"
               >
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-navy-soft text-navy">
                   <Film size={16} />
@@ -210,9 +210,9 @@ export function WpMediaPicker({
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
-            className="flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-[14px] border-2 border-dashed border-sand bg-cream/50 px-6 py-12 text-center transition-colors hover:border-saffron/60 disabled:opacity-60"
+            className="flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-[14px] border-2 border-dashed border-sand bg-cream/50 px-6 py-12 text-center transition-colors hover:border-plum/60 disabled:opacity-60"
           >
-            <UploadCloud size={32} className="text-saffron" />
+            <UploadCloud size={32} className="text-plum" />
             <span className="text-[14px] font-semibold text-navy">
               {uploading
                 ? "Uploading to WordPress…"

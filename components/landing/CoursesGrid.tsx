@@ -15,7 +15,7 @@ function CourseCard({ course, popular }: { course: CourseCardData; popular?: boo
           {course.level ?? course.title}
         </span>
         {popular && (
-          <span className="absolute right-3 top-3 rounded-[20px] bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-saffron-dark">
+          <span className="absolute right-3 top-3 rounded-[20px] bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-plum-dark">
             Most Popular
           </span>
         )}

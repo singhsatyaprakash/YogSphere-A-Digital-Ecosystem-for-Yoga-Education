@@ -9,7 +9,7 @@ export function SectionHead({
 }) {
   return (
     <div className="mx-auto mb-12 max-w-[620px] text-center">
-      <span className="mb-3 inline-block rounded-[20px] bg-saffron-soft px-3.5 py-1.5 text-[11.5px] font-bold uppercase tracking-wide text-saffron-dark">
+      <span className="mb-3 inline-block rounded-[20px] bg-plum-soft px-3.5 py-1.5 text-[11.5px] font-bold uppercase tracking-wide text-plum-dark">
         {badge}
       </span>
       <h2 className="mb-3 text-[26px] font-bold tracking-tight text-navy md:text-[32px]">

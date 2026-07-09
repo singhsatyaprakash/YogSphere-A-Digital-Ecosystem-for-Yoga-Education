@@ -23,7 +23,7 @@ export function Navbar() {
     <header className="sticky top-0 z-50 border-b border-sand bg-cream/90 backdrop-blur-[10px]">
       <div className="mx-auto flex max-w-[1180px] items-center justify-between px-5 py-4 md:px-8">
         <Link href="/" className="text-[21px] font-bold text-navy">
-          Hari Om <span className="text-saffron">Online</span>
+          Hari Om <span className="text-plum">Online</span>
         </Link>
 
         <nav className="hidden items-center gap-7 lg:flex">
@@ -31,7 +31,7 @@ export function Navbar() {
             <a
               key={l.href}
               href={l.href}
-              className="text-[13.5px] font-semibold text-ink-soft transition-colors hover:text-saffron-dark"
+              className="text-[13.5px] font-semibold text-ink-soft transition-colors hover:text-plum-dark"
             >
               {l.label}
             </a>

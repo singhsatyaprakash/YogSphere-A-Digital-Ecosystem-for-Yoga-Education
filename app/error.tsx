@@ -10,7 +10,7 @@ export default function GlobalError({
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-cream px-4 text-center">
       <p className="mb-2 text-[19px] font-bold text-navy">
-        Hari Om <span className="text-saffron">Online</span>
+        Hari Om <span className="text-plum">Online</span>
       </p>
       <h1 className="mb-2 text-[22px] font-bold text-navy">
         Something went wrong
@@ -23,7 +23,7 @@ export default function GlobalError({
       <button
         type="button"
         onClick={reset}
-        className="cursor-pointer rounded-[10px] bg-saffron px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-saffron-dark"
+        className="cursor-pointer rounded-[10px] bg-plum px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-plum-dark"
       >
         Try Again
       </button>

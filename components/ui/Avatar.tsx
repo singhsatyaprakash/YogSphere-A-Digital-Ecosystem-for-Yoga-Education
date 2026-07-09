@@ -15,7 +15,7 @@ export function Avatar({
 }: {
   name: string;
   size?: keyof typeof sizeMap;
-  tone?: "navy" | "saffron" | "soft";
+  tone?: "navy" | "plum" | "soft";
   className?: string;
 }) {
   return (
@@ -24,7 +24,7 @@ export function Avatar({
         "inline-flex shrink-0 items-center justify-center rounded-full font-semibold",
         sizeMap[size],
         tone === "navy" && "bg-navy text-white",
-        tone === "saffron" && "bg-saffron text-white",
+        tone === "plum" && "bg-plum text-white",
         tone === "soft" && "bg-navy-soft text-navy",
         className
       )}

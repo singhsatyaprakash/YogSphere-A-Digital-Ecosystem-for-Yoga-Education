@@ -53,7 +53,7 @@ export function RevenueChart({ data }: { data: RevenuePoint[] }) {
             {data.map((entry) => (
               <Cell
                 key={entry.month}
-                fill={entry.current ? "#1a2b4a" : "#e8861a"}
+                fill={entry.current ? "#1a2b4a" : "#734875"}
               />
             ))}
           </Bar>

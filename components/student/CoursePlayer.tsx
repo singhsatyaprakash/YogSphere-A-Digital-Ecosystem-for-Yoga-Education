@@ -109,8 +109,8 @@ export function CoursePlayer({
       {/* Left: player + lesson info */}
       <div>
         {!owned && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-saffron/40 bg-saffron-soft px-4 py-3">
-            <p className="text-[13px] font-medium text-saffron-dark">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-plum/40 bg-plum-soft px-4 py-3">
+            <p className="text-[13px] font-medium text-plum-dark">
               You&apos;re watching a free preview. Purchase the course to
               unlock all {course.totalLessons} lessons.
             </p>
@@ -242,7 +242,7 @@ export function CoursePlayer({
                               className={cn(
                                 "flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2.5 text-left text-[13px] transition-colors",
                                 isCurrent
-                                  ? "bg-saffron-soft font-semibold text-saffron-dark"
+                                  ? "bg-plum-soft font-semibold text-plum-dark"
                                   : locked
                                     ? "cursor-not-allowed text-ink-muted/50"
                                     : "cursor-pointer text-ink-soft hover:bg-cream"
@@ -258,7 +258,7 @@ export function CoursePlayer({
                               ) : isCurrent ? (
                                 <PlayCircle
                                   size={16}
-                                  className="shrink-0 text-saffron"
+                                  className="shrink-0 text-plum"
                                 />
                               ) : (
                                 <Circle

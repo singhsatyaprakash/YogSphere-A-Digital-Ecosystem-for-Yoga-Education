@@ -11,13 +11,13 @@ const INSTRUCTORS = [
   {
     name: "Yogini Pooja Ji",
     role: "Meditation & Pranayama Lead",
-    gradient: "saffron",
+    gradient: "plum",
     text: "Specialist in breathwork and meditation, known for making subtle practices accessible to everyone.",
   },
   {
     name: "Yogi Abhishek Negi Ji",
     role: "Advanced YTTC Instructor",
-    gradient: "purple",
+    gradient: "gold",
     text: "Leads the advanced training tracks with a focus on strong practice and confident teaching.",
   },
 ];
@@ -44,7 +44,7 @@ export function Instructors() {
                 {initials(p.name)}
               </span>
               <h3 className="text-[16px] font-bold text-navy">{p.name}</h3>
-              <p className="mb-3 text-[12.5px] font-semibold text-saffron-dark">
+              <p className="mb-3 text-[12.5px] font-semibold text-plum-dark">
                 {p.role}
               </p>
               <p className="text-[13px] leading-relaxed text-ink-muted">

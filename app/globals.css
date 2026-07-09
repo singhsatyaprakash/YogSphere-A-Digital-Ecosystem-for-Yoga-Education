@@ -1,9 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-saffron: #e8861a;
-  --color-saffron-dark: #c96f0f;
-  --color-saffron-soft: #fdecd9;
+  /* Primary — plum (from logo) */
+  --color-plum: #734875;
+  --color-plum-dark: #5c3a5e;
+  --color-plum-soft: #f2e9f3;
+  /* Secondary — muted gold */
+  --color-gold: #c89b3c;
+  --color-gold-dark: #a67d26;
+  --color-gold-soft: #f7efd9;
   --color-navy: #1a2b4a;
   --color-navy-light: #26395e;
   --color-navy-soft: #eef1f6;

@@ -35,7 +35,7 @@ export function HowItWorks() {
               <span
                 className={cn(
                   "mx-auto mb-4 flex size-[46px] items-center justify-center rounded-full text-lg font-bold text-white",
-                  i % 2 === 0 ? "bg-navy" : "bg-saffron"
+                  i % 2 === 0 ? "bg-navy" : "bg-plum"
                 )}
               >
                 {i + 1}

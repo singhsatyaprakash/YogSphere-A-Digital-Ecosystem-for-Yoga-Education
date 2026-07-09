@@ -35,7 +35,7 @@ export function Testimonials() {
             key={s.name}
             className="flex flex-col rounded-[16px] border border-sand bg-white p-6 shadow-card"
           >
-            <span className="mb-3 text-[15px] tracking-wide text-saffron">
+            <span className="mb-3 text-[15px] tracking-wide text-plum">
               ★★★★★
             </span>
             <p className="mb-5 flex-1 text-[13.5px] italic leading-relaxed text-ink-soft">

@@ -40,8 +40,8 @@ export function formatDuration(totalSec: number) {
 /** Gradient presets from the mockups, keyed for course thumbnails. */
 export const THUMB_GRADIENTS: Record<string, string> = {
   navy: "linear-gradient(135deg,#1a2b4a,#2f4776)",
-  saffron: "linear-gradient(135deg,#e8861a,#f3a94f)",
-  purple: "linear-gradient(135deg,#7b3fc4,#a878e0)",
+  plum: "linear-gradient(135deg,#734875,#9a6b9c)",
+  gold: "linear-gradient(135deg,#c89b3c,#dcb968)",
   blue: "linear-gradient(135deg,#1e6fb8,#57a4dd)",
   terracotta: "linear-gradient(135deg,#c15a2f,#e0885c)",
 };

@@ -129,7 +129,7 @@ const courseDefs = [
     durationLabel: "8 Weeks · Recorded",
     priceINR: 45000,
     compareAtPriceINR: 55000,
-    thumbnail: "saffron",
+    thumbnail: "plum",
     order: 1,
     instructor: { name: "Yogi Pramod Sahoo", title: "Senior Instructor" },
     features: [
@@ -155,7 +155,7 @@ const courseDefs = [
     level: "300-Hr",
     durationLabel: "12 Weeks · Recorded",
     priceINR: 65000,
-    thumbnail: "purple",
+    thumbnail: "gold",
     order: 2,
     instructor: { name: "Yogi Abhishek Negi Ji", title: "Advanced YTTC Instructor" },
     features: [

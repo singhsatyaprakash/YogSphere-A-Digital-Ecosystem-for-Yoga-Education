@@ -81,7 +81,7 @@ export function AnnouncementsView({
       <Card className="self-start">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Megaphone size={16} className="text-saffron" /> New Announcement
+            <Megaphone size={16} className="text-plum" /> New Announcement
           </CardTitle>
         </CardHeader>
         <CardBody>
@@ -125,7 +125,7 @@ export function AnnouncementsView({
                 type="checkbox"
                 checked={pinned}
                 onChange={(e) => setPinned(e.target.checked)}
-                className="size-3.5 accent-saffron"
+                className="size-3.5 accent-plum"
               />
               Pin to top of student dashboard
             </label>
@@ -154,7 +154,7 @@ export function AnnouncementsView({
               >
                 <div className="min-w-0">
                   <div className="mb-0.5 flex items-center gap-2">
-                    {a.pinned && <Pin size={13} className="shrink-0 text-saffron" />}
+                    {a.pinned && <Pin size={13} className="shrink-0 text-plum" />}
                     <p className="truncate text-[13.5px] font-bold text-navy">
                       {a.title}
                     </p>

@@ -52,7 +52,7 @@ export default async function CommunityPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Megaphone size={16} className="text-saffron" /> Announcements
+            <Megaphone size={16} className="text-plum" /> Announcements
           </CardTitle>
         </CardHeader>
         <CardBody className="space-y-5">
@@ -68,7 +68,7 @@ export default async function CommunityPage() {
                 className="border-b border-sand pb-5 last:border-0 last:pb-0"
               >
                 <div className="mb-1 flex items-center gap-2">
-                  {a.pinned && <Pin size={13} className="text-saffron" />}
+                  {a.pinned && <Pin size={13} className="text-plum" />}
                   <p className="text-[14.5px] font-bold text-navy">{a.title}</p>
                 </div>
                 <p className="mb-1.5 whitespace-pre-line text-[13.5px] leading-relaxed text-ink-soft">

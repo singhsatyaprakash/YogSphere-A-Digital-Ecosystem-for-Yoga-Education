@@ -6,7 +6,7 @@ export function CtaBanner() {
   const { openAuth } = useAuthModal();
   return (
     <section className="mx-auto max-w-[1180px] px-5 py-[78px] md:px-8">
-      <div className="rounded-[24px] bg-[linear-gradient(120deg,#e8861a,#c96f0f)] px-8 py-14 text-center text-white">
+      <div className="rounded-[24px] bg-[linear-gradient(120deg,#734875,#5c3a5e)] px-8 py-14 text-center text-white">
         <h2 className="mb-3 text-[26px] font-bold tracking-tight md:text-[32px]">
           Your Yoga Teaching Journey Starts Today.
         </h2>
@@ -17,7 +17,7 @@ export function CtaBanner() {
         <button
           type="button"
           onClick={() => openAuth("signup")}
-          className="cursor-pointer rounded-[10px] bg-white px-7 py-3 text-sm font-bold text-saffron-dark transition-all hover:-translate-y-px hover:bg-cream"
+          className="cursor-pointer rounded-[10px] bg-white px-7 py-3 text-sm font-bold text-plum-dark transition-all hover:-translate-y-px hover:bg-cream"
         >
           Enroll Now →
         </button>

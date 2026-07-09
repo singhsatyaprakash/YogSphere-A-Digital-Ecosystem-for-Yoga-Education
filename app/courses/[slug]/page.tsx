@@ -162,14 +162,14 @@ export default async function CourseDetailPage({
                         {lesson.isFreePreview ? (
                           <PlayCircle
                             size={16}
-                            className="shrink-0 text-saffron"
+                            className="shrink-0 text-plum"
                           />
                         ) : (
                           <Lock size={14} className="shrink-0 text-ink-muted/60" />
                         )}
                         <span className="flex-1">{lesson.title}</span>
                         {lesson.isFreePreview && (
-                          <span className="rounded-[20px] bg-saffron-soft px-2 py-0.5 text-[10px] font-bold uppercase text-saffron-dark">
+                          <span className="rounded-[20px] bg-plum-soft px-2 py-0.5 text-[10px] font-bold uppercase text-plum-dark">
                             Free Preview
                           </span>
                         )}
@@ -230,7 +230,7 @@ export default async function CourseDetailPage({
                     </p>
                     <Link
                       href={`/login?callbackUrl=/courses/${course.slug}`}
-                      className="block w-full rounded-[10px] bg-saffron py-3 text-center text-sm font-bold text-white transition-colors hover:bg-saffron-dark"
+                      className="block w-full rounded-[10px] bg-plum py-3 text-center text-sm font-bold text-white transition-colors hover:bg-plum-dark"
                     >
                       Log in to Enroll
                     </Link>
@@ -238,7 +238,7 @@ export default async function CourseDetailPage({
                       New here?{" "}
                       <Link
                         href={`/login?tab=signup&callbackUrl=/courses/${course.slug}`}
-                        className="font-semibold text-saffron-dark hover:underline"
+                        className="font-semibold text-plum-dark hover:underline"
                       >
                         Create an account
                       </Link>

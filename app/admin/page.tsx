@@ -106,7 +106,7 @@ export default async function AdminOverviewPage() {
       label: "Total Revenue",
       value: formatINR(totalRevenue),
       icon: <TrendingUp size={16} />,
-      bg: "bg-saffron-soft text-saffron-dark",
+      bg: "bg-plum-soft text-plum-dark",
     },
     {
       label: "Published Courses",
@@ -118,7 +118,7 @@ export default async function AdminOverviewPage() {
       label: "Pending Certificates",
       value: String(pendingCerts),
       icon: <Award size={16} />,
-      bg: "bg-[#eee3fb] text-[#7b3fc4]",
+      bg: "bg-gold-soft text-gold-dark",
     },
   ];
 
@@ -172,7 +172,7 @@ export default async function AdminOverviewPage() {
               <CardTitle>Recent Enrollments</CardTitle>
               <Link
                 href="/admin/payments"
-                className="text-[12.5px] font-semibold text-saffron-dark hover:underline"
+                className="text-[12.5px] font-semibold text-plum-dark hover:underline"
               >
                 All payments →
               </Link>
@@ -237,7 +237,7 @@ export default async function AdminOverviewPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <AlertCircle size={16} className="text-saffron" /> Needs Your
+                <AlertCircle size={16} className="text-plum" /> Needs Your
                 Attention
               </CardTitle>
             </CardHeader>

@@ -22,7 +22,7 @@ export function ProgressBar({
       <div
         className={cn(
           "h-full rounded-[20px] transition-all",
-          clamped >= 100 ? "bg-wa-green" : "bg-saffron"
+          clamped >= 100 ? "bg-wa-green" : "bg-plum"
         )}
         style={{ width: `${clamped}%` }}
       />

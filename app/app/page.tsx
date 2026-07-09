@@ -76,7 +76,7 @@ export default async function StudentDashboard() {
       label: "Courses Enrolled",
       value: enrolled.length,
       icon: <BookOpen size={17} />,
-      bg: "bg-saffron-soft text-saffron-dark",
+      bg: "bg-plum-soft text-plum-dark",
     },
     {
       label: "Lessons Completed",
@@ -94,7 +94,7 @@ export default async function StudentDashboard() {
       label: "Certificates",
       value: certCount,
       icon: <Award size={17} />,
-      bg: "bg-[#eee3fb] text-[#7b3fc4]",
+      bg: "bg-gold-soft text-gold-dark",
     },
   ];
 
@@ -140,7 +140,7 @@ export default async function StudentDashboard() {
               </h3>
               <Link
                 href="/app/courses"
-                className="text-[12.5px] font-semibold text-saffron-dark hover:underline"
+                className="text-[12.5px] font-semibold text-plum-dark hover:underline"
               >
                 View all →
               </Link>
@@ -246,7 +246,7 @@ export default async function StudentDashboard() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Megaphone size={16} className="text-saffron" /> Announcements
+                <Megaphone size={16} className="text-plum" /> Announcements
               </CardTitle>
             </CardHeader>
             <CardBody className="space-y-4">
@@ -274,7 +274,7 @@ export default async function StudentDashboard() {
               )}
               <Link
                 href="/app/community"
-                className="block text-[12.5px] font-semibold text-saffron-dark hover:underline"
+                className="block text-[12.5px] font-semibold text-plum-dark hover:underline"
               >
                 View all in Community →
               </Link>

@@ -40,7 +40,7 @@ export function Footer() {
         <div className="grid gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <p className="mb-3 text-[19px] font-bold text-white">
-              Hari Om <span className="text-saffron">Online</span>
+              Hari Om <span className="text-plum">Online</span>
             </p>
             <p className="mb-5 max-w-[300px] text-[13px] leading-relaxed">
               The online school of Hari Om Yoga Vidya School, Tapovan,
@@ -61,7 +61,7 @@ export function Footer() {
                   key={s.label}
                   href={s.href}
                   aria-label={s.label}
-                  className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-saffron"
+                  className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-plum"
                 >
                   {s.icon}
                 </a>
@@ -76,7 +76,7 @@ export function Footer() {
             <ul className="space-y-2.5 text-[13px]">
               {PROGRAMS.map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className="transition-colors hover:text-saffron">
+                  <Link href={l.href} className="transition-colors hover:text-plum">
                     {l.label}
                   </Link>
                 </li>
@@ -91,7 +91,7 @@ export function Footer() {
             <ul className="space-y-2.5 text-[13px]">
               {PLATFORM.map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className="transition-colors hover:text-saffron">
+                  <Link href={l.href} className="transition-colors hover:text-plum">
                     {l.label}
                   </Link>
                 </li>

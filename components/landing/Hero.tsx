@@ -10,8 +10,8 @@ const STATS = [
 export function Hero() {
   return (
     <section className="relative overflow-hidden bg-[linear-gradient(160deg,#1a2b4a_0%,#22355c_55%,#2a3f68_100%)] pb-[90px] pt-[76px] text-white">
-      {/* saffron glow */}
-      <div className="pointer-events-none absolute -right-20 -top-20 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(232,134,26,0.18),transparent_70%)]" />
+      {/* plum glow */}
+      <div className="pointer-events-none absolute -right-20 -top-20 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(115,72,117,0.20),transparent_70%)]" />
 
       <div className="mx-auto grid max-w-[1180px] items-center gap-14 px-5 md:px-8 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
@@ -20,7 +20,7 @@ export function Hero() {
           </span>
           <h1 className="mb-4 text-[32px] font-bold leading-[1.15] tracking-tight md:text-[43px]">
             Become a Certified Yoga Teacher,{" "}
-            <span className="text-saffron">Anywhere in the World.</span>
+            <span className="text-plum">Anywhere in the World.</span>
           </h1>
           <p className="mb-7 max-w-[480px] text-[15px] leading-relaxed text-[#c3cadd]">
             Authentic teacher training from Hari Om Yoga Vidya School,
@@ -30,7 +30,7 @@ export function Hero() {
           <div className="mb-10 flex flex-wrap gap-3.5">
             <a
               href="#courses"
-              className="inline-flex items-center justify-center rounded-[10px] bg-saffron px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-px hover:bg-saffron-dark"
+              className="inline-flex items-center justify-center rounded-[10px] bg-plum px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-px hover:bg-plum-dark"
             >
               Explore Courses
             </a>
@@ -61,7 +61,7 @@ export function Hero() {
         {/* Visual */}
         <div className="relative hidden lg:block">
           <div className="rounded-[20px] border border-white/15 bg-white/8 p-4 backdrop-blur-sm">
-            <div className="flex aspect-[4/3] items-center justify-center rounded-[14px] bg-[linear-gradient(135deg,#0e1626,#1a2b4a_60%,#c96f0f)]">
+            <div className="flex aspect-[4/3] items-center justify-center rounded-[14px] bg-[linear-gradient(135deg,#0e1626,#1a2b4a_60%,#5c3a5e)]">
               <span className="flex size-16 items-center justify-center rounded-full border border-white/40 bg-white/15 backdrop-blur-sm">
                 <Play size={22} className="ml-1 fill-white text-white" />
               </span>
@@ -79,8 +79,8 @@ export function Hero() {
             </span>
           </div>
           <div className="absolute -right-4 -top-5 flex items-center gap-3 rounded-[14px] bg-white px-4 py-3 text-navy shadow-card-lg">
-            <span className="flex size-9 items-center justify-center rounded-[9px] bg-saffron-soft">
-              <Trophy size={18} className="text-saffron-dark" />
+            <span className="flex size-9 items-center justify-center rounded-[9px] bg-plum-soft">
+              <Trophy size={18} className="text-plum-dark" />
             </span>
             <span>
               <p className="text-[12.5px] font-bold">312 Certified</p>
@@ -97,7 +97,7 @@ export function TrustBar() {
   const items = [
     <>🏅 Yoga Alliance Registered School (RYS 200)</>,
     <>
-      <span className="text-saffron">★★★★★</span> 4.9/5 from 340+ student
+      <span className="text-plum">★★★★★</span> 4.9/5 from 340+ student
       reviews
     </>,
     <>🌍 Students from 40+ countries</>,

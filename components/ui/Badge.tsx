@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils";
 import type { HTMLAttributes } from "react";
 
-type Tone = "green" | "saffron" | "purple" | "blue" | "terracotta" | "gray";
+type Tone = "green" | "plum" | "gold" | "blue" | "terracotta" | "gray";
 
 const tones: Record<Tone, string> = {
   green: "bg-[#e5f3ea] text-[#1f8b4c]",
-  saffron: "bg-saffron-soft text-saffron-dark",
-  purple: "bg-[#eee3fb] text-[#7b3fc4]",
+  plum: "bg-plum-soft text-plum-dark",
+  gold: "bg-gold-soft text-gold-dark",
   blue: "bg-[#e3f0fb] text-[#1e6fb8]",
   terracotta: "bg-[#fbe9e3] text-[#c15a2f]",
   gray: "bg-navy-soft text-ink-soft",
@@ -14,7 +14,7 @@ const tones: Record<Tone, string> = {
 
 /** Course category → badge tone (mirrors mockup badge colors). */
 export const CATEGORY_TONE: Record<string, Tone> = {
-  yttc: "saffron",
+  yttc: "plum",
   meditation: "blue",
   ayurveda: "terracotta",
 };

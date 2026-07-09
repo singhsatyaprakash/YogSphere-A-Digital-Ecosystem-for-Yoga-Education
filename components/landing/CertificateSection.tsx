@@ -12,9 +12,9 @@ export function CertificateSection() {
     <section className="border-y border-sand bg-white py-[78px]">
       <div className="mx-auto grid max-w-[1180px] items-center gap-12 px-5 md:px-8 lg:grid-cols-2">
         {/* Certificate visual */}
-        <div className="mx-auto w-full max-w-[440px] rounded-[16px] border-2 border-saffron-soft bg-white p-9 text-center shadow-card-lg">
-          <span className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-saffron-soft">
-            <GraduationCap size={28} className="text-saffron-dark" />
+        <div className="mx-auto w-full max-w-[440px] rounded-[16px] border-2 border-plum-soft bg-white p-9 text-center shadow-card-lg">
+          <span className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-plum-soft">
+            <GraduationCap size={28} className="text-plum-dark" />
           </span>
           <h3 className="mb-2 text-lg font-bold text-navy">
             Certificate of Completion
@@ -31,7 +31,7 @@ export function CertificateSection() {
         </div>
 
         <div>
-          <span className="mb-3 inline-block rounded-[20px] bg-saffron-soft px-3.5 py-1.5 text-[11.5px] font-bold uppercase tracking-wide text-saffron-dark">
+          <span className="mb-3 inline-block rounded-[20px] bg-plum-soft px-3.5 py-1.5 text-[11.5px] font-bold uppercase tracking-wide text-plum-dark">
             Real Accreditation
           </span>
           <h2 className="mb-4 text-[26px] font-bold tracking-tight text-navy md:text-[32px]">

@@ -69,14 +69,14 @@ export default async function CertificatesPage() {
             key={String(course._id)}
             className={`p-7 text-center ${
               earned
-                ? "border-2 border-saffron-soft"
+                ? "border-2 border-plum-soft"
                 : "border-dashed opacity-90"
             }`}
           >
             <span
               className={`mx-auto mb-4 flex size-16 items-center justify-center rounded-full ${
                 earned
-                  ? "bg-saffron-soft text-saffron-dark"
+                  ? "bg-plum-soft text-plum-dark"
                   : "bg-navy-soft text-ink-muted"
               }`}
             >

@@ -397,7 +397,7 @@ export function CourseBuilder({ course }: { course: AdminCourse }) {
                           isFreePreview: e.target.checked,
                         })
                       }
-                      className="size-3.5 accent-saffron"
+                      className="size-3.5 accent-plum"
                     />
                     Free preview
                   </label>
@@ -487,7 +487,7 @@ export function CourseBuilder({ course }: { course: AdminCourse }) {
                     ],
                   })
                 }
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-dashed border-sand py-2.5 text-[12.5px] font-semibold text-ink-muted transition-colors hover:border-saffron/60 hover:text-saffron-dark"
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-dashed border-sand py-2.5 text-[12.5px] font-semibold text-ink-muted transition-colors hover:border-plum/60 hover:text-plum-dark"
               >
                 <Plus size={14} /> Add Lesson
               </button>

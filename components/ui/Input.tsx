@@ -7,7 +7,7 @@ import type {
 } from "react";
 
 const fieldBase =
-  "w-full rounded-[9px] border border-sand bg-[#fdfcfa] px-3.5 py-2.5 text-[13.5px] text-ink outline-none transition-colors placeholder:text-ink-muted/70 focus:border-saffron focus:ring-2 focus:ring-saffron/20 disabled:opacity-60";
+  "w-full rounded-[9px] border border-sand bg-[#fdfcfa] px-3.5 py-2.5 text-[13.5px] text-ink outline-none transition-colors placeholder:text-ink-muted/70 focus:border-plum focus:ring-2 focus:ring-plum/20 disabled:opacity-60";
 
 export function Input({
   className,
