@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { dbConnect } from "@/lib/db";
 import { User } from "@/models/User";
+import { issueCode } from "@/lib/verification";
 
 const RegisterSchema = z.object({
   name: z.string().trim().min(2, "Name is too short").max(100),
@@ -43,7 +44,20 @@ export async function POST(request: Request) {
     email: email.toLowerCase(),
     passwordHash,
     role: "student",
+    provider: "credentials",
+    emailVerified: false,
   });
 
-  return NextResponse.json({ ok: true }, { status: 201 });
+  // Email the 6-digit code. If delivery fails, the account still exists and the
+  // user can retry from the "Resend code" affordance.
+  try {
+    await issueCode(email);
+  } catch (err) {
+    console.error("Failed to send verification email:", err);
+  }
+
+  return NextResponse.json(
+    { ok: true, requiresVerification: true },
+    { status: 201 }
+  );
 }

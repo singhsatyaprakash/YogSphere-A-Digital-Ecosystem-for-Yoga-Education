@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
@@ -8,6 +8,30 @@ import { Input, Field } from "@/components/ui/Input";
 import { cn } from "@/lib/utils";
 
 export type AuthTab = "login" | "signup";
+type View = "form" | "verify";
+
+function GoogleIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"
+      />
+      <path
+        fill="#34A853"
+        d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z"
+      />
+      <path
+        fill="#EA4335"
+        d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.47.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"
+      />
+    </svg>
+  );
+}
 
 export function AuthForm({
   initialTab = "login",
@@ -18,13 +42,24 @@ export function AuthForm({
   callbackUrl?: string;
   onSuccess?: () => void;
 }) {
+  const [view, setView] = useState<View>("form");
   const [tab, setTab] = useState<AuthTab>(initialTab);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
   const router = useRouter();
+
+  // Resend cooldown countdown.
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
 
   async function doLogin(loginEmail: string, loginPassword: string) {
     const res = await signIn("credentials", {
@@ -42,9 +77,19 @@ export function AuthForm({
     return true;
   }
 
+  async function requestCode(target: string) {
+    setCooldown(60);
+    await fetch("/api/auth/verify/resend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: target }),
+    }).catch(() => {});
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setInfo(null);
     setBusy(true);
     try {
       if (tab === "signup") {
@@ -53,9 +98,15 @@ export function AuthForm({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name, email, password }),
         });
+        const data = await res.json().catch(() => null);
         if (!res.ok) {
-          const data = await res.json().catch(() => null);
           setError(data?.error ?? "Registration failed");
+          return;
+        }
+        if (data?.requiresVerification) {
+          setView("verify");
+          setInfo(`We sent a 6-digit code to ${email}.`);
+          setCooldown(60); // register already sent a code
           return;
         }
       }
@@ -65,6 +116,126 @@ export function AuthForm({
     }
   }
 
+  async function handleVerify(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setInfo(null);
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setError(data?.error ?? "Verification failed");
+        return;
+      }
+      // Verified — log in if we have the password, else send them to login.
+      if (password) {
+        await doLogin(email, password);
+      } else {
+        setView("form");
+        setTab("login");
+        setCode("");
+        setInfo("Email verified. Please log in.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function openVerifyFromLogin() {
+    setError(null);
+    if (!email.trim()) {
+      setError("Enter your email first, then verify.");
+      return;
+    }
+    setView("verify");
+    setInfo(`We sent a 6-digit code to ${email}.`);
+    void requestCode(email);
+  }
+
+  async function handleGoogle() {
+    setError(null);
+    await signIn("google", { callbackUrl });
+  }
+
+  // ── Verify view ──────────────────────────────────────────────
+  if (view === "verify") {
+    return (
+      <div>
+        <h2 className="mb-1 font-serif text-[26px] font-medium text-navy">
+          Verify your email
+        </h2>
+        <p className="mb-5 text-[13px] text-ink-muted">
+          Enter the 6-digit code we emailed you. It expires in 10 minutes.
+        </p>
+
+        <form onSubmit={handleVerify} className="space-y-4">
+          <Field label="Verification code" htmlFor="auth-code">
+            <Input
+              id="auth-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              placeholder="000000"
+              className="text-center text-[22px] font-semibold tracking-[0.5em]"
+              required
+            />
+          </Field>
+
+          {info && (
+            <p className="rounded-[9px] bg-plum-soft px-3 py-2 text-[12.5px] font-medium text-plum-dark">
+              {info}
+            </p>
+          )}
+          {error && (
+            <p className="rounded-[9px] bg-[#fbe7e6] px-3 py-2 text-[12.5px] font-medium text-[#b0413e]">
+              {error}
+            </p>
+          )}
+
+          <Button
+            type="submit"
+            disabled={busy || code.length !== 6}
+            className="w-full"
+            size="lg"
+          >
+            {busy ? "Verifying…" : "Verify & Continue"}
+          </Button>
+        </form>
+
+        <div className="mt-4 flex items-center justify-between text-[12.5px]">
+          <button
+            type="button"
+            onClick={() => {
+              setView("form");
+              setError(null);
+              setInfo(null);
+              setCode("");
+            }}
+            className="cursor-pointer font-medium text-ink-muted hover:text-navy"
+          >
+            ← Back
+          </button>
+          <button
+            type="button"
+            disabled={cooldown > 0}
+            onClick={() => void requestCode(email)}
+            className="cursor-pointer font-semibold text-plum hover:text-plum-dark disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Login / Signup view ──────────────────────────────────────
   return (
     <div>
       {/* Tab switcher */}
@@ -76,6 +247,7 @@ export function AuthForm({
             onClick={() => {
               setTab(t);
               setError(null);
+              setInfo(null);
             }}
             className={cn(
               "flex-1 cursor-pointer rounded-[8px] py-2 text-[13px] font-semibold transition-all",
@@ -97,6 +269,26 @@ export function AuthForm({
           ? "Log in to continue your practice."
           : "Create your account to begin learning."}
       </p>
+
+      {/* Google */}
+      <Button
+        type="button"
+        variant="white"
+        size="lg"
+        onClick={handleGoogle}
+        className="w-full border border-sand"
+      >
+        <GoogleIcon />
+        Continue with Google
+      </Button>
+
+      <div className="my-5 flex items-center gap-3">
+        <span className="h-px flex-1 bg-sand" />
+        <span className="text-[11px] font-medium uppercase tracking-wide text-ink-muted">
+          or
+        </span>
+        <span className="h-px flex-1 bg-sand" />
+      </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {tab === "signup" && (
@@ -135,10 +327,24 @@ export function AuthForm({
           />
         </Field>
 
-        {error && (
-          <p className="rounded-[9px] bg-[#fbe7e6] px-3 py-2 text-[12.5px] font-medium text-[#b0413e]">
-            {error}
+        {info && (
+          <p className="rounded-[9px] bg-plum-soft px-3 py-2 text-[12.5px] font-medium text-plum-dark">
+            {info}
           </p>
+        )}
+        {error && (
+          <div className="rounded-[9px] bg-[#fbe7e6] px-3 py-2 text-[12.5px] font-medium text-[#b0413e]">
+            <p>{error}</p>
+            {tab === "login" && (
+              <button
+                type="button"
+                onClick={openVerifyFromLogin}
+                className="mt-1 cursor-pointer font-semibold text-plum underline hover:text-plum-dark"
+              >
+                Haven&apos;t verified your email? Verify now →
+              </button>
+            )}
+          </div>
         )}
 
         <Button type="submit" disabled={busy} className="w-full" size="lg">

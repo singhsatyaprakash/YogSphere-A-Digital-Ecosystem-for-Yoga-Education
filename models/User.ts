@@ -11,11 +11,20 @@ const UserSchema = new Schema(
       trim: true,
       index: true,
     },
-    passwordHash: { type: String, required: true },
+    // Optional: Google-only accounts have no password.
+    passwordHash: { type: String },
     role: {
       type: String,
       enum: ["student", "admin"],
       default: "student",
+    },
+    // Google sign-ins are auto-verified; credentials signups verify by emailed code.
+    emailVerified: { type: Boolean, default: false },
+    // How the account was created (informational).
+    provider: {
+      type: String,
+      enum: ["credentials", "google"],
+      default: "credentials",
     },
     phone: { type: String },
     avatarUrl: { type: String },

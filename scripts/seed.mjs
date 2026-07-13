@@ -26,7 +26,7 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   process.exit(1);
 }
 
-await mongoose.connect(MONGODB_URI);
+await mongoose.connect(MONGODB_URI, {dbName: "hariom_lms"});
 const db = mongoose.connection;
 const oid = () => new mongoose.Types.ObjectId();
 const now = new Date();
@@ -43,6 +43,9 @@ const adminRes = await users.updateOne(
       name: ADMIN_NAME || "Hari Om Admin",
       email: adminEmail,
       passwordHash,
+      provider: "credentials",
+      // Admin verifies on first login (emailed code) or via scripts/verify-user.mjs.
+      emailVerified: false,
       createdAt: now,
       updatedAt: now,
     },
