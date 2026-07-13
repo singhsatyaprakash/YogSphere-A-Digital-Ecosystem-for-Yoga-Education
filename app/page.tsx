@@ -12,6 +12,7 @@ import { CertificateSection } from "@/components/landing/CertificateSection";
 import { CtaBanner } from "@/components/landing/CtaBanner";
 import { Footer } from "@/components/landing/Footer";
 import { FloatingWhatsApp } from "@/components/landing/FloatingWhatsApp";
+import { CoursePromoPopup } from "@/components/landing/CoursePromoPopup";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,13 @@ async function getPublishedCourses(): Promise<CourseCardData[]> {
 export default async function LandingPage() {
   const courses = await getPublishedCourses();
 
+  // Pick a course to promote: prefer one on sale, then the popular 200-hour, else the first.
+  const promoCourse =
+    courses.find((c) => c.compareAtPriceUSD && c.compareAtPriceUSD > c.priceUSD) ??
+    courses.find((c) => c.slug === "200-hour-yttc") ??
+    courses[0] ??
+    null;
+
   return (
     <AuthModalProvider>
       <Navbar />
@@ -45,6 +53,7 @@ export default async function LandingPage() {
       </main>
       <Footer />
       <FloatingWhatsApp />
+      {promoCourse && <CoursePromoPopup course={promoCourse} />}
     </AuthModalProvider>
   );
 }
