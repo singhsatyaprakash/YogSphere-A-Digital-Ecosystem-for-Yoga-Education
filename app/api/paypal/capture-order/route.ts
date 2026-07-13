@@ -4,6 +4,7 @@ import { Course } from "@/models/Course";
 import { Purchase } from "@/models/Purchase";
 import { requireUser, errorResponse } from "@/lib/auth-helpers";
 import { capturePayPalOrder } from "@/lib/paypal";
+import { sendPurchaseConfirmationEmail } from "@/lib/email";
 
 export async function POST(request: Request) {
   try {
@@ -55,6 +56,20 @@ export async function POST(request: Request) {
     purchase.paypalCaptureId = result.captureId;
     purchase.payerEmail = result.payerEmail;
     await purchase.save();
+
+    // Best-effort confirmation email — never block the purchase on it.
+    if (user.email && course) {
+      try {
+        await sendPurchaseConfirmationEmail(user.email, {
+          name: user.name,
+          courseTitle: course.title,
+          amountINR: purchase.amountINR,
+          courseUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/app/courses/${course.slug}`,
+        });
+      } catch (err) {
+        console.error("Failed to send purchase confirmation email:", err);
+      }
+    }
 
     return NextResponse.json({ ok: true, courseSlug: course?.slug ?? null });
   } catch (err) {

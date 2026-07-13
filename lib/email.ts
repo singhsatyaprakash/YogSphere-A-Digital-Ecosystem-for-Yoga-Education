@@ -62,13 +62,11 @@ function codeEmailHtml(heading: string, intro: string, code: string) {
 </html>`;
 }
 
-/** Send a code email. Throws if Resend isn't configured or the send fails. */
-async function sendCodeEmail(opts: {
+/** Low-level send. Throws if Resend isn't configured or the send fails. */
+async function sendEmail(opts: {
   to: string;
   subject: string;
-  heading: string;
-  intro: string;
-  code: string;
+  html: string;
   text: string;
 }) {
   if (!resend) {
@@ -83,13 +81,30 @@ async function sendCodeEmail(opts: {
     from,
     to: opts.to,
     subject: opts.subject,
-    html: codeEmailHtml(opts.heading, opts.intro, opts.code),
+    html: opts.html,
     text: opts.text,
   });
 
   if (error) {
     throw new Error(`Resend failed: ${error.message}`);
   }
+}
+
+/** Send a code email. Throws if Resend isn't configured or the send fails. */
+async function sendCodeEmail(opts: {
+  to: string;
+  subject: string;
+  heading: string;
+  intro: string;
+  code: string;
+  text: string;
+}) {
+  await sendEmail({
+    to: opts.to,
+    subject: opts.subject,
+    html: codeEmailHtml(opts.heading, opts.intro, opts.code),
+    text: opts.text,
+  });
 }
 
 /** Send the 6-digit email-verification code. */
@@ -115,5 +130,91 @@ export async function sendPasswordResetEmail(to: string, code: string) {
       "We received a request to reset your password. Use the code below to set a new one.",
     code,
     text: `Your Hari Om password reset code is ${code}. It expires in 10 minutes.`,
+  });
+}
+
+function inr(amount: number) {
+  return `₹${new Intl.NumberFormat("en-IN").format(Math.round(amount))}`;
+}
+
+function purchaseEmailHtml(opts: {
+  name: string;
+  courseTitle: string;
+  amountINR: number;
+  courseUrl: string;
+}) {
+  return `<!doctype html>
+<html>
+  <body style="margin:0;padding:0;background:#f6f2f0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f2f0;padding:32px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(15,20,35,0.06);">
+            <tr>
+              <td style="background:${PLUM};padding:28px 32px;">
+                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hari Om Online</div>
+                <div style="color:#e9dcea;font-size:13px;margin-top:2px;">Yoga Vidya School</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:32px;">
+                <h1 style="margin:0 0 8px;font-size:20px;color:#2c2230;font-weight:600;">You're enrolled! 🎉</h1>
+                <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#6b6270;">
+                  Namaste ${opts.name}, thank you for your purchase. Your enrollment is confirmed and your course is ready.
+                </p>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf7fb;border:1px solid #efe6f0;border-radius:12px;margin:0 0 24px;">
+                  <tr>
+                    <td style="padding:16px 18px;">
+                      <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:#a49aa8;margin-bottom:4px;">Course</div>
+                      <div style="font-size:15px;font-weight:600;color:#2c2230;margin-bottom:12px;">${opts.courseTitle}</div>
+                      <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:#a49aa8;margin-bottom:4px;">Amount paid</div>
+                      <div style="font-size:15px;font-weight:600;color:${PLUM};">${inr(opts.amountINR)}</div>
+                    </td>
+                  </tr>
+                </table>
+                <div style="text-align:center;margin:0 0 8px;">
+                  <a href="${opts.courseUrl}" style="display:inline-block;background:${PLUM};color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 28px;border-radius:9px;">
+                    Start learning
+                  </a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 32px 28px;border-top:1px solid #f0eaf0;">
+                <p style="margin:0;font-size:12px;color:#a49aa8;">
+                  Hari Om Yoga Vidya School · <span style="color:${GOLD};">Hari Om</span> 🙏
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
+/**
+ * Confirm a completed course purchase / enrollment. Throws if Resend isn't
+ * configured or the send fails — callers should treat email as best-effort and
+ * not block the purchase on it.
+ */
+export async function sendPurchaseConfirmationEmail(
+  to: string,
+  opts: { name?: string | null; courseTitle: string; amountINR: number; courseUrl: string }
+) {
+  const name = opts.name?.trim() || "Yogi";
+  await sendEmail({
+    to,
+    subject: `You're enrolled in ${opts.courseTitle} — Hari Om Online`,
+    html: purchaseEmailHtml({
+      name,
+      courseTitle: opts.courseTitle,
+      amountINR: opts.amountINR,
+      courseUrl: opts.courseUrl,
+    }),
+    text: `Namaste ${name}, your enrollment in "${opts.courseTitle}" is confirmed. Amount paid: ${inr(
+      opts.amountINR
+    )}. Start learning: ${opts.courseUrl}`,
   });
 }

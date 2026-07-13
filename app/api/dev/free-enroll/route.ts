@@ -5,6 +5,7 @@ import { Course } from "@/models/Course";
 import { Purchase } from "@/models/Purchase";
 import { requireUser, errorResponse } from "@/lib/auth-helpers";
 import { getFxRate, inrToUsd } from "@/lib/fx";
+import { sendPurchaseConfirmationEmail } from "@/lib/email";
 
 /**
  * TEMPORARY: enroll in a course without paying, for testing.
@@ -49,6 +50,20 @@ export async function POST(request: Request) {
         status: "completed",
         method: "manual",
       });
+
+      // Best-effort confirmation email — never block enrollment on it.
+      if (user.email) {
+        try {
+          await sendPurchaseConfirmationEmail(user.email, {
+            name: user.name,
+            courseTitle: course.title,
+            amountINR: course.priceINR,
+            courseUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/app/courses/${course.slug}`,
+          });
+        } catch (err) {
+          console.error("Failed to send purchase confirmation email:", err);
+        }
+      }
     }
 
     return NextResponse.json({ courseSlug: course.slug });
