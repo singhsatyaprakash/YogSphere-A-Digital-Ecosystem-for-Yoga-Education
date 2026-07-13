@@ -94,10 +94,13 @@ export function MountainDivider({ ...props }: SVGProps<SVGSVGElement>) {
 
 /** A concentric mandala ring — faint, large, decorative background accent. */
 export function Mandala({ strokeWidth = 1, petals = 16, ...props }: SVGProps<SVGSVGElement> & { strokeWidth?: number; petals?: number }) {
+  // Round coordinates so server and client serialize identical strings
+  // (raw floats like 39.378221735089305 cause React hydration mismatches).
+  const round = (n: number) => Math.round(n * 1000) / 1000;
   const petalNodes = Array.from({ length: petals }, (_, i) => {
     const angle = (i / petals) * Math.PI * 2;
-    const x = 100 + Math.cos(angle) * 70;
-    const y = 100 + Math.sin(angle) * 70;
+    const x = round(100 + Math.cos(angle) * 70);
+    const y = round(100 + Math.sin(angle) * 70);
     return <circle key={i} cx={x} cy={y} r="10" />;
   });
   return (

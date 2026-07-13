@@ -17,7 +17,7 @@ export function Hero() {
       {/* soft plum wash + faint mandala */}
       <div className="pointer-events-none absolute -left-24 top-10 size-[380px] rounded-full bg-[radial-gradient(circle,rgba(115,72,117,0.10),transparent_70%)]" />
       <div className="pointer-events-none absolute -right-16 -top-10 size-[340px] rounded-full bg-[radial-gradient(circle,rgba(200,155,60,0.10),transparent_70%)]" />
-      <Mandala className="pointer-events-none absolute -right-20 top-24 hidden h-[360px] w-[360px] text-plum/[0.06] lg:block" />
+      <Mandala className="pointer-events-none absolute -right-20 top-24 hidden h-[360px] w-[360px] text-plum/6 lg:block" />
 
       <div className="relative mx-auto grid max-w-[1180px] items-center gap-16 px-5 pb-28 pt-20 md:px-8 lg:grid-cols-[1.05fr_0.95fr]">
         <div>

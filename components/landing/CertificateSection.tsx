@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { LotusMark, LeafSprig } from "./Motifs";
+import { LotusMark, LeafSprig, Mandala } from "./Motifs";
 import { Reveal } from "./Reveal";
 
 const CHECKLIST = [
@@ -11,8 +11,9 @@ const CHECKLIST = [
 
 export function CertificateSection() {
   return (
-    <section className="bg-white py-24">
-      <div className="mx-auto grid max-w-[1180px] items-center gap-14 px-5 md:px-8 lg:grid-cols-2">
+    <section className="relative overflow-hidden bg-white py-24">
+      <Mandala className="pointer-events-none absolute -right-28 top-8 h-96 w-96 text-gold/6" />
+      <div className="relative mx-auto grid max-w-[1180px] items-center gap-14 px-5 md:px-8 lg:grid-cols-2">
         {/* Certificate visual */}
         <Reveal className="relative mx-auto w-full max-w-[460px]">
           <div className="rounded-[20px] border border-gold/40 bg-linen p-2.5 shadow-card-lg">

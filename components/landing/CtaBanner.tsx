@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useAuthModal } from "./AuthModalProvider";
 import { LANDING_IMAGES } from "@/lib/landing-images";
-import { OmMark } from "./Motifs";
+import { OmMark, Mandala } from "./Motifs";
 
 export function CtaBanner() {
   const { openAuth } = useAuthModal();
@@ -19,6 +19,11 @@ export function CtaBanner() {
           className="object-cover"
         />
         <div className="absolute inset-0 bg-linear-to-br from-plum/90 via-plum/80 to-plum-dark/90" />
+        <Mandala className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 text-white/10" />
+        <Mandala
+          className="pointer-events-none absolute -bottom-24 -left-16 h-80 w-80 text-white/8"
+          petals={12}
+        />
 
         <div className="relative mx-auto max-w-[600px]">
           <OmMark className="mx-auto mb-6 h-10 w-10 text-gold" strokeWidth={1.4} />

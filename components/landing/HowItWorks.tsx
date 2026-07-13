@@ -1,5 +1,6 @@
 import { UserPlus, PlayCircle, Leaf, Award } from "lucide-react";
 import { SectionHead } from "./SectionHead";
+import { Mandala } from "./Motifs";
 import { Reveal } from "./Reveal";
 
 const STEPS = [
@@ -27,8 +28,13 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section id="how" className="scroll-mt-16 bg-white py-24">
-      <div className="mx-auto max-w-[1180px] px-5 md:px-8">
+    <section id="how" className="relative scroll-mt-16 overflow-hidden bg-white py-24">
+      <Mandala className="pointer-events-none absolute -left-28 -top-20 h-80 w-80 text-plum/5" />
+      <Mandala
+        className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 text-gold/5"
+        petals={12}
+      />
+      <div className="relative mx-auto max-w-[1180px] px-5 md:px-8">
         <SectionHead
           eyebrow="The Journey"
           title="How Hari Om Online Works"
