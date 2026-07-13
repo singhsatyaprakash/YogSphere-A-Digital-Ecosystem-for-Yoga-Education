@@ -11,6 +11,7 @@ import { Testimonials } from "@/components/landing/Testimonials";
 import { CertificateSection } from "@/components/landing/CertificateSection";
 import { CtaBanner } from "@/components/landing/CtaBanner";
 import { Footer } from "@/components/landing/Footer";
+import { FloatingWhatsApp } from "@/components/landing/FloatingWhatsApp";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,7 @@ export default async function LandingPage() {
         <CtaBanner />
       </main>
       <Footer />
+      <FloatingWhatsApp />
     </AuthModalProvider>
   );
 }
