@@ -20,7 +20,10 @@ export async function dbConnect() {
     throw new Error("MONGODB_URI is not set");
   }
   if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI, { bufferCommands: false });
+    cached.promise = mongoose.connect(MONGODB_URI, {
+      bufferCommands: false,
+      dbName: "hariom_lms"
+    });
   }
   try {
     cached.conn = await cached.promise;
