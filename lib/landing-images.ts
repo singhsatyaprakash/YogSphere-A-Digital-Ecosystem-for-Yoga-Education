@@ -26,9 +26,9 @@ export const LANDING_IMAGES = {
 
 /** Instructor portraits, keyed by slug used in Instructors.tsx. */
 export const INSTRUCTOR_IMAGES: Record<string, LandingImage> = {
-  "teacher-1": { src: "/images/teacher-1.jpg", alt: "Portrait of a senior yoga instructor" },
-  "teacher-2": { src: "/images/teacher-2.jpg", alt: "Portrait of a meditation and pranayama teacher" },
-  "teacher-3": { src: "/images/teacher-3.jpg", alt: "Portrait of an advanced yoga instructor" },
+  "teacher-1": { src: "/images/teachers/Yogi-Pramod-Sahoo.png", alt: "Yogi Pramod Sahoo" },
+  "teacher-2": { src: "/images/teachers/Yogi-Kusagra-img.webp", alt: "Yogi Kushagra" },
+  "teacher-3": { src: "/images/teachers/Yogi-Lakhi-Ram-img.webp", alt: "Yogi Lakhi Ram" },
 };
 
 /** Student portraits for testimonials. */

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { Menu, X, MessageCircle, ArrowRight } from "lucide-react";
@@ -60,18 +61,25 @@ export function Navbar() {
         )}
       >
         <div className="mx-auto flex max-w-[1180px] items-center justify-between px-5 py-3.5 md:px-8">
-          <Link href="/" className="group flex items-center gap-3">
-            <span className="flex size-11 items-center justify-center rounded-full bg-linear-to-br from-plum to-plum-dark text-white shadow-[0_8px_18px_-8px_rgba(115,72,117,0.7)] ring-1 ring-white/40 transition-transform duration-300 group-hover:scale-105">
-              <LotusMark className="h-6 w-7" />
-            </span>
-            <span className="leading-none">
-              <span className="block font-serif text-[23px] font-semibold tracking-tight text-navy">
-                Hari Om <span className="text-plum">Online</span>
-              </span>
-              <span className="mt-1 block text-[9.5px] font-medium uppercase tracking-[0.25em] text-gold-dark">
-                Yoga Vidya School · Rishikesh
-              </span>
-            </span>
+          <Link href="/" className="flex items-center" aria-label="Hari Om Yoga Vidya School — home">
+            {/* Mobile: full wide logo */}
+            <Image
+              src="/images/site-assets/mobile-logo.png"
+              alt="Hari Om Yoga Vidya School"
+              width={700}
+              height={225}
+              priority
+              className="h-11 w-auto md:hidden"
+            />
+            {/* Desktop: circular badge */}
+            <Image
+              src="/images/site-assets/desktop-logo.png"
+              alt="Hari Om Yoga Vidya School"
+              width={123}
+              height={123}
+              priority
+              className="hidden size-12 md:block"
+            />
           </Link>
 
           <nav className="hidden items-center gap-8 lg:flex">

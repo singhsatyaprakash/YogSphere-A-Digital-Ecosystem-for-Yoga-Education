@@ -3,24 +3,33 @@ import { SectionHead } from "./SectionHead";
 import { INSTRUCTOR_IMAGES } from "@/lib/landing-images";
 import { Reveal } from "./Reveal";
 
-const INSTRUCTORS = [
+type Instructor = {
+  name: string;
+  role: string;
+  photo: string;
+  text: string;
+  badge?: string;
+};
+
+const INSTRUCTORS: Instructor[] = [
   {
     name: "Yogi Pramod Sahoo",
-    role: "Senior Instructor · 100/200-Hr YTTC",
+    role: "Director",
     photo: "teacher-1",
-    text: "Over 15 years guiding students through classical Hatha and alignment-based practice in Rishikesh.",
+    text: "Pramod Ji, a seasoned yogi with over 7 years of dedicated practice in an ashram. He has taught yoga in various countries and is passionate about sharing the transformative power of yoga with his students. With a strong foundation in traditional yoga practices, he offers a holistic approach to yoga, combining ancient wisdom with modern techniques.",
   },
   {
-    name: "Yogini Pooja Ji",
-    role: "Meditation & Pranayama Lead",
+    name: "Yogi Kushagra",
+    role: "Kundalini",
+    badge: "Head Teacher",
     photo: "teacher-2",
-    text: "Specialist in breathwork and meditation, known for making subtle practices accessible to everyone.",
+    text: "Kushagra Ji, a seasoned yogi with over 6 years of experience, holds a Bachelor's and Master's degree in Yogic Science & DNYS. He is well-versed in Hatha Yoga, Kundalini, Pranayama, and Yog Therapy, drawing from both traditional and modern yogic practices.",
   },
   {
-    name: "Yogi Abhishek Negi Ji",
-    role: "Advanced YTTC Instructor",
+    name: "Yogi Lakhi Ram",
+    role: "Meditation, Pranayama",
     photo: "teacher-3",
-    text: "Leads the advanced training tracks with a focus on strong practice and confident teaching.",
+    text: "Lakhi Ram, hailing from a Himalayan village, has been practicing yoga since childhood. He learned from sages and has a deep understanding of Shatkarma, Asana, Pranayama, and Meditation. He is passionate about sharing his knowledge and experience with others.",
   },
 ];
 
@@ -51,6 +60,11 @@ export function Instructors() {
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-linear-to-t from-navy/40 to-transparent" />
+                  {p.badge && (
+                    <span className="absolute left-3 top-3 rounded-full bg-[#f6dccb] px-3 py-1 text-[11px] font-semibold text-[#b06740] shadow-sm">
+                      {p.badge}
+                    </span>
+                  )}
                 </div>
                 <div className="p-7">
                   <h3 className="font-serif text-[23px] font-medium leading-tight text-navy">
