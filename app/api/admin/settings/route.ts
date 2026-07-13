@@ -16,7 +16,6 @@ export async function GET() {
 }
 
 const UpdateSchema = z.object({
-  fxRateINRPerUSD: z.number().positive().optional(),
   schoolName: z.string().trim().max(200).optional(),
   supportEmail: z.string().trim().max(200).optional(),
   supportPhone: z.string().trim().max(50).optional(),

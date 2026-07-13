@@ -3,7 +3,7 @@ import {
   AlertCircle,
   Award,
   BookOpen,
-  IndianRupee,
+  DollarSign,
   TrendingUp,
   Users,
 } from "lucide-react";
@@ -17,7 +17,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Pill } from "@/components/ui/Badge";
 import { TableWrap, Table, Th, Td } from "@/components/ui/Table";
 import { RevenueChart, type RevenuePoint } from "@/components/admin/RevenueChart";
-import { formatINR, formatDate } from "@/lib/utils";
+import { formatUSD, formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -47,10 +47,10 @@ export default async function AdminOverviewPage() {
       {
         $group: {
           _id: null,
-          total: { $sum: "$amountINR" },
+          total: { $sum: "$amountUSD" },
           thisMonth: {
             $sum: {
-              $cond: [{ $gte: ["$createdAt", monthStart] }, "$amountINR", 0],
+              $cond: [{ $gte: ["$createdAt", monthStart] }, "$amountUSD", 0],
             },
           },
         },
@@ -61,7 +61,7 @@ export default async function AdminOverviewPage() {
       {
         $group: {
           _id: { y: { $year: "$createdAt" }, m: { $month: "$createdAt" } },
-          inr: { $sum: "$amountINR" },
+          usd: { $sum: "$amountUSD" },
         },
       },
     ]),
@@ -84,7 +84,7 @@ export default async function AdminOverviewPage() {
     );
     series.push({
       month: MONTHS[d.getMonth()],
-      inr: found?.inr ?? 0,
+      usd: found?.usd ?? 0,
       current: i === 0,
     });
   }
@@ -98,13 +98,13 @@ export default async function AdminOverviewPage() {
     },
     {
       label: "Revenue (This Month)",
-      value: formatINR(monthRevenue),
-      icon: <IndianRupee size={16} />,
+      value: formatUSD(monthRevenue),
+      icon: <DollarSign size={16} />,
       bg: "bg-wa-green-soft text-wa-green-dark",
     },
     {
       label: "Total Revenue",
-      value: formatINR(totalRevenue),
+      value: formatUSD(totalRevenue),
       icon: <TrendingUp size={16} />,
       bg: "bg-plum-soft text-plum-dark",
     },
@@ -217,7 +217,7 @@ export default async function AdminOverviewPage() {
                             {p.courseId?.title ?? "Deleted course"}
                           </Td>
                           <Td className="font-semibold text-navy">
-                            {formatINR(p.amountINR)}
+                            {formatUSD(p.amountUSD)}
                           </Td>
                           <Td className="text-[12.5px] text-ink-muted">
                             {formatDate(p.createdAt)}

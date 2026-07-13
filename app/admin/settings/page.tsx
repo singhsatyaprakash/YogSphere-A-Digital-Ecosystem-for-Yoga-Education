@@ -11,7 +11,6 @@ export default async function AdminSettingsPage() {
   return (
     <SettingsForm
       initial={{
-        fxRateINRPerUSD: s.fxRateINRPerUSD,
         schoolName: s.schoolName ?? "",
         supportEmail: s.supportEmail ?? "",
         supportPhone: s.supportPhone ?? "",

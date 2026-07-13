@@ -6,16 +6,14 @@ import {
   PayPalScriptProvider,
   PayPalButtons,
 } from "@paypal/react-paypal-js";
-import { formatINR, formatUSD } from "@/lib/utils";
+import { formatUSD } from "@/lib/utils";
 
 export function PayPalCheckout({
   courseId,
-  amountINR,
-  approxUSD,
+  amountUSD,
 }: {
   courseId: string;
-  amountINR: number;
-  approxUSD: number;
+  amountUSD: number;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [enrolling, setEnrolling] = useState(false);
@@ -81,8 +79,7 @@ export function PayPalCheckout({
   return (
     <div>
       <p className="mb-3 text-center text-[12px] text-ink-muted">
-        {formatINR(amountINR)} ≈ {formatUSD(approxUSD)} — charged in USD via
-        PayPal
+        {formatUSD(amountUSD)} — charged securely via PayPal
       </p>
       <PayPalScriptProvider options={{ clientId, currency: "USD" }}>
         <PayPalButtons

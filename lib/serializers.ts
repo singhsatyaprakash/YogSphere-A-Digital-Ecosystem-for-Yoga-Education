@@ -30,8 +30,8 @@ export interface PublicCourse {
   category: string;
   level?: string;
   durationLabel: string;
-  priceINR: number;
-  compareAtPriceINR?: number;
+  priceUSD: number;
+  compareAtPriceUSD?: number;
   thumbnail: string;
   features: string[];
   instructor: { name: string; title?: string };
@@ -54,8 +54,8 @@ export function serializeCourse(doc: any): PublicCourse {
     category: c.category,
     level: c.level ?? undefined,
     durationLabel: c.durationLabel ?? "",
-    priceINR: c.priceINR,
-    compareAtPriceINR: c.compareAtPriceINR ?? undefined,
+    priceUSD: c.priceUSD,
+    compareAtPriceUSD: c.compareAtPriceUSD ?? undefined,
     thumbnail: c.thumbnail ?? "navy",
     features: c.features ?? [],
     instructor: {

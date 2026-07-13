@@ -28,7 +28,7 @@ const CreateCourseSchema = z.object({
   category: z.enum(["yttc", "meditation", "ayurveda"]).default("yttc"),
   level: z.string().trim().max(50).optional(),
   durationLabel: z.string().trim().max(100).optional(),
-  priceINR: z.number().min(0),
+  priceUSD: z.number().min(0),
   thumbnail: z.string().trim().max(300).optional(),
 });
 

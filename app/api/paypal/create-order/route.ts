@@ -4,7 +4,6 @@ import { dbConnect } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { Purchase } from "@/models/Purchase";
 import { requireUser, errorResponse } from "@/lib/auth-helpers";
-import { getFxRate, inrToUsd } from "@/lib/fx";
 import { createPayPalOrder } from "@/lib/paypal";
 
 export async function POST(request: Request) {
@@ -34,22 +33,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const fxRate = await getFxRate();
-    const amountUSD = inrToUsd(course.priceINR, fxRate);
-
     // Purchase doc first — its id doubles as the PayPal idempotency key.
     const purchase = await Purchase.create({
       userId: user.id,
       courseId,
-      amountINR: course.priceINR,
-      amountUSD: Number(amountUSD),
-      fxRate,
+      amountUSD: course.priceUSD,
       status: "created",
       method: "paypal",
     });
 
     const order = await createPayPalOrder({
-      amountUSD,
+      amountUSD: course.priceUSD.toFixed(2),
       description: course.title,
       customId: String(course._id),
       requestId: String(purchase._id),
@@ -60,9 +54,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       orderId: order.id,
-      amountINR: course.priceINR,
-      amountUSD: Number(amountUSD),
-      fxRate,
+      amountUSD: course.priceUSD,
     });
   } catch (err) {
     return errorResponse(err);

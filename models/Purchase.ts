@@ -6,9 +6,7 @@ const PurchaseSchema = new Schema(
     courseId: { type: Schema.Types.ObjectId, ref: "Course", required: true },
     paypalOrderId: { type: String, unique: true, sparse: true },
     paypalCaptureId: { type: String },
-    amountINR: { type: Number, required: true },
     amountUSD: { type: Number, required: true },
-    fxRate: { type: Number, required: true },
     status: {
       type: String,
       enum: ["created", "completed", "failed", "refunded"],

@@ -13,8 +13,7 @@ import { dbConnect } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { Purchase } from "@/models/Purchase";
 import { serializeCourse } from "@/lib/serializers";
-import { getFxRate, inrToUsd } from "@/lib/fx";
-import { formatINR, formatDuration, thumbGradient, initials } from "@/lib/utils";
+import { formatUSD, formatDuration, thumbGradient, initials } from "@/lib/utils";
 import { AuthModalProvider } from "@/components/landing/AuthModalProvider";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
@@ -61,9 +60,6 @@ export default async function CourseDetailPage({
         })
       )
     : false;
-
-  const fxRate = await getFxRate();
-  const approxUSD = Number(inrToUsd(course.priceINR, fxRate));
 
   return (
     <AuthModalProvider>
@@ -200,11 +196,11 @@ export default async function CourseDetailPage({
               <div className="p-6">
                 <div className="mb-5 flex items-baseline gap-2.5">
                   <span className="text-[28px] font-bold text-navy">
-                    {formatINR(course.priceINR)}
+                    {formatUSD(course.priceUSD)}
                   </span>
-                  {course.compareAtPriceINR ? (
+                  {course.compareAtPriceUSD ? (
                     <span className="text-[14px] text-ink-muted line-through">
-                      {formatINR(course.compareAtPriceINR)}
+                      {formatUSD(course.compareAtPriceUSD)}
                     </span>
                   ) : null}
                 </div>
@@ -217,16 +213,11 @@ export default async function CourseDetailPage({
                     You own this course — Start Learning →
                   </Link>
                 ) : session?.user ? (
-                  <PayPalCheckout
-                    courseId={course.id}
-                    amountINR={course.priceINR}
-                    approxUSD={approxUSD}
-                  />
+                  <PayPalCheckout courseId={course.id} amountUSD={course.priceUSD} />
                 ) : (
                   <div>
                     <p className="mb-3 text-center text-[12px] text-ink-muted">
-                      {formatINR(course.priceINR)} ≈ ${approxUSD} — charged in
-                      USD via PayPal
+                      {formatUSD(course.priceUSD)} — charged securely via PayPal
                     </p>
                     <Link
                       href={`/login?callbackUrl=/courses/${course.slug}`}

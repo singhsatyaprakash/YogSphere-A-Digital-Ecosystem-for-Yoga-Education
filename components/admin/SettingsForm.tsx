@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 
 export interface SettingsData {
-  fxRateINRPerUSD: number;
   schoolName: string;
   supportEmail: string;
   supportPhone: string;
@@ -38,10 +37,7 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
       const res = await fetch("/api/admin/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...values,
-          fxRateINRPerUSD: Number(values.fxRateINRPerUSD),
-        }),
+        body: JSON.stringify(values),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -57,30 +53,6 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
 
   return (
     <form onSubmit={handleSave} className="mx-auto max-w-[760px] space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Payments</CardTitle>
-        </CardHeader>
-        <CardBody className="grid gap-4 sm:grid-cols-2">
-          <Field label="Exchange Rate (INR per 1 USD)" htmlFor="s-fx">
-            <Input
-              id="s-fx"
-              type="number"
-              step="0.01"
-              min={1}
-              value={String(values.fxRateINRPerUSD)}
-              onChange={(e) => set("fxRateINRPerUSD", Number(e.target.value))}
-              required
-            />
-            <p className="mt-1.5 text-[11.5px] text-ink-muted">
-              Prices are shown in INR and charged in USD via PayPal using this
-              rate. Example: ₹45,000 at rate 83.50 → $
-              {(45000 / (Number(values.fxRateINRPerUSD) || 83.5)).toFixed(2)}
-            </p>
-          </Field>
-        </CardBody>
-      </Card>
-
       <Card>
         <CardHeader>
           <CardTitle>School Information</CardTitle>

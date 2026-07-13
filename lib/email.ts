@@ -133,14 +133,17 @@ export async function sendPasswordResetEmail(to: string, code: string) {
   });
 }
 
-function inr(amount: number) {
-  return `₹${new Intl.NumberFormat("en-IN").format(Math.round(amount))}`;
+function usd(amount: number) {
+  return `$${new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount)}`;
 }
 
 function purchaseEmailHtml(opts: {
   name: string;
   courseTitle: string;
-  amountINR: number;
+  amountUSD: number;
   courseUrl: string;
 }) {
   return `<!doctype html>
@@ -168,7 +171,7 @@ function purchaseEmailHtml(opts: {
                       <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:#a49aa8;margin-bottom:4px;">Course</div>
                       <div style="font-size:15px;font-weight:600;color:#2c2230;margin-bottom:12px;">${opts.courseTitle}</div>
                       <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:#a49aa8;margin-bottom:4px;">Amount paid</div>
-                      <div style="font-size:15px;font-weight:600;color:${PLUM};">${inr(opts.amountINR)}</div>
+                      <div style="font-size:15px;font-weight:600;color:${PLUM};">${usd(opts.amountUSD)}</div>
                     </td>
                   </tr>
                 </table>
@@ -201,7 +204,7 @@ function purchaseEmailHtml(opts: {
  */
 export async function sendPurchaseConfirmationEmail(
   to: string,
-  opts: { name?: string | null; courseTitle: string; amountINR: number; courseUrl: string }
+  opts: { name?: string | null; courseTitle: string; amountUSD: number; courseUrl: string }
 ) {
   const name = opts.name?.trim() || "Yogi";
   await sendEmail({
@@ -210,11 +213,11 @@ export async function sendPurchaseConfirmationEmail(
     html: purchaseEmailHtml({
       name,
       courseTitle: opts.courseTitle,
-      amountINR: opts.amountINR,
+      amountUSD: opts.amountUSD,
       courseUrl: opts.courseUrl,
     }),
-    text: `Namaste ${name}, your enrollment in "${opts.courseTitle}" is confirmed. Amount paid: ${inr(
-      opts.amountINR
+    text: `Namaste ${name}, your enrollment in "${opts.courseTitle}" is confirmed. Amount paid: ${usd(
+      opts.amountUSD
     )}. Start learning: ${opts.courseUrl}`,
   });
 }

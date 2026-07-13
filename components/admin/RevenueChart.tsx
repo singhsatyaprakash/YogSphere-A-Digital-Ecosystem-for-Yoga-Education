@@ -10,11 +10,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatINR } from "@/lib/utils";
+import { formatUSD } from "@/lib/utils";
 
 export interface RevenuePoint {
   month: string;
-  inr: number;
+  usd: number;
   current?: boolean;
 }
 
@@ -36,12 +36,12 @@ export function RevenueChart({ data }: { data: RevenuePoint[] }) {
             width={54}
             tick={{ fontSize: 10.5, fill: "#767a8a" }}
             tickFormatter={(v: number) =>
-              v >= 100000 ? `${(v / 100000).toFixed(1)}L` : `${Math.round(v / 1000)}k`
+              v >= 1000 ? `$${(v / 1000).toFixed(1)}k` : `$${Math.round(v)}`
             }
           />
           <Tooltip
             cursor={{ fill: "rgba(26,43,74,0.04)" }}
-            formatter={(value) => [formatINR(Number(value)), "Revenue"]}
+            formatter={(value) => [formatUSD(Number(value)), "Revenue"]}
             contentStyle={{
               borderRadius: 10,
               border: "1px solid #e9e3d8",
@@ -49,7 +49,7 @@ export function RevenueChart({ data }: { data: RevenuePoint[] }) {
               fontFamily: "inherit",
             }}
           />
-          <Bar dataKey="inr" radius={[6, 6, 0, 0]} maxBarSize={44}>
+          <Bar dataKey="usd" radius={[6, 6, 0, 0]} maxBarSize={44}>
             {data.map((entry) => (
               <Cell
                 key={entry.month}

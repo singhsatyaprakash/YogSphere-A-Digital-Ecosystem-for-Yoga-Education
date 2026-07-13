@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { MessageCircle } from "lucide-react";
-import { formatINR, thumbGradient } from "@/lib/utils";
+import { formatUSD, thumbGradient } from "@/lib/utils";
 import { courseThumbImage } from "@/lib/landing-images";
 import type { CourseCardData } from "@/lib/serializers";
 import { SectionHead } from "./SectionHead";
@@ -51,11 +51,11 @@ function CourseCard({ course, popular }: { course: CourseCardData; popular?: boo
         <div className="mt-auto flex items-center justify-between border-t border-sand pt-4">
           <span>
             <span className="font-serif text-[24px] font-semibold text-navy">
-              {formatINR(course.priceINR)}
+              {formatUSD(course.priceUSD)}
             </span>
-            {course.compareAtPriceINR ? (
+            {course.compareAtPriceUSD ? (
               <span className="ml-2 text-[12.5px] text-ink-muted line-through">
-                {formatINR(course.compareAtPriceINR)}
+                {formatUSD(course.compareAtPriceUSD)}
               </span>
             ) : null}
           </span>

@@ -1,4 +1,4 @@
-import { CreditCard, IndianRupee, RotateCcw, Clock } from "lucide-react";
+import { CreditCard, DollarSign, RotateCcw, Clock } from "lucide-react";
 import { dbConnect } from "@/lib/db";
 import { Purchase } from "@/models/Purchase";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -6,7 +6,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Pill } from "@/components/ui/Badge";
 import { TableWrap, Table, Th, Td } from "@/components/ui/Table";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { formatINR, formatUSD, formatDate } from "@/lib/utils";
+import { formatUSD, formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -35,11 +35,11 @@ export default async function AdminPaymentsPage() {
       {
         $group: {
           _id: "$status",
-          inr: { $sum: "$amountINR" },
+          usd: { $sum: "$amountUSD" },
           count: { $sum: 1 },
           thisMonth: {
             $sum: {
-              $cond: [{ $gte: ["$createdAt", monthStart] }, "$amountINR", 0],
+              $cond: [{ $gte: ["$createdAt", monthStart] }, "$amountUSD", 0],
             },
           },
         },
@@ -59,8 +59,8 @@ export default async function AdminPaymentsPage() {
   const kpis = [
     {
       label: "Revenue This Month",
-      value: formatINR(completed?.thisMonth ?? 0),
-      icon: <IndianRupee size={16} />,
+      value: formatUSD(completed?.thisMonth ?? 0),
+      icon: <DollarSign size={16} />,
       bg: "bg-wa-green-soft text-wa-green-dark",
     },
     {
@@ -114,8 +114,7 @@ export default async function AdminPaymentsPage() {
                   <tr>
                     <Th>Student</Th>
                     <Th>Course</Th>
-                    <Th>Amount (INR)</Th>
-                    <Th>Charged (USD)</Th>
+                    <Th>Amount (USD)</Th>
                     <Th>Status</Th>
                     <Th>Date</Th>
                   </tr>
@@ -144,10 +143,7 @@ export default async function AdminPaymentsPage() {
                         {p.courseId?.title ?? "Deleted course"}
                       </Td>
                       <Td className="font-semibold text-navy">
-                        {formatINR(p.amountINR)}
-                      </Td>
-                      <Td className="text-[12.5px] text-ink-muted">
-                        {formatUSD(p.amountUSD)} @ {p.fxRate}
+                        {formatUSD(p.amountUSD)}
                       </Td>
                       <Td>
                         <Pill

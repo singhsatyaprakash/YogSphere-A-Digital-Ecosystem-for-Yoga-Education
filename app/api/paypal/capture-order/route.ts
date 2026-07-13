@@ -63,7 +63,7 @@ export async function POST(request: Request) {
         await sendPurchaseConfirmationEmail(user.email, {
           name: user.name,
           courseTitle: course.title,
-          amountINR: purchase.amountINR,
+          amountUSD: purchase.amountUSD,
           courseUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/app/courses/${course.slug}`,
         });
       } catch (err) {

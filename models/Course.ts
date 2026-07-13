@@ -31,8 +31,8 @@ const CourseSchema = new Schema(
     },
     level: { type: String },
     durationLabel: { type: String, default: "" },
-    priceINR: { type: Number, required: true, min: 0 },
-    compareAtPriceINR: { type: Number },
+    priceUSD: { type: Number, required: true, min: 0 },
+    compareAtPriceUSD: { type: Number },
     thumbnail: { type: String, default: "navy" }, // gradient key or image URL
     features: { type: [String], default: [] },
     instructor: {

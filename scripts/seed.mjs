@@ -14,7 +14,6 @@ const {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
   ADMIN_NAME,
-  DEFAULT_FX_RATE_INR_PER_USD,
 } = process.env;
 
 if (!MONGODB_URI) {
@@ -64,7 +63,6 @@ const settingsRes = await settings.updateOne(
   {},
   {
     $setOnInsert: {
-      fxRateINRPerUSD: Number(DEFAULT_FX_RATE_INR_PER_USD) || 83.5,
       schoolName: "Hari Om Yoga Vidya School",
       supportEmail: "info@hariomyogavidyaschool.com",
       supportPhone: "+91 92864 77047",
@@ -105,7 +103,7 @@ const courseDefs = [
     category: "yttc",
     level: "100-Hr",
     durationLabel: "4 Weeks · Recorded",
-    priceINR: 25000,
+    priceUSD: 299,
     thumbnail: "navy",
     order: 0,
     instructor: { name: "Yogi Pramod Sahoo", title: "Senior Instructor" },
@@ -130,8 +128,8 @@ const courseDefs = [
     category: "yttc",
     level: "200-Hr",
     durationLabel: "8 Weeks · Recorded",
-    priceINR: 45000,
-    compareAtPriceINR: 55000,
+    priceUSD: 499,
+    compareAtPriceUSD: 599,
     thumbnail: "plum",
     order: 1,
     instructor: { name: "Yogi Pramod Sahoo", title: "Senior Instructor" },
@@ -157,7 +155,7 @@ const courseDefs = [
     category: "yttc",
     level: "300-Hr",
     durationLabel: "12 Weeks · Recorded",
-    priceINR: 65000,
+    priceUSD: 699,
     thumbnail: "gold",
     order: 2,
     instructor: { name: "Yogi Abhishek Negi Ji", title: "Advanced YTTC Instructor" },
@@ -182,7 +180,7 @@ const courseDefs = [
     category: "meditation",
     level: "All Levels",
     durationLabel: "5 Weeks · Self-paced",
-    priceINR: 15000,
+    priceUSD: 149,
     thumbnail: "blue",
     order: 3,
     instructor: { name: "Yogini Pooja Ji", title: "Meditation & Pranayama Lead" },
@@ -207,7 +205,7 @@ const courseDefs = [
     category: "ayurveda",
     level: "All Levels",
     durationLabel: "6 Weeks · Self-paced",
-    priceINR: 18000,
+    priceUSD: 199,
     thumbnail: "terracotta",
     order: 4,
     instructor: { name: "Yogini Pooja Ji", title: "Ayurveda Faculty" },

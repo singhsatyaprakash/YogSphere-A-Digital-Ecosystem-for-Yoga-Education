@@ -11,7 +11,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Input, Select, Field } from "@/components/ui/Input";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast";
-import { formatINR, thumbGradient } from "@/lib/utils";
+import { formatUSD, thumbGradient } from "@/lib/utils";
 import type { AdminCourse } from "@/lib/serializers";
 
 function slugify(s: string) {
@@ -33,7 +33,7 @@ export function AdminCoursesView({
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [category, setCategory] = useState("yttc");
-  const [priceINR, setPriceINR] = useState("");
+  const [priceUSD, setPriceUSD] = useState("");
   const [busy, setBusy] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
@@ -49,7 +49,7 @@ export function AdminCoursesView({
           title,
           slug: slug || slugify(title),
           category,
-          priceINR: Number(priceINR) || 0,
+          priceUSD: Number(priceUSD) || 0,
         }),
       });
       const data = await res.json();
@@ -118,7 +118,7 @@ export function AdminCoursesView({
                   </h3>
                   <div className="mb-4 grid grid-cols-3 gap-2 text-center">
                     {[
-                      { label: "Price", value: formatINR(course.priceINR) },
+                      { label: "Price", value: formatUSD(course.priceUSD) },
                       {
                         label: "Lessons",
                         value: `${lessonsWithVideo}/${course.totalLessons}`,
@@ -199,14 +199,14 @@ export function AdminCoursesView({
                 <option value="ayurveda">Ayurveda</option>
               </Select>
             </Field>
-            <Field label="Price (INR)" htmlFor="cc-price">
+            <Field label="Price (USD)" htmlFor="cc-price">
               <Input
                 id="cc-price"
                 type="number"
                 min={0}
-                value={priceINR}
-                onChange={(e) => setPriceINR(e.target.value)}
-                placeholder="45000"
+                value={priceUSD}
+                onChange={(e) => setPriceUSD(e.target.value)}
+                placeholder="499"
                 required
               />
             </Field>

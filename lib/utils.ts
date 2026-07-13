@@ -14,10 +14,6 @@ export function initials(name: string) {
     .join("");
 }
 
-export function formatINR(amount: number) {
-  return "₹" + new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(amount);
-}
-
 export function formatUSD(amount: number) {
   return "$" + new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
 }

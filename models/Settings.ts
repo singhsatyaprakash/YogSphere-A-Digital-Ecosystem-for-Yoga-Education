@@ -2,7 +2,6 @@ import { Schema, model, models, type InferSchemaType } from "mongoose";
 
 const SettingsSchema = new Schema(
   {
-    fxRateINRPerUSD: { type: Number, default: 83.5 },
     schoolName: { type: String, default: "Hari Om Yoga Vidya School" },
     supportEmail: { type: String, default: "" },
     supportPhone: { type: String, default: "" },

@@ -63,9 +63,9 @@ export function CourseBuilder({ course }: { course: AdminCourse }) {
     category: course.category,
     level: course.level ?? "",
     durationLabel: course.durationLabel,
-    priceINR: String(course.priceINR),
-    compareAtPriceINR: course.compareAtPriceINR
-      ? String(course.compareAtPriceINR)
+    priceUSD: String(course.priceUSD),
+    compareAtPriceUSD: course.compareAtPriceUSD
+      ? String(course.compareAtPriceUSD)
       : "",
     thumbnail: course.thumbnail,
     instructorName: course.instructor.name,
@@ -125,9 +125,9 @@ export function CourseBuilder({ course }: { course: AdminCourse }) {
           category: meta.category,
           level: meta.level || null,
           durationLabel: meta.durationLabel,
-          priceINR: Number(meta.priceINR) || 0,
-          compareAtPriceINR: meta.compareAtPriceINR
-            ? Number(meta.compareAtPriceINR)
+          priceUSD: Number(meta.priceUSD) || 0,
+          compareAtPriceUSD: meta.compareAtPriceUSD
+            ? Number(meta.compareAtPriceUSD)
             : null,
           thumbnail: meta.thumbnail,
           instructor: {
@@ -265,20 +265,20 @@ export function CourseBuilder({ course }: { course: AdminCourse }) {
               ))}
             </Select>
           </Field>
-          <Field label="Price (INR)">
+          <Field label="Price (USD)">
             <Input
               type="number"
               min={0}
-              value={meta.priceINR}
-              onChange={(e) => setField("priceINR", e.target.value)}
+              value={meta.priceUSD}
+              onChange={(e) => setField("priceUSD", e.target.value)}
             />
           </Field>
-          <Field label="Compare-at price (INR, optional)">
+          <Field label="Compare-at price (USD, optional)">
             <Input
               type="number"
               min={0}
-              value={meta.compareAtPriceINR}
-              onChange={(e) => setField("compareAtPriceINR", e.target.value)}
+              value={meta.compareAtPriceUSD}
+              onChange={(e) => setField("compareAtPriceUSD", e.target.value)}
             />
           </Field>
           <Field label="Instructor name">

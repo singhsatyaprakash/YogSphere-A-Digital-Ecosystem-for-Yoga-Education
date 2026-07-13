@@ -9,7 +9,7 @@ Online learning platform for **Hari Om Yoga Vidya School, Rishikesh**. Students 
 - **NextAuth v5** (credentials, JWT sessions, role-based access)
 - **Mongoose / MongoDB** (all app data)
 - **WordPress** (video storage only — media library via REST API + Application Password)
-- **PayPal** (prices shown in INR, charged in USD via configurable FX rate)
+- **PayPal** (prices stored, charged, and displayed in USD)
 - Rubik font, plum `#734875` / gold `#c89b3c` / navy `#1a2b4a` theme
 
 ## Areas
@@ -36,7 +36,6 @@ Online learning platform for **Hari Om Yoga Vidya School, Rishikesh**. Students 
    - `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` — seeded admin account
    - `WP_BASE_URL` / `WP_USERNAME` / `WP_APP_PASSWORD` — WordPress site + [Application Password](https://make.wordpress.org/core/2020/11/05/application-passwords-integration-guide/) (create under WP Admin → Users → Profile → Application Passwords)
    - `PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET` / `NEXT_PUBLIC_PAYPAL_CLIENT_ID` — from [PayPal Developer Dashboard](https://developer.paypal.com/dashboard/) (`PAYPAL_ENV=sandbox` for testing)
-   - `DEFAULT_FX_RATE_INR_PER_USD` — fallback rate; the live rate is edited in Admin → Settings
 
 3. **Seed** (admin user + 5 courses + welcome announcement; idempotent)
 
@@ -59,9 +58,8 @@ Online learning platform for **Hari Om Yoga Vidya School, Rishikesh**. Students 
 
 ## How payments work
 
-- Course prices are stored and displayed in **INR**.
-- At checkout, the amount is converted to **USD** using the FX rate from Admin → Settings (PayPal cannot charge INR).
-- Server-side flow: `create-order` (verifies price from DB) → PayPal buttons → `capture-order` (verifies captured amount + currency before granting access). Enrollment = a `Purchase` document with `status: "completed"`.
+- Course prices are stored, charged, and displayed in **USD**.
+- Server-side flow: `create-order` (reads the course's USD price from the DB) → PayPal buttons → `capture-order` (verifies captured amount + currency before granting access). Enrollment = a `Purchase` document with `status: "completed"`.
 
 ## Certificates
 

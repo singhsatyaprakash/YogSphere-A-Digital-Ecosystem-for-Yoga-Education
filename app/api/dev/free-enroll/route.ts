@@ -4,7 +4,6 @@ import { dbConnect } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { Purchase } from "@/models/Purchase";
 import { requireUser, errorResponse } from "@/lib/auth-helpers";
-import { getFxRate, inrToUsd } from "@/lib/fx";
 import { sendPurchaseConfirmationEmail } from "@/lib/email";
 
 /**
@@ -39,14 +38,10 @@ export async function POST(request: Request) {
       status: "completed",
     });
     if (!alreadyOwned) {
-      const fxRate = await getFxRate();
-      const amountUSD = inrToUsd(course.priceINR, fxRate);
       await Purchase.create({
         userId: user.id,
         courseId,
-        amountINR: course.priceINR,
-        amountUSD: Number(amountUSD),
-        fxRate,
+        amountUSD: course.priceUSD,
         status: "completed",
         method: "manual",
       });
@@ -57,7 +52,7 @@ export async function POST(request: Request) {
           await sendPurchaseConfirmationEmail(user.email, {
             name: user.name,
             courseTitle: course.title,
-            amountINR: course.priceINR,
+            amountUSD: course.priceUSD,
             courseUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/app/courses/${course.slug}`,
           });
         } catch (err) {

@@ -29,8 +29,8 @@ const UpdateCourseSchema = z.object({
   category: z.enum(["yttc", "meditation", "ayurveda"]).optional(),
   level: z.string().trim().max(50).optional().nullable(),
   durationLabel: z.string().trim().max(100).optional(),
-  priceINR: z.number().min(0).optional(),
-  compareAtPriceINR: z.number().min(0).optional().nullable(),
+  priceUSD: z.number().min(0).optional(),
+  compareAtPriceUSD: z.number().min(0).optional().nullable(),
   thumbnail: z.string().trim().max(300).optional(),
   features: z.array(z.string().trim().max(300)).optional(),
   instructor: z
