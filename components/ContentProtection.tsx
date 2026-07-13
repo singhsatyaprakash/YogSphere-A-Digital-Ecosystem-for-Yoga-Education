@@ -17,6 +17,9 @@ export default function ContentProtection() {
     const handleContextMenu = (e: MouseEvent) => e.preventDefault();
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // `e.key` can be undefined for synthetic events (browser autofill, IME
+      // composition), which would otherwise throw on `.toLowerCase()`.
+      if (!e.key) return;
       const key = e.key.toLowerCase();
 
       // F12 — open dev tools
