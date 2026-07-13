@@ -8,7 +8,7 @@ import { Input, Field } from "@/components/ui/Input";
 import { cn } from "@/lib/utils";
 
 export type AuthTab = "login" | "signup";
-type View = "form" | "verify";
+type View = "form" | "verify" | "forgot" | "reset";
 
 function GoogleIcon() {
   return (
@@ -35,18 +35,21 @@ function GoogleIcon() {
 
 export function AuthForm({
   initialTab = "login",
+  initialView = "form",
   callbackUrl = "/app",
   onSuccess,
 }: {
   initialTab?: AuthTab;
+  initialView?: "form" | "forgot";
   callbackUrl?: string;
   onSuccess?: () => void;
 }) {
-  const [view, setView] = useState<View>("form");
+  const [view, setView] = useState<View>(initialView);
   const [tab, setTab] = useState<AuthTab>(initialTab);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -162,6 +165,61 @@ export function AuthForm({
     await signIn("google", { callbackUrl });
   }
 
+  async function requestResetCode(target: string) {
+    setCooldown(60);
+    await fetch("/api/auth/password/forgot", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: target }),
+    }).catch(() => {});
+  }
+
+  async function handleForgot(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setInfo(null);
+    setBusy(true);
+    try {
+      await requestResetCode(email);
+      setView("reset");
+      setInfo(`If an account exists for ${email}, we've sent a reset code.`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleReset(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setInfo(null);
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/password/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code, password: newPassword }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setError(data?.error ?? "Reset failed");
+        return;
+      }
+      // Password changed — log straight in with the new password.
+      await doLogin(email, newPassword);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function backToLogin() {
+    setView("form");
+    setTab("login");
+    setError(null);
+    setInfo(null);
+    setCode("");
+    setNewPassword("");
+  }
+
   // ── Verify view ──────────────────────────────────────────────
   if (view === "verify") {
     return (
@@ -226,6 +284,139 @@ export function AuthForm({
             type="button"
             disabled={cooldown > 0}
             onClick={() => void requestCode(email)}
+            className="cursor-pointer font-semibold text-plum hover:text-plum-dark disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Forgot password: request code ────────────────────────────
+  if (view === "forgot") {
+    return (
+      <div>
+        <h2 className="mb-1 font-serif text-[26px] font-medium text-navy">
+          Forgot password?
+        </h2>
+        <p className="mb-5 text-[13px] text-ink-muted">
+          Enter your email and we&apos;ll send you a 6-digit reset code.
+        </p>
+
+        <form onSubmit={handleForgot} className="space-y-4">
+          <Field label="Email" htmlFor="forgot-email">
+            <Input
+              id="forgot-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+              required
+            />
+          </Field>
+
+          {info && (
+            <p className="rounded-[9px] bg-plum-soft px-3 py-2 text-[12.5px] font-medium text-plum-dark">
+              {info}
+            </p>
+          )}
+          {error && (
+            <p className="rounded-[9px] bg-[#fbe7e6] px-3 py-2 text-[12.5px] font-medium text-[#b0413e]">
+              {error}
+            </p>
+          )}
+
+          <Button type="submit" disabled={busy} className="w-full" size="lg">
+            {busy ? "Sending…" : "Send reset code"}
+          </Button>
+        </form>
+
+        <div className="mt-4 text-[12.5px]">
+          <button
+            type="button"
+            onClick={backToLogin}
+            className="cursor-pointer font-medium text-ink-muted hover:text-navy"
+          >
+            ← Back to log in
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Forgot password: enter code + new password ───────────────
+  if (view === "reset") {
+    return (
+      <div>
+        <h2 className="mb-1 font-serif text-[26px] font-medium text-navy">
+          Reset your password
+        </h2>
+        <p className="mb-5 text-[13px] text-ink-muted">
+          Enter the 6-digit code we emailed you and choose a new password.
+        </p>
+
+        <form onSubmit={handleReset} className="space-y-4">
+          <Field label="Reset code" htmlFor="reset-code">
+            <Input
+              id="reset-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              placeholder="000000"
+              className="text-center text-[22px] font-semibold tracking-[0.5em]"
+              required
+            />
+          </Field>
+          <Field label="New password" htmlFor="reset-password">
+            <Input
+              id="reset-password"
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Min. 8 characters"
+              autoComplete="new-password"
+              minLength={8}
+              required
+            />
+          </Field>
+
+          {info && (
+            <p className="rounded-[9px] bg-plum-soft px-3 py-2 text-[12.5px] font-medium text-plum-dark">
+              {info}
+            </p>
+          )}
+          {error && (
+            <p className="rounded-[9px] bg-[#fbe7e6] px-3 py-2 text-[12.5px] font-medium text-[#b0413e]">
+              {error}
+            </p>
+          )}
+
+          <Button
+            type="submit"
+            disabled={busy || code.length !== 6 || newPassword.length < 8}
+            className="w-full"
+            size="lg"
+          >
+            {busy ? "Resetting…" : "Reset password & continue"}
+          </Button>
+        </form>
+
+        <div className="mt-4 flex items-center justify-between text-[12.5px]">
+          <button
+            type="button"
+            onClick={backToLogin}
+            className="cursor-pointer font-medium text-ink-muted hover:text-navy"
+          >
+            ← Back to log in
+          </button>
+          <button
+            type="button"
+            disabled={cooldown > 0}
+            onClick={() => void requestResetCode(email)}
             className="cursor-pointer font-semibold text-plum hover:text-plum-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
             {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
@@ -326,6 +517,22 @@ export function AuthForm({
             required
           />
         </Field>
+
+        {tab === "login" && (
+          <div className="-mt-2 text-right">
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setInfo(null);
+                setView("forgot");
+              }}
+              className="cursor-pointer text-[12.5px] font-medium text-plum hover:text-plum-dark"
+            >
+              Forgot password?
+            </button>
+          </div>
+        )}
 
         {info && (
           <p className="rounded-[9px] bg-plum-soft px-3 py-2 text-[12.5px] font-medium text-plum-dark">

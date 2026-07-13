@@ -3,11 +3,13 @@ import bcrypt from "bcryptjs";
 import { dbConnect } from "@/lib/db";
 import { User } from "@/models/User";
 import { VerificationCode } from "@/models/VerificationCode";
-import { sendVerificationEmail } from "@/lib/email";
+import { sendVerificationEmail, sendPasswordResetEmail } from "@/lib/email";
 
 const CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const RESEND_COOLDOWN_MS = 60 * 1000; // 60 seconds between sends
 const MAX_ATTEMPTS = 5;
+
+export type CodePurpose = "email_verify" | "password_reset";
 
 /** Cryptographically-random zero-padded 6-digit code. */
 export function generateCode(): string {
@@ -15,18 +17,19 @@ export function generateCode(): string {
 }
 
 /**
- * Generate + email a fresh verification code for `email`, enforcing a resend
- * cooldown. Throws if the email fails to send (so callers can surface it).
- * Returns rate-limit info instead of throwing when on cooldown.
+ * Generate + email a fresh code for `email` scoped to `purpose`, enforcing a
+ * resend cooldown. Throws if the email fails to send (so callers can surface
+ * it). Returns rate-limit info instead of throwing when on cooldown.
  */
 export async function issueCode(
-  email: string
+  email: string,
+  purpose: CodePurpose = "email_verify"
 ): Promise<{ rateLimited: boolean; retryAfterSec?: number }> {
   const normalized = email.toLowerCase().trim();
   await dbConnect();
 
   const now = new Date();
-  const existing = await VerificationCode.findOne({ email: normalized });
+  const existing = await VerificationCode.findOne({ email: normalized, purpose });
   if (existing?.lastSentAt) {
     const elapsed = now.getTime() - new Date(existing.lastSentAt).getTime();
     if (elapsed < RESEND_COOLDOWN_MS) {
@@ -40,7 +43,7 @@ export async function issueCode(
   const code = generateCode();
   const codeHash = await bcrypt.hash(code, 10);
   await VerificationCode.updateOne(
-    { email: normalized },
+    { email: normalized, purpose },
     {
       $set: {
         codeHash,
@@ -52,26 +55,32 @@ export async function issueCode(
     { upsert: true }
   );
 
-  await sendVerificationEmail(normalized, code);
+  if (purpose === "password_reset") {
+    await sendPasswordResetEmail(normalized, code);
+  } else {
+    await sendVerificationEmail(normalized, code);
+  }
   return { rateLimited: false };
 }
 
+export type CodeFailure = "invalid" | "expired" | "too_many_attempts";
+
 export type ConfirmResult =
   | { ok: true }
-  | { ok: false; reason: "invalid" | "expired" | "too_many_attempts" };
+  | { ok: false; reason: CodeFailure };
 
 /**
- * Validate a submitted code. On success, marks the user's email verified and
- * removes the code. Wrong codes increment an attempt counter (capped).
+ * Shared code validation: checks existence, expiry, attempt cap and the bcrypt
+ * hash for a given (email, purpose). Increments the attempt counter on a wrong
+ * code. Does NOT delete on success — the caller performs its side effect and
+ * then removes the doc via `consumeCode`.
  */
-export async function confirmCode(
+async function verifyCodeDoc(
   email: string,
-  code: string
-): Promise<ConfirmResult> {
-  const normalized = email.toLowerCase().trim();
-  await dbConnect();
-
-  const doc = await VerificationCode.findOne({ email: normalized });
+  code: string,
+  purpose: CodePurpose
+): Promise<{ ok: true; id: unknown } | { ok: false; reason: CodeFailure }> {
+  const doc = await VerificationCode.findOne({ email, purpose });
   if (!doc) return { ok: false, reason: "invalid" };
 
   if (new Date(doc.expiresAt).getTime() < Date.now()) {
@@ -89,7 +98,49 @@ export async function confirmCode(
     return { ok: false, reason: "invalid" };
   }
 
+  return { ok: true, id: doc._id };
+}
+
+/**
+ * Validate an email-verification code. On success, marks the user's email
+ * verified and removes the code.
+ */
+export async function confirmCode(
+  email: string,
+  code: string
+): Promise<ConfirmResult> {
+  const normalized = email.toLowerCase().trim();
+  await dbConnect();
+
+  const result = await verifyCodeDoc(normalized, code, "email_verify");
+  if (!result.ok) return result;
+
   await User.updateOne({ email: normalized }, { $set: { emailVerified: true } });
-  await VerificationCode.deleteOne({ _id: doc._id });
+  await VerificationCode.deleteOne({ _id: result.id });
+  return { ok: true };
+}
+
+/**
+ * Validate a password-reset code and set the new password. Also marks the email
+ * verified (they proved ownership) and removes the code. Works for Google-only
+ * accounts too — it simply adds a `passwordHash`.
+ */
+export async function confirmPasswordReset(
+  email: string,
+  code: string,
+  newPassword: string
+): Promise<ConfirmResult> {
+  const normalized = email.toLowerCase().trim();
+  await dbConnect();
+
+  const result = await verifyCodeDoc(normalized, code, "password_reset");
+  if (!result.ok) return result;
+
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  await User.updateOne(
+    { email: normalized },
+    { $set: { passwordHash, emailVerified: true } }
+  );
+  await VerificationCode.deleteOne({ _id: result.id });
   return { ok: true };
 }
