@@ -10,10 +10,10 @@ import { useAuthModal } from "./AuthModalProvider";
 import { LotusMark } from "./Motifs";
 
 const NAV_LINKS = [
-  { href: "#courses", label: "Courses" },
-  { href: "#how", label: "How It Works" },
-  { href: "#instructors", label: "Instructors" },
-  { href: "#stories", label: "Stories" },
+  { href: "/courses", label: "Courses" },
+  { href: "/about", label: "About" },
+  { href: "/#instructors", label: "Instructors" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function Navbar() {
@@ -84,13 +84,13 @@ export function Navbar() {
 
           <nav className="hidden items-center gap-8 lg:flex">
             {NAV_LINKS.map((l) => (
-              <a
+              <Link
                 key={l.href}
                 href={l.href}
                 className="relative py-1 text-[14px] font-medium text-ink-soft transition-colors after:absolute after:-bottom-0.5 after:left-0 after:h-[1.5px] after:w-0 after:rounded-full after:bg-gold after:transition-all after:duration-300 hover:text-plum-dark hover:after:w-full"
               >
                 {l.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -136,14 +136,14 @@ export function Navbar() {
           <div className="border-t border-sand bg-cream px-5 pb-5 pt-3 lg:hidden">
             <nav className="flex flex-col gap-1">
               {NAV_LINKS.map((l) => (
-                <a
+                <Link
                   key={l.href}
                   href={l.href}
                   onClick={() => setMobileOpen(false)}
                   className="rounded-[10px] px-3 py-2.5 text-[14px] font-medium text-ink-soft transition-colors hover:bg-plum-soft hover:text-plum-dark"
                 >
                   {l.label}
-                </a>
+                </Link>
               ))}
             </nav>
             <div className="mt-3 flex gap-3">

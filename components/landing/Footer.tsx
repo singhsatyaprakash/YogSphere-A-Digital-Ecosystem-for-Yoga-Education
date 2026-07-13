@@ -36,9 +36,9 @@ const PROGRAMS = [
 ];
 
 const PLATFORM = [
-  { label: "All Courses", href: "/#courses" },
-  { label: "Instructors", href: "/#instructors" },
-  { label: "Student Stories", href: "/#stories" },
+  { label: "All Courses", href: "/courses" },
+  { label: "About Us", href: "/about" },
+  { label: "Contact", href: "/contact" },
   { label: "Student Login", href: "/login" },
 ];
 
