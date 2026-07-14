@@ -9,8 +9,7 @@ import { serializeCourseAdmin } from "@/lib/serializers";
 const LessonInput = z.object({
   id: z.string().optional(), // existing lesson _id — preserved so Progress stays valid
   title: z.string().trim().min(1).max(300),
-  wpMediaId: z.number().optional().nullable(),
-  videoUrl: z.string().trim().max(2000).optional().nullable(),
+  filePath: z.string().trim().max(1024).optional().nullable(),
   durationSec: z.number().min(0).default(0),
   isFreePreview: z.boolean().default(false),
   description: z.string().max(5000).optional().nullable(),
@@ -99,8 +98,7 @@ export async function PATCH(
               : new Types.ObjectId(),
           title: l.title,
           order: li,
-          wpMediaId: l.wpMediaId ?? undefined,
-          videoUrl: l.videoUrl ?? undefined,
+          filePath: l.filePath ?? undefined,
           durationSec: l.durationSec ?? 0,
           isFreePreview: l.isFreePreview ?? false,
           description: l.description ?? undefined,

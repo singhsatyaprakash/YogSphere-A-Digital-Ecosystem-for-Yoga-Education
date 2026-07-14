@@ -10,30 +10,27 @@ import { useToast } from "@/components/ui/Toast";
 import { formatDate } from "@/lib/utils";
 
 export interface PickedMedia {
-  id: number;
-  sourceUrl: string;
+  filePath: string;
   title: string;
 }
 
-interface WpItem {
-  id: number;
+interface VideoItem {
+  key: string;
   title: string;
-  sourceUrl: string;
-  mimeType: string;
-  date: string;
-  fileSize?: number;
+  size: number;
+  lastModified: string;
 }
 
 async function fetchMedia(
   search: string
-): Promise<{ items: WpItem[]; error: string | null }> {
+): Promise<{ items: VideoItem[]; error: string | null }> {
   try {
     const res = await fetch(
-      `/api/admin/wp-media?search=${encodeURIComponent(search)}`
+      `/api/admin/media?search=${encodeURIComponent(search)}`
     );
     const data = await res.json();
     if (!res.ok) {
-      return { items: [], error: data.error ?? "Failed to load WordPress media" };
+      return { items: [], error: data.error ?? "Failed to load media library" };
     }
     return { items: data.items ?? [], error: null };
   } catch {
@@ -41,12 +38,14 @@ async function fetchMedia(
   }
 }
 
-function BrowseTab({
-  onPick,
-}: {
-  onPick: (media: PickedMedia) => void;
-}) {
-  const [items, setItems] = useState<WpItem[]>([]);
+function formatSize(bytes: number): string {
+  if (!bytes) return "";
+  const mb = bytes / (1024 * 1024);
+  return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
+}
+
+function BrowseTab({ onPick }: { onPick: (media: PickedMedia) => void }) {
+  const [items, setItems] = useState<VideoItem[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -103,20 +102,16 @@ function BrowseTab({
         </p>
       ) : items.length === 0 ? (
         <p className="py-10 text-center text-[13px] text-ink-muted">
-          No videos found in the WordPress library.
+          No videos found in the media library.
         </p>
       ) : (
         <ul className="max-h-[340px] space-y-2 overflow-y-auto pr-1">
           {items.map((item) => (
-            <li key={item.id}>
+            <li key={item.key}>
               <button
                 type="button"
                 onClick={() =>
-                  onPick({
-                    id: item.id,
-                    sourceUrl: item.sourceUrl,
-                    title: item.title,
-                  })
+                  onPick({ filePath: item.key, title: item.title })
                 }
                 className="flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-sand bg-white px-3.5 py-3 text-left transition-colors hover:border-plum/60 hover:bg-plum-soft/30"
               >
@@ -128,7 +123,9 @@ function BrowseTab({
                     {item.title}
                   </span>
                   <span className="text-[11.5px] text-ink-muted">
-                    {item.mimeType} · {formatDate(item.date)}
+                    {[formatSize(item.size), formatDate(item.lastModified)]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </span>
                 </span>
               </button>
@@ -140,7 +137,7 @@ function BrowseTab({
   );
 }
 
-export function WpMediaPicker({
+export function MediaPicker({
   open,
   onClose,
   onPick,
@@ -162,25 +159,43 @@ export function WpMediaPicker({
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!file.type.startsWith("video/")) {
+      toast("Only video files can be uploaded", "error");
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
     setUploading(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/admin/wp-media", {
+      // 1. Ask the backend for a presigned PUT URL scoped to this file.
+      const signRes = await fetch("/api/admin/media", {
         method: "POST",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filename: file.name,
+          contentType: file.type,
+        }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        toast(data.error ?? "Upload failed", "error");
+      const signData = await signRes.json();
+      if (!signRes.ok) {
+        toast(signData.error ?? "Could not start upload", "error");
         return;
       }
-      toast("Video uploaded to WordPress");
-      pickAndClose({
-        id: data.media.id,
-        sourceUrl: data.media.sourceUrl,
-        title: data.media.title,
+
+      // 2. Upload the bytes straight to S3.
+      const putRes = await fetch(signData.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": file.type },
+        body: file,
       });
+      if (!putRes.ok) {
+        toast("Upload to storage failed", "error");
+        return;
+      }
+
+      toast("Video uploaded");
+      pickAndClose({ filePath: signData.filePath, title: file.name });
+    } catch {
+      toast("Upload failed", "error");
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -191,7 +206,8 @@ export function WpMediaPicker({
     <Modal open={open} onClose={onClose} wide>
       <h2 className="mb-1 text-xl font-bold text-navy">Lesson Video</h2>
       <p className="mb-4 text-[13px] text-ink-muted">
-        Videos are stored in your WordPress media library.
+        Videos are stored securely in cloud storage and streamed to students via
+        expiring links.
       </p>
 
       <Tabs
@@ -214,12 +230,10 @@ export function WpMediaPicker({
           >
             <UploadCloud size={32} className="text-plum" />
             <span className="text-[14px] font-semibold text-navy">
-              {uploading
-                ? "Uploading to WordPress…"
-                : "Click to choose a video file"}
+              {uploading ? "Uploading…" : "Click to choose a video file"}
             </span>
             <span className="text-[12px] text-ink-muted">
-              MP4 recommended · uploads directly to your WP media library
+              MP4 recommended · uploads directly to secure cloud storage
             </span>
           </button>
           <input

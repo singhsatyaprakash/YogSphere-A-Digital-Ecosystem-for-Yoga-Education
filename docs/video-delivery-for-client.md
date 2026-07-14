@@ -15,7 +15,7 @@ Only students who have **paid for a course** (or are viewing a lesson you've mar
 
 ## 1. Where Your Videos Are Stored
 
-Your videos are kept on a private media host that only your platform can talk to, using secure credentials that live on the server and are never exposed to visitors. Students never get a direct link to a video file — so there is no address they can copy, share, or paste into another browser.
+Your videos are kept in **private cloud storage (Amazon Web Services)** that the public cannot reach directly. Only your platform can unlock them, using secure credentials that live on the server and are never exposed to visitors. Students never get a permanent link to a video file — so there is no fixed address they can copy, share, or paste into another browser.
 
 ---
 
@@ -25,9 +25,9 @@ Every time a student presses play, the platform quietly runs through these check
 
 1. **Is the student logged in?** If not, the video will not play.
 2. **Has the student purchased this course?** The platform confirms a completed payment on record. (Lessons you choose to mark as free previews are open to any logged-in student.)
-3. **Only then** does the video begin streaming — flowing *through* your platform rather than from a public link.
+3. **Only then** does the platform hand the browser a **temporary, expiring link** to the video — a private pass that stops working after about an hour and is created fresh each time a student opens a lesson.
 
-Because the video always passes through your platform, access can be switched on or off per student automatically, based on what they've actually paid for. Seeking, scrubbing, and resuming all work smoothly, exactly as students expect from any modern video player.
+Because that link is only created *after* the payment check — and expires on its own — access follows what each student has actually paid for, and a copied link quickly goes dead. The video itself is delivered over a fast global content network, so seeking, scrubbing, and resuming all work smoothly, exactly as students expect from any modern video player.
 
 ---
 
@@ -81,8 +81,8 @@ Your videos sit behind **multiple layers of protection working together**:
 | Layer | What it does |
 | --- | --- |
 | Payment gate | Only paying students (or free-preview viewers) can play a video |
-| Hidden source | The real video location is never sent to the browser |
-| Served through your platform | Access is checked on every play and can be turned on/off per student |
+| Hidden source | The permanent video location is never sent to the browser |
+| Expiring links | Each play gets a temporary link that dies after ~1 hour; a copied link stops working |
 | No download button | The obvious "save video" option is removed |
 | Right-click disabled | The easy "Save as" route is switched off site-wide |
 | Blocked shortcuts | Developer-tool and view-source shortcuts don't work |

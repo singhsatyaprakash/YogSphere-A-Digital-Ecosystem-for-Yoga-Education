@@ -4,14 +4,13 @@ import { auth } from "@/auth";
 import { dbConnect } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { Purchase } from "@/models/Purchase";
-import { getMedia, fetchVideoStream } from "@/lib/wordpress";
-
-export const maxDuration = 300;
+import { getSignedVideoUrl } from "@/lib/cloudfront";
 
 /**
- * Enrollment-gated video streaming.
- * Proxies the WordPress media file, forwarding Range headers so the
- * <video> element can seek. The WP URL itself is never exposed.
+ * Enrollment-gated video access.
+ * Verifies the viewer may watch this lesson, then 302-redirects to a short-lived
+ * CloudFront signed URL. The signed URL (and the S3 key behind it) is generated
+ * per-request and never persisted; direct CloudFront access without it is denied.
  */
 export async function GET(
   request: Request,
@@ -58,47 +57,19 @@ export async function GET(
     }
   }
 
-  let videoUrl: string | undefined = lesson.videoUrl ?? undefined;
-  if (!videoUrl && lesson.wpMediaId) {
-    try {
-      videoUrl = (await getMedia(lesson.wpMediaId)).sourceUrl;
-    } catch {
-      videoUrl = undefined;
-    }
-  }
-  if (!videoUrl) {
+  if (!lesson.filePath) {
     return NextResponse.json(
       { error: "This lesson has no video yet" },
       { status: 404 }
     );
   }
 
-  const upstream = await fetchVideoStream(
-    videoUrl,
-    request.headers.get("range")
-  );
-  if (!upstream.ok && upstream.status !== 206) {
-    return NextResponse.json(
-      { error: "Video source unavailable" },
-      { status: 502 }
-    );
-  }
-
-  const headers = new Headers();
-  for (const name of [
-    "content-type",
-    "content-length",
-    "content-range",
-    "accept-ranges",
-  ]) {
-    const value = upstream.headers.get(name);
-    if (value) headers.set(name, value);
-  }
-  if (!headers.has("accept-ranges")) headers.set("accept-ranges", "bytes");
-  headers.set("cache-control", "private, no-store");
-
-  return new Response(upstream.body, {
-    status: upstream.status,
-    headers,
+  const signedUrl = getSignedVideoUrl(lesson.filePath);
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: signedUrl,
+      "cache-control": "private, no-store",
+    },
   });
 }

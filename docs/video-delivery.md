@@ -4,81 +4,88 @@ This document explains how lesson videos are stored, secured, and streamed to st
 
 ## Overview
 
-Videos are **stored on a WordPress site** (used purely as a media host) and **streamed to students through a Next.js proxy route** that enforces authentication and enrollment. The real WordPress file URL is never sent to the browser — the only video URL a student ever sees is:
+Videos are **stored in a private Amazon S3 bucket** (locked so only CloudFront can read it) and delivered to students as **short-lived CloudFront Signed URLs**. Our Next.js server never proxies the video bytes — it only verifies enrollment and hands back a signed URL that expires in ~1 hour. The only video URL our own pages reference is:
 
 ```
 /api/video/<lessonId>
 ```
 
+That route authorizes the viewer and then **302-redirects** the `<video>` element to a freshly signed CloudFront URL.
+
 ```
-┌──────────────┐      src=/api/video/:lessonId      ┌──────────────────────┐
-│   Browser    │ ─────────────────────────────────► │  Next.js API route   │
-│  <video> tag │ ◄───────────────────────────────── │ app/api/video/[id]   │
-└──────────────┘        proxied byte stream         └──────────┬───────────┘
-                                                               │ 1. auth (NextAuth session)
-                                                               │ 2. enrollment check (Purchase)
-                                                               │ 3. resolve WP source URL
-                                                               ▼
-                                                    ┌──────────────────────┐
-                                                    │  WordPress media     │
-                                                    │  /wp-json/wp/v2/...  │
-                                                    └──────────────────────┘
+┌──────────────┐   src=/api/video/:lessonId    ┌──────────────────────┐
+│   Browser    │ ─────────────────────────────►│  Next.js API route   │
+│  <video> tag │                               │ app/api/video/[id]   │
+│              │ ◄──── 302 → signed URL ─────── │                      │
+└──────┬───────┘                               └──────────┬───────────┘
+       │                                                  │ 1. auth (NextAuth session)
+       │                                                  │ 2. enrollment check (Purchase)
+       │  GET signed URL (Range supported)                │ 3. sign lesson.filePath (RSA-SHA1)
+       ▼                                                  ▼
+┌──────────────────────┐   verify signature +   ┌──────────────────────┐
+│   CloudFront (CDN)    │ ◄──────────────────────│  Signing (private key)│
+│  serves from origin   │      public key        └──────────────────────┘
+└──────────┬───────────┘
+           │ Origin Access Control (only CloudFront may read)
+           ▼
+┌──────────────────────┐
+│  Private S3 bucket    │
+│  videos/<uuid>/*.mp4  │
+└──────────────────────┘
 ```
 
 ## Key Files
 
 | File | Role |
 | --- | --- |
-| `app/api/video/[lessonId]/route.ts` | Enrollment-gated streaming proxy (the heart of delivery) |
-| `lib/wordpress.ts` | WordPress REST client: list / get / upload / delete media, fetch video stream |
-| `models/Course.ts` | Lesson schema stores `wpMediaId` + cached `videoUrl` |
-| `lib/serializers.ts` | Strips video fields from all client-facing course data |
+| `app/api/video/[lessonId]/route.ts` | Enrollment gate → 302 redirect to a signed CloudFront URL |
+| `lib/cloudfront.ts` | Generates short-lived CloudFront signed URLs (`getSignedVideoUrl`) |
+| `lib/s3.ts` | S3 client: presigned upload URLs, list videos, delete |
+| `models/Course.ts` | Lesson schema stores `filePath` (the S3 object key) |
+| `lib/serializers.ts` | Strips `filePath` from all client-facing course data |
 | `components/student/CoursePlayer.tsx` | Student player; points `<video>` at `/api/video/:lessonId` |
-| `app/api/admin/wp-media/route.ts` | Admin-only API to browse/upload videos to WordPress |
-| `components/admin/WpMediaPicker.tsx` | Admin UI for picking or uploading a lesson video |
+| `app/api/admin/media/route.ts` | Admin-only API: list videos + issue presigned upload URLs |
+| `components/admin/MediaPicker.tsx` | Admin UI for picking or uploading a lesson video |
 
-## 1. Storage: WordPress as a Video Host
+## 1. Storage: Private S3 Bucket
 
-WordPress is not used as a CMS here — it is only a file store. All communication goes through its REST API (`/wp-json/wp/v2/media`) using an **Application Password over Basic auth**, configured via environment variables:
+Videos live in an S3 bucket with **block-all-public-access ON**. The bucket is readable only by the CloudFront distribution via **Origin Access Control** — there is no public object URL. Configuration is server-only, via environment variables:
 
 ```
-WP_BASE_URL=https://your-wordpress-site.com
-WP_USERNAME=admin-user
-WP_APP_PASSWORD=xxxx xxxx xxxx xxxx
+AWS_REGION=ap-south-1
+S3_BUCKET=hariom-lms-videos
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=...
 ```
 
-`lib/wordpress.ts` exposes:
+`lib/s3.ts` exposes:
 
-- `listMedia()` — paginated list of videos (`media_type=video`), with search.
-- `getMedia(id)` — fetch a single attachment (used to resolve its `source_url`).
-- `uploadMedia(file)` — streams an upload to WordPress (`duplex: "half"` so large files are not buffered in memory).
-- `deleteMedia(id)` — removes an attachment.
-- `fetchVideoStream(sourceUrl, rangeHeader)` — fetches the raw file, forwarding the HTTP `Range` header.
+- `createUploadUrl(filename, contentType)` — returns a presigned PUT URL plus the generated object key (`videos/<uuid>/<name>.mp4`) so the browser can upload directly to S3.
+- `listVideos({ search, token })` — lists objects under the `videos/` prefix (searchable, paginated via continuation token).
+- `deleteVideo(key)` — removes an object (available for cleanup tooling; not auto-wired).
 
-These credentials and functions are server-only (`import "server-only"`), so they can never leak into the client bundle.
+These functions are server-only (`import "server-only"`) so credentials never reach the client bundle.
 
 ## 2. Data Model: How a Lesson References Its Video
 
-In `models/Course.ts`, each lesson stores two video fields:
+In `models/Course.ts`, each lesson stores a single video field:
 
 ```ts
-wpMediaId: { type: Number },  // WordPress attachment id
-videoUrl:  { type: String },  // cached source_url (optional)
+filePath: { type: String },  // S3 object key, e.g. "videos/<uuid>/lesson.mp4"
 ```
 
-- `wpMediaId` is the source of truth — the WordPress attachment id chosen by the admin.
-- `videoUrl` is a cached copy of the attachment's `source_url`, saved to avoid a WordPress round-trip on every playback request.
+`filePath` is the source of truth. It doubles as the resource the CloudFront policy signs (`https://{CLOUDFRONT_DOMAIN}/{filePath}`).
 
-## 3. Security: Video Fields Never Reach the Client
+## 3. Security: The Video Field Never Reaches the Client
 
 `lib/serializers.ts` is the single choke point that shapes course documents into client-safe JSON:
 
-- **Public/student serialization** always strips `wpMediaId` and `videoUrl`. Lessons only expose a boolean `hasVideo`.
-- **Admin serialization** (`serializeCourseAdmin`) re-attaches those fields, but that path is only used in admin routes protected by `requireAdmin()`.
+- **Public/student serialization** always strips `filePath`. Lessons only expose a boolean `hasVideo`.
+- **Admin serialization** (`serializeCourseAdmin`) re-attaches `filePath`, but that path is only used in admin routes protected by `requireAdmin()`.
 
-Because of this, the WordPress URL (which would be an unauthenticated direct link) can never be scraped from any page payload.
+Because of this, the S3 key is never scrapeable from a page payload — and even the CloudFront URL a student does receive is a time-limited signed link, not a durable file address.
 
-## 4. Playback: The Streaming Proxy
+## 4. Playback: Authorize, Then Redirect to a Signed URL
 
 The student player (`components/student/CoursePlayer.tsx`) renders:
 
@@ -95,32 +102,33 @@ Every request for that URL goes through `app/api/video/[lessonId]/route.ts`, whi
    - Admins can watch anything.
    - Lessons marked `isFreePreview` are open to any signed-in user.
    - Otherwise the user must have a `Purchase` record with `status: "completed"` for the course (`403` otherwise).
-5. **Resolve the source URL** — use the cached `lesson.videoUrl`; if absent, look it up live from WordPress via `getMedia(wpMediaId)`.
-6. **Proxy the stream** — `fetchVideoStream()` fetches the file from WordPress, forwarding the browser's `Range` header, and the route pipes the response body straight back.
+5. **Sign** — `getSignedVideoUrl(lesson.filePath)` builds a CloudFront policy scoped to that one file, valid for `VIDEO_URL_TTL` seconds, and signs it with the private key (RSA-SHA1, URL-safe base64 — handled by `@aws-sdk/cloudfront-signer`).
+6. **Redirect** — returns `302` with `Location: <signed URL>` and `cache-control: private, no-store`. The browser follows it straight to CloudFront.
+
+### CloudFront signing config
+
+```
+CLOUDFRONT_DOMAIN=d12345abcd.cloudfront.net
+CLOUDFRONT_KEY_PAIR_ID=...          # public key id in the trusted key group
+CLOUDFRONT_PRIVATE_KEY=...          # PEM, base64-encoded in the env var
+VIDEO_URL_TTL=3600                  # signed-URL lifetime in seconds (default 1h)
+```
+
+The private key is stored base64-encoded so the multi-line PEM survives single-line env storage; `lib/cloudfront.ts` decodes it (or uses it verbatim if it already looks like a PEM).
 
 ### Range requests (seeking)
 
-The `<video>` element seeks by issuing `Range: bytes=...` requests. The proxy:
+Seeking is handled **by CloudFront**, not by us. Once redirected, the `<video>` element issues its `Range: bytes=...` requests directly to the signed CloudFront URL, which serves `206 Partial Content` from the S3 origin. The 1-hour TTL is deliberately long enough to cover a full viewing session including scrubbing and resuming; the initial redirect is what's gated, and each fresh page load mints a new signed URL.
 
-- Forwards the incoming `Range` header to WordPress.
-- Passes back `content-type`, `content-length`, `content-range`, and `accept-ranges` headers plus the upstream status (`206 Partial Content` for ranged responses).
-- Falls back to `accept-ranges: bytes` if the upstream did not include it.
+### Why a redirect instead of proxying
 
-This makes scrubbing/seeking work exactly as if the browser were talking to the file directly.
-
-### Caching
-
-The proxy sets `cache-control: private, no-store`, so no CDN or shared cache ever stores the protected stream. All WordPress API calls also use `cache: "no-store"`.
-
-### Timeouts
-
-The route sets `export const maxDuration = 300` (5 minutes, the platform's max function duration) since streaming a long video segment can outlive a default function timeout.
+The previous design proxied every byte through the Next.js function. Redirecting to a signed CloudFront URL means **video bandwidth is served by the CDN**, not our compute — cheaper, faster, and globally cached — while enrollment is still enforced on every play because the signed URL is only issued after the access check.
 
 ## 5. Admin Workflow: Attaching a Video to a Lesson
 
-1. In the Course Builder, the admin opens the **WP Media Picker** (`components/admin/WpMediaPicker.tsx`).
-2. The picker calls `GET /api/admin/wp-media` to browse existing WordPress videos (searchable, paginated), or `POST /api/admin/wp-media` with a `multipart/form-data` file to upload a new one. Both endpoints require an admin session and only accept `video/*` files on upload.
-3. The chosen attachment's `wpMediaId` (and cached `videoUrl`) is saved onto the lesson via `PUT /api/admin/courses/[id]`, validated with Zod.
+1. In the Course Builder, the admin opens the **Media Picker** (`components/admin/MediaPicker.tsx`) via **Add Video** on a lesson.
+2. **Upload New:** the picker calls `POST /api/admin/media` with `{ filename, contentType }` to get a presigned PUT URL, then uploads the file **directly to S3** from the browser (bypassing the function size/timeout limits). **Browse Library:** `GET /api/admin/media` lists existing S3 videos to pick from. Both endpoints require an admin session; uploads must be `video/*`.
+3. The chosen object's key is saved onto the lesson as `filePath` via `PATCH /api/admin/courses/[id]`, validated with Zod.
 
 ## 6. Progress Tracking (related behavior)
 
@@ -134,12 +142,23 @@ The player fires `POST /api/progress` when a lesson is selected or completes (`o
 | Not signed in | `401 Not authenticated` |
 | Lesson/course not found | `404 Lesson not found` |
 | Signed in but course not purchased (and not a free preview) | `403 You have not purchased this course` |
-| Lesson has no `videoUrl` and no resolvable `wpMediaId` | `404 This lesson has no video yet` |
-| WordPress unreachable or returns an error | `502 Video source unavailable` |
+| Lesson has no `filePath` | `404 This lesson has no video yet` |
+| Signed URL requested after it expired | CloudFront returns `403` (browser re-loads `/api/video/:id` to get a fresh one) |
+| Direct CloudFront/S3 access without a valid signature | `403 (MissingKey / AccessDenied)` |
+
+## AWS Infrastructure (one-time setup)
+
+Required before delivery works end-to-end:
+
+1. **S3 bucket** with block-all-public-access ON.
+2. **CloudFront distribution** with the bucket as origin via **Origin Access Control** (bucket policy allows only this distribution).
+3. **CloudFront key group** holding a public key; the matching private key → `CLOUDFRONT_PRIVATE_KEY`, its id → `CLOUDFRONT_KEY_PAIR_ID`.
+4. **IAM user** with `s3:PutObject` / `s3:ListBucket` / `s3:GetObject` on the bucket → access key/secret env vars.
+5. **CORS** on the bucket allowing `PUT` from the app origin (for presigned browser uploads).
 
 ## Trade-offs & Notes
 
-- **Bandwidth passes through the app server.** Every byte a student watches is proxied through the Next.js function, which is what makes gating possible but also means video bandwidth counts against hosting limits. For heavy traffic, a signed-URL or dedicated video CDN (e.g. Bunny Stream, Mux, Cloudflare Stream) would offload this.
+- **Bandwidth is served by CloudFront**, not the app server — the main win over the old WordPress proxy. Enrollment is still enforced because signed URLs are only minted after the access check.
+- **TTL vs. sharing.** A signed URL works for anyone who has it until it expires (`VIDEO_URL_TTL`, default 1h). This window is a deliberate balance: long enough for smooth seeking, short enough to limit link sharing. For stronger control, **CloudFront Signed Cookies** (path-scoped, shorter-lived) are a documented follow-up.
 - **`controlsList="nodownload"`** hides the browser download button but is a deterrent, not DRM — a determined user with a valid session can still capture the stream.
-- **Site-wide client deterrents** (`components/ContentProtection.tsx`, mounted in `app/layout.tsx`) block the right-click context menu and common dev-tools/view-source/save shortcuts (F12, Ctrl/Cmd+Shift+I/J/C, Ctrl/Cmd+U, Ctrl/Cmd+S). Like `controlsList`, these are only friction — they can be bypassed via the browser menu, by disabling JavaScript, or with a proxy, and are **not** a substitute for the server-side gating above. Real protection still comes from the enrollment-checked proxy, never exposing the WordPress URL, and (for heavier needs) signed URLs / DRM via a dedicated video CDN.
-- **Cached `videoUrl` can go stale** if the file is deleted or re-uploaded in WordPress; the proxy then returns `502` until the lesson is re-linked (there is no automatic fallback from a stale cached URL to a fresh `getMedia` lookup — the WP lookup only happens when `videoUrl` is empty).
+- **Site-wide client deterrents** (`components/ContentProtection.tsx`) block right-click and common dev-tools/view-source/save shortcuts. Like `controlsList`, these are friction only and are **not** a substitute for the server-side gating above. Real protection comes from the enrollment check, never exposing the S3 key, and the short-lived signed URLs.

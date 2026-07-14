@@ -19,15 +19,14 @@ import { Pill } from "@/components/ui/Badge";
 import { Input, Select, Textarea, Field } from "@/components/ui/Input";
 import { Toggle } from "@/components/ui/Toggle";
 import { useToast } from "@/components/ui/Toast";
-import { WpMediaPicker, type PickedMedia } from "./WpMediaPicker";
+import { MediaPicker, type PickedMedia } from "./MediaPicker";
 import type { AdminCourse } from "@/lib/serializers";
 import { THUMB_GRADIENTS } from "@/lib/utils";
 
 interface LessonDraft {
   id?: string;
   title: string;
-  wpMediaId?: number;
-  videoUrl?: string;
+  filePath?: string;
   durationSec: number;
   isFreePreview: boolean;
   description?: string;
@@ -46,8 +45,7 @@ function toDrafts(course: AdminCourse): ModuleDraft[] {
     lessons: m.lessons.map((l) => ({
       id: l.id,
       title: l.title,
-      wpMediaId: l.wpMediaId,
-      videoUrl: l.videoUrl,
+      filePath: l.filePath,
       durationSec: l.durationSec,
       isFreePreview: l.isFreePreview,
       description: l.description,
@@ -145,8 +143,7 @@ export function CourseBuilder({ course }: { course: AdminCourse }) {
             lessons: m.lessons.map((l) => ({
               id: l.id,
               title: l.title,
-              wpMediaId: l.wpMediaId ?? null,
-              videoUrl: l.videoUrl ?? null,
+              filePath: l.filePath ?? null,
               durationSec: l.durationSec,
               isFreePreview: l.isFreePreview,
               description: l.description ?? null,
@@ -418,17 +415,17 @@ export function CourseBuilder({ course }: { course: AdminCourse }) {
                     title="Duration (minutes)"
                     className="w-[70px] px-2 py-1 text-center text-[12px]"
                   />
-                  {lesson.wpMediaId || lesson.videoUrl ? (
+                  {lesson.filePath ? (
                     <Pill tone="green">Video Ready</Pill>
                   ) : (
                     <Pill tone="red">Missing Video</Pill>
                   )}
                   <Button
                     size="sm"
-                    variant={lesson.wpMediaId || lesson.videoUrl ? "ghost" : "primary"}
+                    variant={lesson.filePath ? "ghost" : "primary"}
                     onClick={() => setPicker({ mi, li })}
                   >
-                    {lesson.wpMediaId || lesson.videoUrl ? (
+                    {lesson.filePath ? (
                       <>
                         <Film size={13} /> Change
                       </>
@@ -503,14 +500,13 @@ export function CourseBuilder({ course }: { course: AdminCourse }) {
         </Button>
       </div>
 
-      <WpMediaPicker
+      <MediaPicker
         open={picker !== null}
         onClose={() => setPicker(null)}
         onPick={(media: PickedMedia) => {
           if (picker) {
             updateLesson(picker.mi, picker.li, {
-              wpMediaId: media.id,
-              videoUrl: media.sourceUrl,
+              filePath: media.filePath,
             });
           }
         }}

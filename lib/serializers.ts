@@ -1,6 +1,6 @@
 /**
  * Shapes Mongoose docs into plain JSON-safe objects for client components.
- * Lesson video fields (wpMediaId, videoUrl) are ALWAYS stripped here —
+ * The lesson video field (filePath) is ALWAYS stripped here —
  * video is only ever reachable through /api/video/[lessonId].
  */
 
@@ -83,7 +83,7 @@ export function serializeCourse(doc: any): PublicCourse {
             durationSec: l.durationSec ?? 0,
             isFreePreview: Boolean(l.isFreePreview),
             description: l.description ?? undefined,
-            hasVideo: Boolean(l.wpMediaId || l.videoUrl),
+            hasVideo: Boolean(l.filePath),
           })),
       })),
     totalLessons: c.totalLessons ?? 0,
@@ -93,10 +93,9 @@ export function serializeCourse(doc: any): PublicCourse {
   };
 }
 
-/** Admin view — lessons include video wiring (wpMediaId + videoUrl). */
+/** Admin view — lessons include video wiring (S3 filePath). */
 export interface AdminLesson extends PublicLesson {
-  wpMediaId?: number;
-  videoUrl?: string;
+  filePath?: string;
 }
 
 export interface AdminCourse extends Omit<PublicCourse, "modules"> {
@@ -105,8 +104,7 @@ export interface AdminCourse extends Omit<PublicCourse, "modules"> {
 
 interface RawLesson {
   _id: unknown;
-  wpMediaId?: number;
-  videoUrl?: string;
+  filePath?: string;
 }
 
 interface RawModule {
@@ -131,8 +129,7 @@ export function serializeCourseAdmin(doc: any): AdminCourse {
           );
           return {
             ...l,
-            wpMediaId: rawLesson?.wpMediaId ?? undefined,
-            videoUrl: rawLesson?.videoUrl ?? undefined,
+            filePath: rawLesson?.filePath ?? undefined,
           };
         }),
       };

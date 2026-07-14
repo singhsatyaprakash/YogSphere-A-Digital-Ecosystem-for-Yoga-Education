@@ -3,10 +3,10 @@ import { Schema, model, models, type InferSchemaType } from "mongoose";
 const LessonSchema = new Schema({
   title: { type: String, required: true, trim: true },
   order: { type: Number, default: 0 },
-  // WordPress media attachment id + cached source_url. Server-only: stripped
-  // by lib/serializers before any course data reaches the client.
-  wpMediaId: { type: Number },
-  videoUrl: { type: String },
+  // S3 object key, e.g. "videos/<uuid>/lesson.mp4". Server-only: stripped by
+  // lib/serializers before any course data reaches the client. Videos are served
+  // only through /api/video/[lessonId] as CloudFront signed URLs.
+  filePath: { type: String },
   durationSec: { type: Number, default: 0 },
   isFreePreview: { type: Boolean, default: false },
   description: { type: String },

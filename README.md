@@ -1,6 +1,6 @@
 # Hari Om Online — Yoga LMS
 
-Online learning platform for **Hari Om Yoga Vidya School, Rishikesh**. Students register, purchase recorded video courses (PayPal), and learn through a dashboard. Admins manage courses, curriculum, videos (stored in WordPress), payments, certificates and announcements.
+Online learning platform for **Hari Om Yoga Vidya School, Rishikesh**. Students register, purchase recorded video courses (PayPal), and learn through a dashboard. Admins manage courses, curriculum, videos (stored on AWS S3, delivered via CloudFront signed URLs), payments, certificates and announcements.
 
 ## Stack
 
@@ -8,7 +8,7 @@ Online learning platform for **Hari Om Yoga Vidya School, Rishikesh**. Students 
 - **Tailwind CSS v4** (CSS-first theming in `app/globals.css`)
 - **NextAuth v5** (credentials, JWT sessions, role-based access)
 - **Mongoose / MongoDB** (all app data)
-- **WordPress** (video storage only — media library via REST API + Application Password)
+- **AWS S3 + CloudFront** (private video storage + short-lived signed-URL delivery)
 - **PayPal** (prices stored, charged, and displayed in USD)
 - Rubik font, plum `#734875` / gold `#c89b3c` / navy `#1a2b4a` theme
 
@@ -34,7 +34,8 @@ Online learning platform for **Hari Om Yoga Vidya School, Rishikesh**. Students 
    - `MONGODB_URI` — MongoDB Atlas connection string
    - `AUTH_SECRET` — random 32-byte base64 string
    - `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` — seeded admin account
-   - `WP_BASE_URL` / `WP_USERNAME` / `WP_APP_PASSWORD` — WordPress site + [Application Password](https://make.wordpress.org/core/2020/11/05/application-passwords-integration-guide/) (create under WP Admin → Users → Profile → Application Passwords)
+   - `AWS_REGION` / `S3_BUCKET` / `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` — private S3 bucket + IAM user for uploads
+   - `CLOUDFRONT_DOMAIN` / `CLOUDFRONT_KEY_PAIR_ID` / `CLOUDFRONT_PRIVATE_KEY` / `VIDEO_URL_TTL` — CloudFront distribution + signing key group (see [docs/video-delivery.md](docs/video-delivery.md) for the one-time AWS setup)
    - `PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET` / `NEXT_PUBLIC_PAYPAL_CLIENT_ID` — from [PayPal Developer Dashboard](https://developer.paypal.com/dashboard/) (`PAYPAL_ENV=sandbox` for testing)
 
 3. **Seed** (admin user + 5 courses + welcome announcement; idempotent)
@@ -53,8 +54,8 @@ Online learning platform for **Hari Om Yoga Vidya School, Rishikesh**. Students 
 
 ## How video storage works
 
-- Admin → Courses → Manage Course → *Add Video* on a lesson uploads the file **through the app into the WordPress media library** (or picks an existing WP video).
-- Students stream via `/api/video/[lessonId]`, which checks enrollment (completed Purchase) and **proxies** the WP file with Range support — the WordPress URL is never exposed. Lessons marked *Free preview* are watchable by any logged-in user.
+- Admin → Courses → Manage Course → *Add Video* on a lesson uploads the file **directly to a private S3 bucket** via a presigned URL (or picks an existing S3 video).
+- Students play via `/api/video/[lessonId]`, which checks enrollment (completed Purchase) and **302-redirects to a short-lived CloudFront signed URL** — the S3 key is never exposed and CloudFront serves the bytes. Lessons marked *Free preview* are watchable by any logged-in user. See [docs/video-delivery.md](docs/video-delivery.md).
 
 ## How payments work
 
@@ -67,6 +68,6 @@ Student completes 100% of lessons → requests certificate → admin approves in
 
 ## Deployment notes
 
-- Designed for a Node host (VPS / Railway / Render). On **Vercel**, large video uploads through `/api/admin/wp-media` will hit the ~4.5MB request cap — upload videos directly in WP Admin and use the "Browse Library" picker instead.
-- Video streaming proxies through the Next server; for heavy traffic consider WP referer-blocking + signed CDN URLs later.
+- Runs on any Node host (VPS / Railway / Render) or **Vercel**. Large video uploads go **directly from the browser to S3** via presigned PUT URLs, so they don't hit the platform request-size cap.
+- Video bandwidth is served by CloudFront, not the app server. Signed URLs expire after `VIDEO_URL_TTL` (default 1h); consider CloudFront signed cookies later for stronger anti-sharing.
 - Live classes are intentionally deferred (v1 = recorded courses only); the `Batch` model and nav structure leave room to add them.
