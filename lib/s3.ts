@@ -38,6 +38,10 @@ function s3Client(): S3Client {
   cachedClient = new S3Client({
     region,
     credentials: { accessKeyId, secretAccessKey },
+    // Don't fold a CRC32 checksum into presigned PUT URLs. The SDK computes it
+    // over an empty body at signing time, so a browser PUT of the real bytes
+    // would fail S3's checksum check. "WHEN_REQUIRED" keeps the URL plain.
+    requestChecksumCalculation: "WHEN_REQUIRED",
   });
   return cachedClient;
 }
