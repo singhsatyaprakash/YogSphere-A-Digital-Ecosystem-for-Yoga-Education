@@ -1,22 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import {
-  CheckCircle2,
-  Clock,
-  Lock,
-  PlayCircle,
-  User,
-} from "lucide-react";
+import { CheckCircle2, Clock, PlayCircle, User } from "lucide-react";
 import { auth } from "@/auth";
 import { dbConnect } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { Purchase } from "@/models/Purchase";
 import { serializeCourse } from "@/lib/serializers";
-import { formatUSD, formatDuration, thumbGradient, initials } from "@/lib/utils";
+import { formatUSD, thumbGradient, initials } from "@/lib/utils";
 import { AuthModalProvider } from "@/components/landing/AuthModalProvider";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
+import { CourseCurriculum } from "@/components/landing/CourseCurriculum";
 import { Badge, CATEGORY_TONE } from "@/components/ui/Badge";
 import { PayPalCheckout } from "@/components/checkout/PayPalCheckout";
 
@@ -134,52 +129,7 @@ export default async function CourseDetailPage({
             )}
 
             <h2 className="mb-4 text-xl font-bold text-navy">Curriculum</h2>
-            <div className="space-y-3">
-              {course.modules.map((mod, mi) => (
-                <details
-                  key={mod.id}
-                  open={mi === 0}
-                  className="group rounded-[14px] border border-sand bg-white shadow-card"
-                >
-                  <summary className="flex cursor-pointer items-center justify-between gap-3 px-5 py-4 text-[14.5px] font-semibold text-navy [&::-webkit-details-marker]:hidden">
-                    <span>
-                      {mi + 1}. {mod.title}
-                    </span>
-                    <span className="text-[12px] font-medium text-ink-muted">
-                      {mod.lessons.length} lessons
-                    </span>
-                  </summary>
-                  <ul className="border-t border-sand px-5 py-3">
-                    {mod.lessons.map((lesson) => (
-                      <li
-                        key={lesson.id}
-                        className="flex items-center gap-3 py-2 text-[13.5px] text-ink-soft"
-                      >
-                        {lesson.isFreePreview ? (
-                          <PlayCircle
-                            size={16}
-                            className="shrink-0 text-plum"
-                          />
-                        ) : (
-                          <Lock size={14} className="shrink-0 text-ink-muted/60" />
-                        )}
-                        <span className="flex-1">{lesson.title}</span>
-                        {lesson.isFreePreview && (
-                          <span className="rounded-[20px] bg-plum-soft px-2 py-0.5 text-[10px] font-bold uppercase text-plum-dark">
-                            Free Preview
-                          </span>
-                        )}
-                        {lesson.durationSec > 0 && (
-                          <span className="text-[11.5px] text-ink-muted">
-                            {formatDuration(lesson.durationSec)}
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ))}
-            </div>
+            <CourseCurriculum modules={course.modules} />
           </div>
 
           {/* Right: buy box */}

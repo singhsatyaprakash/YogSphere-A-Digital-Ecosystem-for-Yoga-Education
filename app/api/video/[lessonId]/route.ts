@@ -7,10 +7,12 @@ import { Purchase } from "@/models/Purchase";
 import { getSignedVideoUrl } from "@/lib/cloudfront";
 
 /**
- * Enrollment-gated video access.
- * Verifies the viewer may watch this lesson, then 302-redirects to a short-lived
- * CloudFront signed URL. The signed URL (and the S3 key behind it) is generated
- * per-request and never persisted; direct CloudFront access without it is denied.
+ * Video access with a public free-preview carve-out.
+ * A lesson marked `isFreePreview` on a *published* course streams to anyone (no
+ * login) — that's the marketing preview. Every other lesson stays gated: an
+ * authenticated session is required, and paid lessons need a completed purchase
+ * (admins bypass). Either way we 302-redirect to a short-lived CloudFront signed
+ * URL, generated per-request and never persisted.
  */
 export async function GET(
   request: Request,
@@ -21,15 +23,10 @@ export async function GET(
     return NextResponse.json({ error: "Invalid lesson" }, { status: 400 });
   }
 
-  const session = await auth();
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
-  }
-
   await dbConnect();
   const course = await Course.findOne(
     { "modules.lessons._id": lessonId },
-    { "modules.$": 1 }
+    { "modules.$": 1, isPublished: 1 }
   );
   if (!course) {
     return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
@@ -42,18 +39,27 @@ export async function GET(
     return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
   }
 
-  const isAdmin = session.user.role === "admin";
-  if (!lesson.isFreePreview && !isAdmin) {
-    const owned = await Purchase.exists({
-      userId: session.user.id,
-      courseId: course._id,
-      status: "completed",
-    });
-    if (!owned) {
-      return NextResponse.json(
-        { error: "You have not purchased this course" },
-        { status: 403 }
-      );
+  // Published free previews are public. Everything else keeps the auth gate:
+  // any signed-in user may watch a preview; paid lessons require ownership.
+  const isPublicPreview = lesson.isFreePreview && course.isPublished;
+  if (!isPublicPreview) {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+    }
+    const isAdmin = session.user.role === "admin";
+    if (!lesson.isFreePreview && !isAdmin) {
+      const owned = await Purchase.exists({
+        userId: session.user.id,
+        courseId: course._id,
+        status: "completed",
+      });
+      if (!owned) {
+        return NextResponse.json(
+          { error: "You have not purchased this course" },
+          { status: 403 }
+        );
+      }
     }
   }
 

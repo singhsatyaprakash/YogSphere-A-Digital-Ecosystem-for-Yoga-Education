@@ -87,7 +87,8 @@ Because of this, the S3 key is never scrapeable from a page payload — and even
 
 ## 4. Playback: Authorize, Then Redirect to a Signed URL
 
-The student player (`components/student/CoursePlayer.tsx`) renders:
+Both the student player (`components/student/CoursePlayer.tsx`) and the public course
+page's preview popup (`components/landing/CourseCurriculum.tsx`) render:
 
 ```tsx
 <video src={`/api/video/${current.id}`} controls controlsList="nodownload" />
@@ -96,12 +97,13 @@ The student player (`components/student/CoursePlayer.tsx`) renders:
 Every request for that URL goes through `app/api/video/[lessonId]/route.ts`, which performs these steps in order:
 
 1. **Validate** the lesson id is a valid Mongo ObjectId.
-2. **Authenticate** — requires a NextAuth session (`401` otherwise).
-3. **Locate the lesson** by searching courses for `modules.lessons._id` (`404` if not found).
-4. **Authorize**:
-   - Admins can watch anything.
-   - Lessons marked `isFreePreview` are open to any signed-in user.
-   - Otherwise the user must have a `Purchase` record with `status: "completed"` for the course (`403` otherwise).
+2. **Locate the lesson** by searching courses for `modules.lessons._id` (`404` if not found).
+3. **Authorize**:
+   - **Free preview on a published course → public.** A lesson marked `isFreePreview` whose course is `isPublished` streams to **anyone, no login required** — this is the marketing preview shown in the popup on the public course page.
+   - Every other lesson requires a NextAuth session (`401` otherwise), and then:
+     - Admins can watch anything.
+     - A free preview on an *unpublished* course is open to any signed-in user.
+     - Otherwise the user must have a `Purchase` record with `status: "completed"` for the course (`403` otherwise).
 5. **Sign** — `getSignedVideoUrl(lesson.filePath)` builds a CloudFront policy scoped to that one file, valid for `VIDEO_URL_TTL` seconds, and signs it with the private key (RSA-SHA1, URL-safe base64 — handled by `@aws-sdk/cloudfront-signer`).
 6. **Redirect** — returns `302` with `Location: <signed URL>` and `cache-control: private, no-store`. The browser follows it straight to CloudFront.
 
@@ -139,7 +141,8 @@ The player fires `POST /api/progress` when a lesson is selected or completes (`o
 | Situation | Response |
 | --- | --- |
 | Invalid lesson id | `400 Invalid lesson` |
-| Not signed in | `401 Not authenticated` |
+| Published free preview, any visitor (incl. logged-out) | `302` → signed URL (public) |
+| Not signed in, non-preview lesson | `401 Not authenticated` |
 | Lesson/course not found | `404 Lesson not found` |
 | Signed in but course not purchased (and not a free preview) | `403 You have not purchased this course` |
 | Lesson has no `filePath` | `404 This lesson has no video yet` |
