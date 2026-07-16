@@ -119,24 +119,14 @@ export function Navbar() {
         )}
       >
         <div className="mx-auto flex max-w-[1180px] items-center justify-between px-5 py-3.5 md:px-8">
-          <Link href="/" className="flex items-center" aria-label="Hari Om Yoga Vidya School — home">
-            {/* Mobile: full wide logo */}
+          <Link href="/" className="flex items-center" aria-label="Hariom Online Yoga Classes — home">
             <Image
-              src="/images/site-assets/mobile-logo.png"
-              alt="Hari Om Yoga Vidya School"
-              width={700}
-              height={225}
+              src="/images/site-assets/final-logo.png"
+              alt="Hariom Online Yoga Classes — by Hariom Yoga Vidya School"
+              width={1600}
+              height={519}
               priority
-              className="h-11 w-auto md:hidden"
-            />
-            {/* Desktop: circular badge */}
-            <Image
-              src="/images/site-assets/desktop-logo.png"
-              alt="Hari Om Yoga Vidya School"
-              width={123}
-              height={123}
-              priority
-              className="hidden size-12 md:block"
+              className="h-11 w-auto md:h-12"
             />
           </Link>
 
