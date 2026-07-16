@@ -13,7 +13,7 @@ export function FloatingWhatsApp() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
-      className="fixed bottom-5 right-5 z-40 flex size-14 items-center justify-center rounded-full bg-wa-green text-white shadow-[0_10px_28px_-6px_rgba(37,211,102,0.6)] ring-1 ring-white/30 transition-transform duration-300 hover:scale-110 hover:bg-wa-green-dark md:bottom-6 md:right-6"
+      className="fixed bottom-20 right-5 z-40 flex size-14 items-center justify-center rounded-full bg-wa-green text-white shadow-[0_10px_28px_-6px_rgba(37,211,102,0.6)] ring-1 ring-white/30 transition-transform duration-300 hover:scale-110 hover:bg-wa-green-dark md:right-6 lg:bottom-6"
     >
       <WhatsAppGlyph />
     </a>

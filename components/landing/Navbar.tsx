@@ -2,11 +2,22 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { Menu, X, MessageCircle, ArrowRight } from "lucide-react";
+import {
+  MessageCircle,
+  ArrowRight,
+  Home,
+  GraduationCap,
+  Info,
+  Mail,
+  LayoutGrid,
+  Sparkles,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthModal } from "./AuthModalProvider";
+import { MobileTabBar, type TabItem } from "@/components/ui/MobileTabBar";
 import { LotusMark } from "./Motifs";
 
 const NAV_LINKS = [
@@ -19,7 +30,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const { openAuth } = useAuthModal();
   const { data: session } = useSession();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -31,8 +42,55 @@ export function Navbar() {
 
   const dashboardHref = session?.user?.role === "admin" ? "/admin" : "/app";
 
+  const mobileTabs: TabItem[] = [
+    {
+      key: "home",
+      label: "Home",
+      icon: <Home />,
+      href: "/",
+      active: pathname === "/",
+    },
+    {
+      key: "courses",
+      label: "Courses",
+      icon: <GraduationCap />,
+      href: "/courses",
+      active: pathname === "/courses" || pathname.startsWith("/courses/"),
+    },
+    {
+      key: "about",
+      label: "About",
+      icon: <Info />,
+      href: "/about",
+      active: pathname === "/about",
+    },
+    {
+      key: "contact",
+      label: "Contact",
+      icon: <Mail />,
+      href: "/contact",
+      active: pathname === "/contact",
+    },
+    session?.user
+      ? {
+          key: "dashboard",
+          label: "Dashboard",
+          icon: <LayoutGrid />,
+          href: dashboardHref,
+          accent: true,
+        }
+      : {
+          key: "enroll",
+          label: "Enroll",
+          icon: <Sparkles />,
+          onClick: () => openAuth("signup"),
+          accent: true,
+        },
+  ];
+
   return (
-    <header className="sticky top-0 z-50">
+    <>
+      <header className="sticky top-0 z-50">
       {/* Utility bar */}
       <div className="hidden bg-linear-to-r from-plum-dark via-plum to-plum-dark text-white md:block">
         <div className="mx-auto flex max-w-[1180px] items-center justify-between px-8 py-2 text-[12px]">
@@ -122,66 +180,11 @@ export function Navbar() {
             )}
           </div>
 
-          <button
-            type="button"
-            className="flex size-10 cursor-pointer items-center justify-center rounded-full text-navy transition-colors hover:bg-plum-soft lg:hidden"
-            onClick={() => setMobileOpen((o) => !o)}
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
         </div>
-
-        {mobileOpen && (
-          <div className="border-t border-sand bg-cream px-5 pb-5 pt-3 lg:hidden">
-            <nav className="flex flex-col gap-1">
-              {NAV_LINKS.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-[10px] px-3 py-2.5 text-[14px] font-medium text-ink-soft transition-colors hover:bg-plum-soft hover:text-plum-dark"
-                >
-                  {l.label}
-                </Link>
-              ))}
-            </nav>
-            <div className="mt-3 flex gap-3">
-              {session?.user ? (
-                <Link
-                  href={dashboardHref}
-                  className="flex-1 rounded-full bg-navy px-5 py-3 text-center text-[14px] font-semibold text-white"
-                >
-                  Go to Dashboard
-                </Link>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className="flex-1 rounded-full border border-sand px-5 py-3 text-[14px] font-semibold text-navy"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      openAuth("login");
-                    }}
-                  >
-                    Log In
-                  </button>
-                  <button
-                    type="button"
-                    className="flex-1 rounded-full bg-linear-to-br from-plum to-plum-dark px-5 py-3 text-[14px] font-semibold text-white"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      openAuth("signup");
-                    }}
-                  >
-                    Enroll Now
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        )}
       </div>
     </header>
+
+      <MobileTabBar tabs={mobileTabs} />
+    </>
   );
 }

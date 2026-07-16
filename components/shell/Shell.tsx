@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LogOut, Menu, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
+import { MobileTabBar, type TabItem } from "@/components/ui/MobileTabBar";
 import { ToastProvider } from "@/components/ui/Toast";
 
 export interface NavItem {
@@ -33,21 +34,55 @@ export function Shell({
   brandSubtitle,
   userName,
   bottomSlot,
+  mobileNav = "drawer",
   children,
 }: {
   navGroups: NavGroup[];
   brandSubtitle: string;
   userName: string;
   bottomSlot?: ReactNode;
+  /**
+   * Mobile navigation style. "drawer" (default) keeps the hamburger + slide-in
+   * drawer. "bottombar" replaces it with a sticky app-style bottom tab bar and
+   * moves overflow items + Log Out into an account menu on the avatar.
+   */
+  mobileNav?: "drawer" | "bottombar";
   children: ReactNode;
 }) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const activeItem = navGroups
     .flatMap((g) => g.items)
     .filter((item) => isActive(pathname, item))
     .sort((a, b) => b.href.length - a.href.length)[0];
+
+  // Close the account menu when clicking outside it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [menuOpen]);
+
+  // Bottom bar carries the first 4 destinations; the rest (e.g. Settings) plus
+  // Log Out live in the avatar account menu.
+  const flatItems = navGroups.flatMap((g) => g.items);
+  const barItems = flatItems.slice(0, 4);
+  const overflowItems = flatItems.slice(4);
+  const bottomTabs: TabItem[] = barItems.map((item) => ({
+    key: item.href,
+    label: item.label,
+    icon: item.icon,
+    href: item.href,
+    active: activeItem?.href === item.href,
+  }));
 
   const sidebar = (
     <div className="flex h-full flex-col overflow-y-auto bg-navy px-[18px] py-[26px]">
@@ -115,8 +150,8 @@ export function Shell({
           {sidebar}
         </aside>
 
-        {/* Mobile drawer */}
-        {drawerOpen && (
+        {/* Mobile drawer (drawer mode only) */}
+        {mobileNav === "drawer" && drawerOpen && (
           <div className="fixed inset-0 z-40 lg:hidden">
             <div
               className="absolute inset-0 bg-black/40"
@@ -132,14 +167,16 @@ export function Shell({
           {/* Topbar */}
           <header className="sticky top-0 z-10 flex h-[68px] items-center justify-between gap-4 border-b border-sand bg-white px-4 md:px-9">
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                className="flex size-10 cursor-pointer items-center justify-center rounded-[10px] text-navy lg:hidden"
-                onClick={() => setDrawerOpen(true)}
-                aria-label="Open menu"
-              >
-                <Menu size={22} />
-              </button>
+              {mobileNav === "drawer" && (
+                <button
+                  type="button"
+                  className="flex size-10 cursor-pointer items-center justify-center rounded-[10px] text-navy lg:hidden"
+                  onClick={() => setDrawerOpen(true)}
+                  aria-label="Open menu"
+                >
+                  <Menu size={22} />
+                </button>
+              )}
               <h1 className="text-[17px] font-bold text-navy">
                 {activeItem?.label ?? ""}
               </h1>
@@ -148,13 +185,64 @@ export function Shell({
               <span className="relative flex size-[38px] items-center justify-center rounded-full bg-navy-soft text-navy">
                 <Bell size={17} />
               </span>
-              <Avatar name={userName} tone="plum" />
+              {mobileNav === "bottombar" ? (
+                <div className="relative" ref={menuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen((o) => !o)}
+                    className="flex cursor-pointer rounded-full"
+                    aria-label="Account menu"
+                    aria-expanded={menuOpen}
+                  >
+                    <Avatar name={userName} tone="plum" />
+                  </button>
+                  {menuOpen && (
+                    <div className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-[14px] border border-sand bg-white p-1.5 shadow-card-lg">
+                      <p className="truncate px-3 py-2 text-[13px] font-semibold text-navy">
+                        {userName}
+                      </p>
+                      {overflowItems.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[13.5px] font-medium text-navy/80 transition-colors hover:bg-navy-soft"
+                        >
+                          <span className="shrink-0 [&>svg]:size-[18px]">
+                            {item.icon}
+                          </span>
+                          {item.label}
+                        </Link>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => signOut({ callbackUrl: "/" })}
+                        className="flex w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2.5 text-[13.5px] font-medium text-[#c05656] transition-colors hover:bg-navy-soft"
+                      >
+                        <LogOut size={18} />
+                        Log Out
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Avatar name={userName} tone="plum" />
+              )}
             </div>
           </header>
 
-          <main className="flex-1 px-4 pb-16 pt-7 md:px-9">{children}</main>
+          <main
+            className={cn(
+              "flex-1 px-4 pt-7 md:px-9",
+              mobileNav === "bottombar" ? "pb-24 lg:pb-16" : "pb-16"
+            )}
+          >
+            {children}
+          </main>
         </div>
       </div>
+
+      {mobileNav === "bottombar" && <MobileTabBar tabs={bottomTabs} />}
     </ToastProvider>
   );
 }

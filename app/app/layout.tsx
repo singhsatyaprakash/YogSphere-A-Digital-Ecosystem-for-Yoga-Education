@@ -50,6 +50,7 @@ export default async function StudentLayout({
       navGroups={NAV}
       brandSubtitle="Student Portal"
       userName={session.user.name ?? "Student"}
+      mobileNav="bottombar"
     >
       {children}
     </Shell>

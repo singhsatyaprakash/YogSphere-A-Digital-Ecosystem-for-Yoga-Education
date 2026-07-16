@@ -141,6 +141,8 @@ export function Footer() {
           <p>Yoga Alliance Registered School · RYS 200</p>
         </div>
       </div>
+      {/* Clearance so the fixed mobile bottom bar never covers the copyright row */}
+      <div className="h-16 lg:hidden" aria-hidden />
     </footer>
   );
 }
