@@ -1,11 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Film, Search, UploadCloud } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import {
+  ChevronRight,
+  File as FileIcon,
+  Film,
+  Folder,
+  Search,
+  UploadCloud,
+} from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Tabs } from "@/components/ui/Tabs";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast";
 import { formatDate } from "@/lib/utils";
 
@@ -14,27 +22,46 @@ export interface PickedMedia {
   title: string;
 }
 
-interface VideoItem {
+interface FolderItem {
+  prefix: string;
+  name: string;
+}
+
+interface FileItem {
   key: string;
   title: string;
   size: number;
   lastModified: string;
 }
 
-async function fetchMedia(
-  search: string
-): Promise<{ items: VideoItem[]; error: string | null }> {
+interface Listing {
+  prefix: string;
+  parentPrefix: string | null;
+  folders: FolderItem[];
+  files: FileItem[];
+  nextToken?: string;
+}
+
+/** Only these can be picked as a lesson video; other files show but are disabled. */
+function isVideoFile(name: string): boolean {
+  return /\.(mp4|mov|webm|m4v|ogg|ogv|mkv|avi)$/i.test(name);
+}
+
+async function fetchListing(
+  prefix: string,
+  token?: string
+): Promise<{ data: Listing | null; error: string | null }> {
   try {
-    const res = await fetch(
-      `/api/admin/media?search=${encodeURIComponent(search)}`
-    );
+    const params = new URLSearchParams({ prefix });
+    if (token) params.set("token", token);
+    const res = await fetch(`/api/admin/media?${params.toString()}`);
     const data = await res.json();
     if (!res.ok) {
-      return { items: [], error: data.error ?? "Failed to load media library" };
+      return { data: null, error: data.error ?? "Failed to load media library" };
     }
-    return { items: data.items ?? [], error: null };
+    return { data, error: null };
   } catch {
-    return { items: [], error: "Failed to reach the server" };
+    return { data: null, error: "Failed to reach the server" };
   }
 }
 
@@ -44,53 +71,131 @@ function formatSize(bytes: number): string {
   return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
 }
 
-function BrowseTab({ onPick }: { onPick: (media: PickedMedia) => void }) {
-  const [items, setItems] = useState<VideoItem[]>([]);
-  const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
+/** Root / videos / <uuid> trail — each crumb jumps to that ancestor folder. */
+function Breadcrumb({
+  prefix,
+  onNavigate,
+}: {
+  prefix: string;
+  onNavigate: (prefix: string) => void;
+}) {
+  const segments = prefix.split("/").filter(Boolean);
+  return (
+    <nav className="mb-3 flex items-center gap-1 overflow-x-auto whitespace-nowrap text-[13px]">
+      <button
+        type="button"
+        onClick={() => onNavigate("")}
+        className="cursor-pointer rounded-md px-1.5 py-0.5 font-semibold text-navy hover:bg-navy-soft"
+      >
+        Root
+      </button>
+      {segments.map((seg, i) => {
+        const target = `${segments.slice(0, i + 1).join("/")}/`;
+        const isLast = i === segments.length - 1;
+        return (
+          <Fragment key={target}>
+            <ChevronRight size={14} className="shrink-0 text-ink-muted" />
+            <button
+              type="button"
+              onClick={() => onNavigate(target)}
+              className={`cursor-pointer rounded-md px-1.5 py-0.5 hover:bg-navy-soft ${
+                isLast ? "font-semibold text-navy" : "text-ink-muted"
+              }`}
+            >
+              {seg}
+            </button>
+          </Fragment>
+        );
+      })}
+    </nav>
+  );
+}
+
+function BrowseTab({
+  prefix,
+  onPrefixChange,
+  onPick,
+}: {
+  prefix: string;
+  onPrefixChange: (prefix: string) => void;
+  onPick: (media: PickedMedia) => void;
+}) {
+  const [folders, setFolders] = useState<FolderItem[]>([]);
+  const [files, setFiles] = useState<FileItem[]>([]);
+  const [nextToken, setNextToken] = useState<string | undefined>(undefined);
+  const [filter, setFilter] = useState("");
+  // The prefix whose data currently sits in state; a mismatch with `prefix`
+  // means a fetch is in flight (derived loading, no setState-in-effect).
+  const [loadedPrefix, setLoadedPrefix] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const loading = loadedPrefix !== prefix;
 
   useEffect(() => {
     let cancelled = false;
-    fetchMedia("").then(({ items, error }) => {
+    fetchListing(prefix).then(({ data, error }) => {
       if (cancelled) return;
-      setItems(items);
+      setFolders(data?.folders ?? []);
+      setFiles(data?.files ?? []);
+      setNextToken(data?.nextToken);
       setLoadError(error);
-      setLoading(false);
+      setLoadedPrefix(prefix);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [prefix]);
 
-  async function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    const { items, error } = await fetchMedia(search);
-    setItems(items);
-    setLoadError(error);
-    setLoading(false);
+  // Navigating clears the current-folder filter; done in the event handler
+  // (not the effect) so it stays a user-initiated state update.
+  function navigate(target: string) {
+    setFilter("");
+    onPrefixChange(target);
   }
+
+  async function handleLoadMore() {
+    if (!nextToken) return;
+    setLoadingMore(true);
+    const { data, error } = await fetchListing(prefix, nextToken);
+    if (data) {
+      setFolders((prev) => {
+        const seen = new Set(prev.map((f) => f.prefix));
+        return [...prev, ...data.folders.filter((f) => !seen.has(f.prefix))];
+      });
+      setFiles((prev) => [...prev, ...data.files]);
+      setNextToken(data.nextToken);
+    }
+    if (error) setLoadError(error);
+    setLoadingMore(false);
+  }
+
+  const term = filter.trim().toLowerCase();
+  const shownFolders = term
+    ? folders.filter((f) => f.name.toLowerCase().includes(term))
+    : folders;
+  const shownFiles = term
+    ? files.filter((f) => f.title.toLowerCase().includes(term))
+    : files;
+  const isEmpty = shownFolders.length === 0 && shownFiles.length === 0;
 
   return (
     <div>
-      <form className="mb-4 flex gap-2" onSubmit={handleSearch}>
-        <div className="relative flex-1">
+      <Breadcrumb prefix={prefix} onNavigate={navigate} />
+
+      <div className="mb-4">
+        <div className="relative">
           <Search
             size={15}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
           />
           <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search videos…"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder="Filter this folder…"
             className="pl-9"
           />
         </div>
-        <Button type="submit" variant="ghost">
-          Search
-        </Button>
-      </form>
+      </div>
 
       {loading ? (
         <p className="py-10 text-center text-[13px] text-ink-muted">
@@ -100,37 +205,102 @@ function BrowseTab({ onPick }: { onPick: (media: PickedMedia) => void }) {
         <p className="rounded-[9px] bg-[#fbe7e6] px-4 py-3 text-[12.5px] font-medium text-[#b0413e]">
           {loadError}
         </p>
-      ) : items.length === 0 ? (
-        <p className="py-10 text-center text-[13px] text-ink-muted">
-          No videos found in the media library.
-        </p>
+      ) : isEmpty ? (
+        <EmptyState
+          icon={<Folder size={26} />}
+          title={term ? "Nothing matches your filter" : "This folder is empty"}
+          description={
+            term
+              ? "Try a different search term."
+              : "No folders or files here yet."
+          }
+        />
       ) : (
         <ul className="max-h-[340px] space-y-2 overflow-y-auto pr-1">
-          {items.map((item) => (
-            <li key={item.key}>
+          {shownFolders.map((folder) => (
+            <li key={folder.prefix}>
               <button
                 type="button"
-                onClick={() =>
-                  onPick({ filePath: item.key, title: item.title })
-                }
+                onClick={() => navigate(folder.prefix)}
                 className="flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-sand bg-white px-3.5 py-3 text-left transition-colors hover:border-plum/60 hover:bg-plum-soft/30"
               >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-navy-soft text-navy">
-                  <Film size={16} />
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-cream text-plum">
+                  <Folder size={16} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13.5px] font-semibold text-navy">
-                    {item.title}
+                    {folder.name}
                   </span>
-                  <span className="text-[11.5px] text-ink-muted">
-                    {[formatSize(item.size), formatDate(item.lastModified)]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
+                  <span className="text-[11.5px] text-ink-muted">Folder</span>
                 </span>
+                <ChevronRight size={16} className="shrink-0 text-ink-muted" />
               </button>
             </li>
           ))}
+
+          {shownFiles.map((item) => {
+            const playable = isVideoFile(item.title);
+            const meta = [formatSize(item.size), formatDate(item.lastModified)]
+              .filter(Boolean)
+              .join(" · ");
+            if (!playable) {
+              return (
+                <li key={item.key}>
+                  <div
+                    title="Not a video file"
+                    className="flex w-full cursor-not-allowed items-center gap-3 rounded-[10px] border border-sand bg-cream/40 px-3.5 py-3 text-left opacity-60"
+                  >
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-navy-soft text-ink-muted">
+                      <FileIcon size={16} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13.5px] font-semibold text-ink-muted">
+                        {item.title}
+                      </span>
+                      <span className="text-[11.5px] text-ink-muted">
+                        {meta}
+                      </span>
+                    </span>
+                  </div>
+                </li>
+              );
+            }
+            return (
+              <li key={item.key}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onPick({ filePath: item.key, title: item.title })
+                  }
+                  className="flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-sand bg-white px-3.5 py-3 text-left transition-colors hover:border-plum/60 hover:bg-plum-soft/30"
+                >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-navy-soft text-navy">
+                    <Film size={16} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13.5px] font-semibold text-navy">
+                      {item.title}
+                    </span>
+                    <span className="text-[11.5px] text-ink-muted">{meta}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+
+          {nextToken && !term && (
+            <li>
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full justify-center"
+                onClick={handleLoadMore}
+                disabled={loadingMore}
+              >
+                {loadingMore ? "Loading…" : "Load more"}
+              </Button>
+            </li>
+          )}
         </ul>
       )}
     </div>
@@ -147,6 +317,7 @@ export function MediaPicker({
   onPick: (media: PickedMedia) => void;
 }) {
   const [tab, setTab] = useState<"browse" | "upload">("browse");
+  const [prefix, setPrefix] = useState("");
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -166,13 +337,15 @@ export function MediaPicker({
     }
     setUploading(true);
     try {
-      // 1. Ask the backend for a presigned PUT URL scoped to this file.
+      // 1. Ask the backend for a presigned PUT URL scoped to this file, landing
+      //    in the folder currently open in the Browse tab.
       const signRes = await fetch("/api/admin/media", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           filename: file.name,
           contentType: file.type,
+          prefix,
         }),
       });
       const signData = await signRes.json();
@@ -222,6 +395,13 @@ export function MediaPicker({
 
       {tab === "upload" ? (
         <div>
+          <p className="mb-3 text-[12.5px] text-ink-muted">
+            Uploading to{" "}
+            <span className="font-semibold text-navy">
+              {prefix ? `/${prefix}` : "bucket root"}
+            </span>
+            . Switch to Browse Library to change the destination folder.
+          </p>
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
@@ -245,7 +425,13 @@ export function MediaPicker({
           />
         </div>
       ) : (
-        open && <BrowseTab onPick={pickAndClose} />
+        open && (
+          <BrowseTab
+            prefix={prefix}
+            onPrefixChange={setPrefix}
+            onPick={pickAndClose}
+          />
+        )
       )}
     </Modal>
   );

@@ -30,7 +30,7 @@ That route authorizes the viewer and then **302-redirects** the `<video>` elemen
            ▼
 ┌──────────────────────┐
 │  Private S3 bucket    │
-│  videos/<uuid>/*.mp4  │
+│  <any folder>/*.mp4   │
 └──────────────────────┘
 ```
 
@@ -40,12 +40,12 @@ That route authorizes the viewer and then **302-redirects** the `<video>` elemen
 | --- | --- |
 | `app/api/video/[lessonId]/route.ts` | Enrollment gate → 302 redirect to a signed CloudFront URL |
 | `lib/cloudfront.ts` | Generates short-lived CloudFront signed URLs (`getSignedVideoUrl`) |
-| `lib/s3.ts` | S3 client: presigned upload URLs, list videos, delete |
+| `lib/s3.ts` | S3 client: presigned upload URLs, browse the bucket as a folder tree, delete |
 | `models/Course.ts` | Lesson schema stores `filePath` (the S3 object key) |
 | `lib/serializers.ts` | Strips `filePath` from all client-facing course data |
 | `components/student/CoursePlayer.tsx` | Student player; points `<video>` at `/api/video/:lessonId` |
-| `app/api/admin/media/route.ts` | Admin-only API: list videos + issue presigned upload URLs |
-| `components/admin/MediaPicker.tsx` | Admin UI for picking or uploading a lesson video |
+| `app/api/admin/media/route.ts` | Admin-only API: browse a bucket folder + issue presigned upload URLs |
+| `components/admin/MediaPicker.tsx` | Admin folder browser for picking or uploading a lesson video |
 
 ## 1. Storage: Private S3 Bucket
 
@@ -60,8 +60,8 @@ AWS_SECRET_ACCESS_KEY=...
 
 `lib/s3.ts` exposes:
 
-- `createUploadUrl(filename, contentType)` — returns a presigned PUT URL plus the generated object key (`videos/<uuid>/<name>.mp4`) so the browser can upload directly to S3.
-- `listVideos({ search, token })` — lists objects under the `videos/` prefix (searchable, paginated via continuation token).
+- `createUploadUrl(filename, contentType, prefix)` — returns a presigned PUT URL plus the object key (`<prefix><name>`, where `prefix` is the folder currently open in the picker; `""` = bucket root) so the browser can upload directly to S3.
+- `listBucket({ prefix, token })` — lists **one folder level** of the bucket using `Delimiter: "/"`: returns `folders` (subfolders), `files` (objects at that level), the `parentPrefix`, and a `nextToken` for pagination. `prefix` `""` lists the bucket root.
 - `deleteVideo(key)` — removes an object (available for cleanup tooling; not auto-wired).
 
 These functions are server-only (`import "server-only"`) so credentials never reach the client bundle.
@@ -129,7 +129,7 @@ The previous design proxied every byte through the Next.js function. Redirecting
 ## 5. Admin Workflow: Attaching a Video to a Lesson
 
 1. In the Course Builder, the admin opens the **Media Picker** (`components/admin/MediaPicker.tsx`) via **Add Video** on a lesson.
-2. **Upload New:** the picker calls `POST /api/admin/media` with `{ filename, contentType }` to get a presigned PUT URL, then uploads the file **directly to S3** from the browser (bypassing the function size/timeout limits). **Browse Library:** `GET /api/admin/media` lists existing S3 videos to pick from. Both endpoints require an admin session; uploads must be `video/*`.
+2. **Browse Library:** `GET /api/admin/media?prefix=<folder>` lists one level of the bucket as a folder tree — the admin navigates folders (breadcrumb back to any parent) and picks a file. Only video files are selectable; other objects are shown but disabled. **Upload New:** the picker calls `POST /api/admin/media` with `{ filename, contentType, prefix }` to get a presigned PUT URL scoped to the **folder currently open in Browse Library**, then uploads the file **directly to S3** from the browser (bypassing the function size/timeout limits). Both endpoints require an admin session; uploads must be `video/*`.
 3. The chosen object's key is saved onto the lesson as `filePath` via `PATCH /api/admin/courses/[id]`, validated with Zod.
 
 ## 6. Progress Tracking (related behavior)
