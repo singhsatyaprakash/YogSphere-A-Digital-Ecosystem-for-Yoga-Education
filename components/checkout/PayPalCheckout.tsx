@@ -11,9 +11,15 @@ import { formatUSD } from "@/lib/utils";
 export function PayPalCheckout({
   courseId,
   amountUSD,
+  platformFeeLabel,
+  baseFeeUSD,
+  baseTotalUSD,
 }: {
   courseId: string;
   amountUSD: number;
+  platformFeeLabel: string;
+  baseFeeUSD: number;
+  baseTotalUSD: number;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [enrolling, setEnrolling] = useState(false);
@@ -22,6 +28,8 @@ export function PayPalCheckout({
     code: string;
     discountUSD: number;
     finalUSD: number;
+    platformFeeUSD: number;
+    totalUSD: number;
   } | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [applying, setApplying] = useState(false);
@@ -49,6 +57,8 @@ export function PayPalCheckout({
         code: data.code,
         discountUSD: data.discountUSD,
         finalUSD: data.finalUSD,
+        platformFeeUSD: data.platformFeeUSD,
+        totalUSD: data.totalUSD,
       });
     } catch {
       setCouponError("Could not check that coupon. Please try again.");
@@ -161,18 +171,37 @@ export function PayPalCheckout({
         )}
       </div>
 
-      <p className="mb-3 text-center text-[12px] text-ink-muted">
-        {applied ? (
-          <>
-            <span className="line-through">{formatUSD(amountUSD)}</span>{" "}
-            <span className="font-bold text-navy">
-              {formatUSD(applied.finalUSD)}
-            </span>{" "}
-            — charged securely via PayPal
-          </>
-        ) : (
-          <>{formatUSD(amountUSD)} — charged securely via PayPal</>
-        )}
+      {/* Price breakdown — all figures computed server-side */}
+      {(() => {
+        const feeUSD = applied ? applied.platformFeeUSD : baseFeeUSD;
+        const totalUSD = applied ? applied.totalUSD : baseTotalUSD;
+        return (
+          <div className="mb-3 space-y-1.5 text-[12.5px]">
+            <div className="flex items-center justify-between text-ink-soft">
+              <span>Course price</span>
+              <span>{formatUSD(amountUSD)}</span>
+            </div>
+            {applied && (
+              <div className="flex items-center justify-between text-[#1f8b4c]">
+                <span>Coupon ({applied.code})</span>
+                <span>−{formatUSD(applied.discountUSD)}</span>
+              </div>
+            )}
+            {feeUSD > 0 && (
+              <div className="flex items-center justify-between text-ink-soft">
+                <span>{platformFeeLabel}</span>
+                <span>+{formatUSD(feeUSD)}</span>
+              </div>
+            )}
+            <div className="flex items-center justify-between border-t border-sand pt-1.5 font-bold text-navy">
+              <span>Total</span>
+              <span>{formatUSD(totalUSD)}</span>
+            </div>
+          </div>
+        );
+      })()}
+      <p className="mb-3 text-center text-[11.5px] text-ink-muted">
+        Charged securely via PayPal
       </p>
       <PayPalScriptProvider options={{ clientId, currency: "USD" }}>
         <PayPalButtons

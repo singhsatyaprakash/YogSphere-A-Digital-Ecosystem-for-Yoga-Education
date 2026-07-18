@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/Card";
-import { Input, Field } from "@/components/ui/Input";
+import { Input, Select, Field } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 
@@ -18,6 +18,9 @@ export interface SettingsData {
   youtubeUrl: string;
   certificateSignatoryName: string;
   certificateSignatoryTitle: string;
+  platformFeeType: "none" | "percent" | "fixed";
+  platformFeeValue: number;
+  platformFeeLabel: string;
 }
 
 export function SettingsForm({ initial }: { initial: SettingsData }) {
@@ -132,6 +135,61 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
               placeholder="e.g. Founder & Senior Instructor"
             />
           </Field>
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Platform Fee</CardTitle>
+        </CardHeader>
+        <CardBody className="space-y-4">
+          <p className="text-[12.5px] text-ink-muted">
+            An extra charge added on top of the course price at checkout. A
+            percentage fee is applied after any coupon discount.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Fee Type">
+              <Select
+                value={values.platformFeeType}
+                onChange={(e) =>
+                  set(
+                    "platformFeeType",
+                    e.target.value as SettingsData["platformFeeType"]
+                  )
+                }
+              >
+                <option value="none">None (disabled)</option>
+                <option value="percent">Percentage (%)</option>
+                <option value="fixed">Fixed ($)</option>
+              </Select>
+            </Field>
+            <Field
+              label={
+                values.platformFeeType === "fixed" ? "Amount ($)" : "Percent (%)"
+              }
+            >
+              <Input
+                type="number"
+                min={0}
+                step={values.platformFeeType === "fixed" ? 0.01 : 1}
+                value={values.platformFeeValue}
+                onChange={(e) =>
+                  set(
+                    "platformFeeValue",
+                    e.target.value === "" ? 0 : Number(e.target.value)
+                  )
+                }
+                disabled={values.platformFeeType === "none"}
+              />
+            </Field>
+            <Field label="Label (shown to buyer)">
+              <Input
+                value={values.platformFeeLabel}
+                onChange={(e) => set("platformFeeLabel", e.target.value)}
+                placeholder="Platform fee"
+              />
+            </Field>
+          </div>
         </CardBody>
       </Card>
 

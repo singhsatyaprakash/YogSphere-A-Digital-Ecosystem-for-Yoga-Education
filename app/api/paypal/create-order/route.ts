@@ -6,6 +6,8 @@ import { Purchase } from "@/models/Purchase";
 import { requireUser, errorResponse } from "@/lib/auth-helpers";
 import { createPayPalOrder } from "@/lib/paypal";
 import { applyCoupon } from "@/lib/coupons";
+import { getSettings } from "@/models/Settings";
+import { computePlatformFee } from "@/lib/pricing";
 
 export async function POST(request: Request) {
   try {
@@ -50,19 +52,30 @@ export async function POST(request: Request) {
       discountUSD = result.discountUSD;
     }
 
+    // Add the admin-configured platform fee on top of the (post-discount)
+    // subtotal — recomputed server-side so the client can't alter the total.
+    const settings = await getSettings();
+    const platformFeeUSD = computePlatformFee(
+      chargeUSD,
+      settings.platformFeeType,
+      settings.platformFeeValue
+    );
+    const totalUSD = Math.round((chargeUSD + platformFeeUSD) * 100) / 100;
+
     // Purchase doc first — its id doubles as the PayPal idempotency key.
     const purchase = await Purchase.create({
       userId: user.id,
       courseId,
-      amountUSD: chargeUSD,
+      amountUSD: totalUSD,
       status: "created",
       method: "paypal",
       couponCode: appliedCode,
       discountUSD,
+      platformFeeUSD,
     });
 
     const order = await createPayPalOrder({
-      amountUSD: chargeUSD.toFixed(2),
+      amountUSD: totalUSD.toFixed(2),
       description: course.title,
       customId: String(course._id),
       requestId: String(purchase._id),
@@ -73,7 +86,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       orderId: order.id,
-      amountUSD: chargeUSD,
+      amountUSD: totalUSD,
     });
   } catch (err) {
     return errorResponse(err);

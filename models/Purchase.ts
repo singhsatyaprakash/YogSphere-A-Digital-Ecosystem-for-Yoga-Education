@@ -18,6 +18,8 @@ const PurchaseSchema = new Schema(
     // Coupon audit — set when a coupon discount was applied to this sale.
     couponCode: { type: String },
     discountUSD: { type: Number },
+    // Platform fee added on top of the (post-discount) subtotal for this sale.
+    platformFeeUSD: { type: Number },
   },
   { timestamps: true }
 );

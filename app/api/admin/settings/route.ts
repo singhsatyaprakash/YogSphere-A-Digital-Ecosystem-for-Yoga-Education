@@ -25,6 +25,9 @@ const UpdateSchema = z.object({
   youtubeUrl: z.string().trim().max(500).optional(),
   certificateSignatoryName: z.string().trim().max(120).optional(),
   certificateSignatoryTitle: z.string().trim().max(120).optional(),
+  platformFeeType: z.enum(["none", "percent", "fixed"]).optional(),
+  platformFeeValue: z.number().min(0).optional(),
+  platformFeeLabel: z.string().trim().max(60).optional(),
 });
 
 export async function PATCH(request: Request) {

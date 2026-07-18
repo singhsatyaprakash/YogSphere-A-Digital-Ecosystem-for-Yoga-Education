@@ -11,6 +11,14 @@ const SettingsSchema = new Schema(
     youtubeUrl: { type: String, default: "" },
     certificateSignatoryName: { type: String, default: "" },
     certificateSignatoryTitle: { type: String, default: "" },
+    // Platform fee added on top of the course price at checkout.
+    platformFeeType: {
+      type: String,
+      enum: ["none", "percent", "fixed"],
+      default: "none",
+    },
+    platformFeeValue: { type: Number, default: 0, min: 0 },
+    platformFeeLabel: { type: String, default: "Platform fee" },
   },
   { timestamps: true }
 );

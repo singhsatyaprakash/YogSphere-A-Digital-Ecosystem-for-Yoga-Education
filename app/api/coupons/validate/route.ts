@@ -4,6 +4,8 @@ import { dbConnect } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { requireUser, errorResponse } from "@/lib/auth-helpers";
 import { applyCoupon } from "@/lib/coupons";
+import { getSettings } from "@/models/Settings";
+import { computePlatformFee } from "@/lib/pricing";
 
 export async function POST(request: Request) {
   try {
@@ -26,6 +28,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: result.error }, { status: 400 });
     }
 
+    // Platform fee is applied on the post-discount subtotal.
+    const settings = await getSettings();
+    const platformFeeUSD = computePlatformFee(
+      result.finalUSD,
+      settings.platformFeeType,
+      settings.platformFeeValue
+    );
+    const totalUSD = Math.round((result.finalUSD + platformFeeUSD) * 100) / 100;
+
     return NextResponse.json({
       code: result.code,
       discountType: result.discountType,
@@ -33,6 +44,9 @@ export async function POST(request: Request) {
       discountUSD: result.discountUSD,
       finalUSD: result.finalUSD,
       originalUSD: course.priceUSD,
+      platformFeeUSD,
+      platformFeeLabel: settings.platformFeeLabel,
+      totalUSD,
     });
   } catch (err) {
     return errorResponse(err);

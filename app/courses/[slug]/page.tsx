@@ -6,7 +6,9 @@ import { auth } from "@/auth";
 import { dbConnect } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { Purchase } from "@/models/Purchase";
+import { getSettings } from "@/models/Settings";
 import { serializeCourse } from "@/lib/serializers";
+import { computePlatformFee } from "@/lib/pricing";
 import { formatUSD, thumbGradient, initials } from "@/lib/utils";
 import { AuthModalProvider } from "@/components/landing/AuthModalProvider";
 import { Navbar } from "@/components/landing/Navbar";
@@ -62,6 +64,16 @@ export default async function CourseDetailPage({
         })
       )
     : false;
+
+  // Platform fee (global) shown as a checkout line item on top of the price.
+  const settings = await getSettings();
+  const baseFeeUSD = computePlatformFee(
+    course.priceUSD,
+    settings.platformFeeType,
+    settings.platformFeeValue
+  );
+  const baseTotalUSD = Math.round((course.priceUSD + baseFeeUSD) * 100) / 100;
+  const platformFeeLabel: string = settings.platformFeeLabel ?? "Platform fee";
 
   return (
     <AuthModalProvider>
@@ -186,7 +198,13 @@ export default async function CourseDetailPage({
                     You own this course — Start Learning →
                   </Link>
                 ) : session?.user ? (
-                  <PayPalCheckout courseId={course.id} amountUSD={course.priceUSD} />
+                  <PayPalCheckout
+                    courseId={course.id}
+                    amountUSD={course.priceUSD}
+                    platformFeeLabel={platformFeeLabel}
+                    baseFeeUSD={baseFeeUSD}
+                    baseTotalUSD={baseTotalUSD}
+                  />
                 ) : (
                   <div>
                     <p className="mb-3 text-center text-[12px] text-ink-muted">

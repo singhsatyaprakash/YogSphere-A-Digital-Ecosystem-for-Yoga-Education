@@ -20,6 +20,9 @@ export default async function AdminSettingsPage() {
         youtubeUrl: s.youtubeUrl ?? "",
         certificateSignatoryName: s.certificateSignatoryName ?? "",
         certificateSignatoryTitle: s.certificateSignatoryTitle ?? "",
+        platformFeeType: s.platformFeeType ?? "none",
+        platformFeeValue: s.platformFeeValue ?? 0,
+        platformFeeLabel: s.platformFeeLabel ?? "Platform fee",
       }}
     />
   );
