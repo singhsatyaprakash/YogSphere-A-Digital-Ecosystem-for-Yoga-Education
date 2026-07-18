@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
-import { LotusMark } from "./Motifs";
 
 function FacebookIcon() {
   return (
@@ -48,8 +47,7 @@ export function Footer() {
       <div className="mx-auto max-w-[1180px] px-5 md:px-8">
         <div className="grid gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <p className="mb-3 flex items-center gap-2.5 font-serif text-[22px] font-semibold text-white">
-              <LotusMark className="h-7 w-8 text-gold" />
+            <p className="mb-3 font-serif text-[22px] font-semibold text-white">
               Hari Om <span className="text-plum-soft">Online</span>
             </p>
             <p className="mb-5 max-w-[300px] text-[13px] leading-relaxed">
