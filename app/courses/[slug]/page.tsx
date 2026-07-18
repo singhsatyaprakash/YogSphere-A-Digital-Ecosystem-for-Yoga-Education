@@ -14,6 +14,7 @@ import { Footer } from "@/components/landing/Footer";
 import { CourseCurriculum } from "@/components/landing/CourseCurriculum";
 import { Badge, CATEGORY_TONE } from "@/components/ui/Badge";
 import { PayPalCheckout } from "@/components/checkout/PayPalCheckout";
+import { VideoPlayer } from "@/components/ui/VideoPlayer";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,12 @@ export default async function CourseDetailPage({
   const doc = await Course.findOne({ slug, isPublished: true });
   if (!doc) notFound();
   const course = serializeCourse(doc);
+
+  // First free-preview lesson that actually has a video (in curriculum order).
+  const previewLesson =
+    course.modules
+      .flatMap((m) => m.lessons)
+      .find((l) => l.isFreePreview && l.hasVideo) ?? null;
 
   const session = await auth();
   const owned = session?.user
@@ -102,6 +109,22 @@ export default async function CourseDetailPage({
         <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-12 md:px-8 lg:grid-cols-[1fr_360px]">
           {/* Left: description + curriculum */}
           <div>
+            {previewLesson && (
+              <div className="mb-8">
+                <h2 className="mb-3 flex items-center gap-2 text-xl font-bold text-navy">
+                  <PlayCircle size={20} className="text-plum" />
+                  Free Preview
+                </h2>
+                <div className="overflow-hidden rounded-[14px] bg-[#0e1626] shadow-card">
+                  <VideoPlayer
+                    src={`/api/video/${previewLesson.id}`}
+                    title={previewLesson.title}
+                    className="aspect-video w-full"
+                  />
+                </div>
+              </div>
+            )}
+
             <h2 className="mb-3 text-xl font-bold text-navy">
               About This Course
             </h2>
