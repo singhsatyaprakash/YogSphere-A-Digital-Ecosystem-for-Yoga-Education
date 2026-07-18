@@ -5,7 +5,9 @@ import { Certificate } from "@/models/Certificate";
 import { Course } from "@/models/Course";
 import { Purchase } from "@/models/Purchase";
 import { Progress } from "@/models/Progress";
+import { User } from "@/models/User";
 import { requireUser, errorResponse } from "@/lib/auth-helpers";
+import { isProfileImageKey } from "@/lib/avatar";
 
 export async function GET() {
   try {
@@ -32,6 +34,19 @@ export async function POST(request: Request) {
     }
 
     await dbConnect();
+
+    // A profile photo is required before a certificate can be requested.
+    const account = await User.findById(user.id).select("avatarUrl");
+    if (!isProfileImageKey(account?.avatarUrl)) {
+      return NextResponse.json(
+        {
+          error:
+            "Please upload a profile photo in Settings before requesting your certificate",
+        },
+        { status: 400 }
+      );
+    }
+
     const owned = await Purchase.exists({
       userId: user.id,
       courseId,

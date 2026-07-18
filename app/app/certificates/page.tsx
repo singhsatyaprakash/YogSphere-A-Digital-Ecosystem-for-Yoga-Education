@@ -6,6 +6,8 @@ import { Course } from "@/models/Course";
 import { Purchase } from "@/models/Purchase";
 import { Progress } from "@/models/Progress";
 import { Certificate } from "@/models/Certificate";
+import { User } from "@/models/User";
+import { isProfileImageKey } from "@/lib/avatar";
 import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -24,11 +26,14 @@ export default async function CertificatesPage() {
   const purchases = await Purchase.find({ userId, status: "completed" });
   const courseIds = purchases.map((p) => p.courseId);
 
-  const [courses, progresses, certificates] = await Promise.all([
+  const [courses, progresses, certificates, account] = await Promise.all([
     Course.find({ _id: { $in: courseIds } }),
     Progress.find({ userId, courseId: { $in: courseIds } }),
     Certificate.find({ userId }),
+    User.findById(userId).select("avatarUrl"),
   ]);
+
+  const hasProfileImage = isProfileImageKey(account?.avatarUrl);
 
   const progressMap = new Map(
     progresses.map((p) => [String(p.courseId), p.completedLessonIds.length])
@@ -116,7 +121,10 @@ export default async function CertificatesPage() {
                 <p className="mb-4 text-[12.5px] text-ink-muted">
                   You&apos;ve completed the course — request your certificate!
                 </p>
-                <RequestCertificateButton courseId={String(course._id)} />
+                <RequestCertificateButton
+                  courseId={String(course._id)}
+                  hasProfileImage={hasProfileImage}
+                />
               </>
             ) : (
               <p className="text-[12.5px] text-ink-muted">
