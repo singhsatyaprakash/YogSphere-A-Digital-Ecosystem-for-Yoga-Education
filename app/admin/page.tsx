@@ -14,6 +14,7 @@ import { Purchase } from "@/models/Purchase";
 import { Certificate } from "@/models/Certificate";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
+import { avatarSrc } from "@/lib/avatar";
 import { Pill } from "@/components/ui/Badge";
 import { TableWrap, Table, Th, Td } from "@/components/ui/Table";
 import { RevenueChart, type RevenuePoint } from "@/components/admin/RevenueChart";
@@ -68,7 +69,7 @@ export default async function AdminOverviewPage() {
     Purchase.find({ status: "completed" })
       .sort({ createdAt: -1 })
       .limit(6)
-      .populate("userId", "name email")
+      .populate("userId", "name email avatarUrl")
       .populate("courseId", "title"),
     Course.countDocuments({ isPublished: false }),
   ]);
@@ -200,6 +201,10 @@ export default async function AdminOverviewPage() {
                             <span className="flex items-center gap-2.5">
                               <Avatar
                                 name={p.userId?.name ?? "?"}
+                                src={avatarSrc(
+                                  String(p.userId?._id ?? ""),
+                                  p.userId?.avatarUrl
+                                )}
                                 size="sm"
                                 tone="soft"
                               />

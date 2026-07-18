@@ -33,6 +33,7 @@ export function Shell({
   navGroups,
   brandSubtitle,
   userName,
+  userAvatarUrl,
   bottomSlot,
   mobileNav = "drawer",
   children,
@@ -40,6 +41,7 @@ export function Shell({
   navGroups: NavGroup[];
   brandSubtitle: string;
   userName: string;
+  userAvatarUrl?: string;
   bottomSlot?: ReactNode;
   /**
    * Mobile navigation style. "drawer" (default) keeps the hamburger + slide-in
@@ -194,7 +196,7 @@ export function Shell({
                     aria-label="Account menu"
                     aria-expanded={menuOpen}
                   >
-                    <Avatar name={userName} tone="plum" />
+                    <Avatar name={userName} src={userAvatarUrl} tone="plum" />
                   </button>
                   {menuOpen && (
                     <div className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-[14px] border border-sand bg-white p-1.5 shadow-card-lg">
@@ -226,7 +228,7 @@ export function Shell({
                   )}
                 </div>
               ) : (
-                <Avatar name={userName} tone="plum" />
+                <Avatar name={userName} src={userAvatarUrl} tone="plum" />
               )}
             </div>
           </header>

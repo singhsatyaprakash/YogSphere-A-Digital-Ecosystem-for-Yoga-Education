@@ -8,6 +8,9 @@ import {
   Settings,
 } from "lucide-react";
 import { auth } from "@/auth";
+import { dbConnect } from "@/lib/db";
+import { User } from "@/models/User";
+import { avatarSrc } from "@/lib/avatar";
 import { Shell, type NavGroup } from "@/components/shell/Shell";
 
 const NAV: NavGroup[] = [
@@ -52,11 +55,15 @@ export default async function StudentLayout({
   const session = await auth();
   if (!session?.user) redirect("/login?callbackUrl=/app");
 
+  await dbConnect();
+  const account = await User.findById(session.user.id).select("avatarUrl");
+
   return (
     <Shell
       navGroups={NAV}
       brandSubtitle="Student Portal"
       userName={session.user.name ?? "Student"}
+      userAvatarUrl={avatarSrc(session.user.id, account?.avatarUrl)}
       mobileNav="bottombar"
     >
       {children}

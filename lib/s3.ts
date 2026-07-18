@@ -3,6 +3,7 @@ import "server-only";
 import {
   S3Client,
   PutObjectCommand,
+  GetObjectCommand,
   ListObjectsV2Command,
   DeleteObjectCommand,
 } from "@aws-sdk/client-s3";
@@ -178,4 +179,38 @@ export async function deleteVideo(key: string): Promise<void> {
   await s3Client().send(
     new DeleteObjectCommand({ Bucket: bucket, Key: key })
   );
+}
+
+/**
+ * Upload a student profile image straight to S3 from the server (bytes arrive
+ * via a multipart POST to our route, so they never bypass our validation).
+ */
+export async function uploadProfileImage(
+  key: string,
+  contentType: string,
+  body: Buffer
+): Promise<void> {
+  const { bucket } = s3Config();
+  await s3Client().send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+    })
+  );
+}
+
+/** Fetch a profile image object as a web stream + content type for the proxy route. */
+export async function getProfileImageObject(
+  key: string
+): Promise<{ body: ReadableStream; contentType: string }> {
+  const { bucket } = s3Config();
+  const obj = await s3Client().send(
+    new GetObjectCommand({ Bucket: bucket, Key: key })
+  );
+  return {
+    body: obj.Body!.transformToWebStream(),
+    contentType: obj.ContentType ?? "application/octet-stream",
+  };
 }

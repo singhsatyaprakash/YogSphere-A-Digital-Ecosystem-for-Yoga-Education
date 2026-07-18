@@ -3,6 +3,7 @@ import { dbConnect } from "@/lib/db";
 import { Certificate } from "@/models/Certificate";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
+import { avatarSrc } from "@/lib/avatar";
 import { Pill } from "@/components/ui/Badge";
 import { TableWrap, Table, Th, Td } from "@/components/ui/Table";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -16,12 +17,12 @@ export default async function AdminCertificatesPage() {
   const [pending, issued] = await Promise.all([
     Certificate.find({ status: "pending" })
       .sort({ requestedAt: 1 })
-      .populate("userId", "name email")
+      .populate("userId", "name email avatarUrl")
       .populate("courseId", "title"),
     Certificate.find({ status: "approved" })
       .sort({ approvedAt: -1 })
       .limit(100)
-      .populate("userId", "name email")
+      .populate("userId", "name email avatarUrl")
       .populate("courseId", "title"),
   ]);
 
@@ -55,6 +56,10 @@ export default async function AdminCertificatesPage() {
                         <span className="flex items-center gap-2.5">
                           <Avatar
                             name={c.userId?.name ?? "?"}
+                            src={avatarSrc(
+                              String(c.userId?._id ?? ""),
+                              c.userId?.avatarUrl
+                            )}
                             size="sm"
                             tone="soft"
                           />

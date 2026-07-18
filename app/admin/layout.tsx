@@ -14,6 +14,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { auth } from "@/auth";
+import { dbConnect } from "@/lib/db";
+import { User } from "@/models/User";
+import { avatarSrc } from "@/lib/avatar";
 import { Shell, type NavGroup } from "@/components/shell/Shell";
 
 const NAV: NavGroup[] = [
@@ -68,11 +71,15 @@ export default async function AdminLayout({
   if (!session?.user) redirect("/login?callbackUrl=/admin");
   if (session.user.role !== "admin") redirect("/app");
 
+  await dbConnect();
+  const account = await User.findById(session.user.id).select("avatarUrl");
+
   return (
     <Shell
       navGroups={NAV}
       brandSubtitle="Admin Panel"
       userName={session.user.name ?? "Admin"}
+      userAvatarUrl={avatarSrc(session.user.id, account?.avatarUrl)}
       bottomSlot={
         <Link
           href="/app"

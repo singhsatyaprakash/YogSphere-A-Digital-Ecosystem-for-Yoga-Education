@@ -3,6 +3,7 @@ import { dbConnect } from "@/lib/db";
 import { Purchase } from "@/models/Purchase";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
+import { avatarSrc } from "@/lib/avatar";
 import { Pill } from "@/components/ui/Badge";
 import { TableWrap, Table, Th, Td } from "@/components/ui/Table";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -48,7 +49,7 @@ export default async function AdminPaymentsPage() {
     Purchase.find()
       .sort({ createdAt: -1 })
       .limit(200)
-      .populate("userId", "name email")
+      .populate("userId", "name email avatarUrl")
       .populate("courseId", "title"),
   ]);
 
@@ -126,6 +127,10 @@ export default async function AdminPaymentsPage() {
                         <span className="flex items-center gap-2.5">
                           <Avatar
                             name={p.userId?.name ?? "?"}
+                            src={avatarSrc(
+                              String(p.userId?._id ?? ""),
+                              p.userId?.avatarUrl
+                            )}
                             size="sm"
                             tone="soft"
                           />

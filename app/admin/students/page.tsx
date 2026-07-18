@@ -5,6 +5,7 @@ import { Purchase } from "@/models/Purchase";
 import { Progress } from "@/models/Progress";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
+import { avatarSrc } from "@/lib/avatar";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { TableWrap, Table, Th, Td } from "@/components/ui/Table";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -102,7 +103,12 @@ export default async function AdminStudentsPage({
                       <tr key={String(s._id)}>
                         <Td>
                           <span className="flex items-center gap-2.5">
-                            <Avatar name={s.name} size="sm" tone="soft" />
+                            <Avatar
+                              name={s.name}
+                              src={avatarSrc(String(s._id), s.avatarUrl)}
+                              size="sm"
+                              tone="soft"
+                            />
                             <span>
                               <span className="block text-[13px] font-semibold text-navy">
                                 {s.name}
