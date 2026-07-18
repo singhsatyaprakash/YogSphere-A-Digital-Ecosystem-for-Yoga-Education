@@ -270,6 +270,66 @@ export function serializeFaq(doc: any): PublicFaq {
   };
 }
 
+/* ---------------------------------------------------------------- *
+ * Course reviews
+ * ---------------------------------------------------------------- */
+
+export interface PublicReview {
+  id: string;
+  rating: number;
+  comment: string;
+  authorName: string;
+  createdAt: string;
+}
+
+/** Approved review for the public course page. Expects `userId` populated with { name }. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function serializeReviewPublic(doc: any): PublicReview {
+  const r = typeof doc.toObject === "function" ? doc.toObject() : doc;
+  const u = r.userId && typeof r.userId === "object" ? r.userId : null;
+  return {
+    id: String(r._id),
+    rating: r.rating,
+    comment: r.comment ?? "",
+    authorName: u?.name ?? "Student",
+    createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : "",
+  };
+}
+
+export interface AdminReview {
+  id: string;
+  rating: number;
+  comment: string;
+  status: "pending" | "approved" | "rejected";
+  student: { id: string; name: string; email: string };
+  course: { id: string; title: string };
+  createdAt: string;
+}
+
+/** Review for the admin queue. Expects `userId` + `courseId` populated. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function serializeReviewAdmin(doc: any): AdminReview {
+  const r = typeof doc.toObject === "function" ? doc.toObject() : doc;
+  const u = r.userId && typeof r.userId === "object" ? r.userId : null;
+  const c = r.courseId && typeof r.courseId === "object" ? r.courseId : null;
+  return {
+    id: String(r._id),
+    rating: r.rating,
+    comment: r.comment ?? "",
+    status: r.status,
+    student: {
+      id: u ? String(u._id) : String(r.userId ?? ""),
+      name: u?.name ?? "Unknown",
+      email: u?.email ?? "",
+    },
+    course: {
+      id: c ? String(c._id) : String(r.courseId ?? ""),
+      title: c?.title ?? "Deleted course",
+    },
+    createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : "",
+  };
+}
+
 /** Card-level course data (no curriculum) for grids. */
 export type CourseCardData = Omit<PublicCourse, "modules">;
 

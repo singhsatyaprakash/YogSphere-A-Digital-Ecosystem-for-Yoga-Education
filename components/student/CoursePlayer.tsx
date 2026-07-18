@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -13,18 +13,24 @@ import { cn, formatDuration } from "@/lib/utils";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";
+import { ReviewPrompt } from "@/components/student/ReviewPrompt";
 import type { PublicCourse, PublicLesson } from "@/lib/serializers";
+
+// Stable no-op subscription for a "have we hydrated yet?" snapshot.
+const subscribeNoop = () => () => {};
 
 export function CoursePlayer({
   course,
   owned,
   initialCompleted,
   initialLastLessonId,
+  hasReview = false,
 }: {
   course: PublicCourse;
   owned: boolean;
   initialCompleted: string[];
   initialLastLessonId: string | null;
+  hasReview?: boolean;
 }) {
   const allLessons = useMemo(
     () => course.modules.flatMap((m) => m.lessons),
@@ -56,6 +62,25 @@ export function CoursePlayer({
   const percent = course.totalLessons
     ? Math.round((completed.size / course.totalLessons) * 100)
     : 0;
+
+  // Review prompt at the halfway mark.
+  const dismissKey = `hariom.review-dismissed.${course.id}`;
+  const [reviewed, setReviewed] = useState(hasReview);
+  const [dismissed, setDismissed] = useState(
+    () => typeof window !== "undefined" && localStorage.getItem(dismissKey) === "1"
+  );
+
+  // Gate on hydration so the modal never opens during SSR (localStorage is
+  // client-only); after mount `reviewOpen` derives itself — it shows once the
+  // learner is past 50%, and both closing paths (dismiss/submit) latch it shut.
+  const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const reviewOpen =
+    hydrated && owned && !reviewed && !dismissed && percent >= 50;
+
+  function dismissReview() {
+    setDismissed(true);
+    if (typeof window !== "undefined") localStorage.setItem(dismissKey, "1");
+  }
 
   async function postProgress(lessonId: string, opts: { completed?: boolean; touchOnly?: boolean }) {
     if (!owned) return; // previews don't record progress
@@ -281,6 +306,14 @@ export function CoursePlayer({
           </div>
         </div>
       </aside>
+
+      <ReviewPrompt
+        courseId={course.id}
+        courseTitle={course.title}
+        open={reviewOpen}
+        onClose={dismissReview}
+        onSubmitted={() => setReviewed(true)}
+      />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import {
   Megaphone,
   Ticket,
   LifeBuoy,
+  Star,
   Settings,
   ExternalLink,
 } from "lucide-react";
@@ -54,6 +55,7 @@ const NAV: NavGroup[] = [
         icon: <LifeBuoy />,
         matchPrefix: true,
       },
+      { href: "/admin/reviews", label: "Reviews", icon: <Star /> },
     ],
   },
   {

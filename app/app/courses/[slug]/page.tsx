@@ -5,6 +5,7 @@ import { dbConnect } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { Purchase } from "@/models/Purchase";
 import { Progress } from "@/models/Progress";
+import { Review } from "@/models/Review";
 import { serializeCourse } from "@/lib/serializers";
 import { CoursePlayer } from "@/components/student/CoursePlayer";
 
@@ -40,9 +41,12 @@ export default async function StudentCoursePage({
   );
   if (!owned && !hasPreview) redirect(`/courses/${slug}`);
 
-  const progress = owned
-    ? await Progress.findOne({ userId: session.user.id, courseId: course.id })
-    : null;
+  const [progress, hasReview] = owned
+    ? await Promise.all([
+        Progress.findOne({ userId: session.user.id, courseId: course.id }),
+        Review.exists({ userId: session.user.id, courseId: course.id }),
+      ])
+    : [null, null];
 
   return (
     <div>
@@ -66,6 +70,7 @@ export default async function StudentCoursePage({
         owned={owned}
         initialCompleted={progress?.completedLessonIds ?? []}
         initialLastLessonId={progress?.lastLessonId ?? null}
+        hasReview={Boolean(hasReview)}
       />
     </div>
   );

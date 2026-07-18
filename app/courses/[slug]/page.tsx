@@ -6,14 +6,16 @@ import { auth } from "@/auth";
 import { dbConnect } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { Purchase } from "@/models/Purchase";
+import { Review } from "@/models/Review";
 import { getSettings } from "@/models/Settings";
-import { serializeCourse } from "@/lib/serializers";
+import { serializeCourse, serializeReviewPublic } from "@/lib/serializers";
 import { computePlatformFee } from "@/lib/pricing";
-import { formatUSD, thumbGradient, initials } from "@/lib/utils";
+import { formatUSD, formatDate, thumbGradient, initials } from "@/lib/utils";
 import { AuthModalProvider } from "@/components/landing/AuthModalProvider";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { CourseCurriculum } from "@/components/landing/CourseCurriculum";
+import { StarRating } from "@/components/ui/StarRating";
 import { Badge, CATEGORY_TONE } from "@/components/ui/Badge";
 import { PayPalCheckout } from "@/components/checkout/PayPalCheckout";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";
@@ -47,6 +49,17 @@ export default async function CourseDetailPage({
   const doc = await Course.findOne({ slug, isPublished: true });
   if (!doc) notFound();
   const course = serializeCourse(doc);
+
+  // Approved reviews + aggregate rating.
+  const reviewDocs = await Review.find({ courseId: doc._id, status: "approved" })
+    .populate("userId", "name")
+    .sort({ createdAt: -1 })
+    .limit(50);
+  const reviews = reviewDocs.map(serializeReviewPublic);
+  const reviewCount = reviews.length;
+  const avgRating = reviewCount
+    ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount
+    : 0;
 
   // First free-preview lesson that actually has a video (in curriculum order).
   const previewLesson =
@@ -113,6 +126,12 @@ export default async function CourseDetailPage({
                     <Clock size={15} /> {course.durationLabel}
                   </span>
                 )}
+                {reviewCount > 0 && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <StarRating value={avgRating} size={15} />
+                    {avgRating.toFixed(1)} ({reviewCount})
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -165,6 +184,42 @@ export default async function CourseDetailPage({
 
             <h2 className="mb-4 text-xl font-bold text-navy">Curriculum</h2>
             <CourseCurriculum modules={course.modules} />
+
+            {reviewCount > 0 && (
+              <div className="mt-10">
+                <h2 className="mb-4 flex flex-wrap items-center gap-2 text-xl font-bold text-navy">
+                  Student Reviews
+                  <span className="inline-flex items-center gap-1.5 text-[14px] font-normal text-ink-muted">
+                    <StarRating value={avgRating} size={15} />
+                    {avgRating.toFixed(1)} · {reviewCount} review
+                    {reviewCount > 1 ? "s" : ""}
+                  </span>
+                </h2>
+                <div className="space-y-4">
+                  {reviews.map((r) => (
+                    <div
+                      key={r.id}
+                      className="rounded-[12px] border border-sand bg-white p-4 shadow-card"
+                    >
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <p className="text-[13.5px] font-bold text-navy">
+                          {r.authorName}
+                        </p>
+                        <StarRating value={r.rating} size={14} />
+                      </div>
+                      {r.comment && (
+                        <p className="whitespace-pre-line text-[13.5px] leading-relaxed text-ink-soft">
+                          {r.comment}
+                        </p>
+                      )}
+                      <p className="mt-1.5 text-[11.5px] text-ink-muted">
+                        {formatDate(r.createdAt)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Right: buy box */}
