@@ -197,6 +197,88 @@ function purchaseEmailHtml(opts: {
 </html>`;
 }
 
+function ticketReplyEmailHtml(opts: {
+  name: string;
+  subject: string;
+  replyPreview: string;
+  ticketUrl: string;
+}) {
+  return `<!doctype html>
+<html>
+  <body style="margin:0;padding:0;background:#f6f2f0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f2f0;padding:32px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(15,20,35,0.06);">
+            <tr>
+              <td style="background:${PLUM};padding:28px 32px;">
+                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hari Om Online</div>
+                <div style="color:#e9dcea;font-size:13px;margin-top:2px;">Yoga Vidya School</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:32px;">
+                <h1 style="margin:0 0 8px;font-size:20px;color:#2c2230;font-weight:600;">Our team replied to your ticket</h1>
+                <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#6b6270;">
+                  Namaste ${opts.name}, there's a new reply on your support ticket <strong>"${opts.subject}"</strong>.
+                </p>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf7fb;border:1px solid #efe6f0;border-radius:12px;margin:0 0 24px;">
+                  <tr>
+                    <td style="padding:16px 18px;">
+                      <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:#a49aa8;margin-bottom:6px;">Reply</div>
+                      <div style="font-size:14px;line-height:1.6;color:#2c2230;white-space:pre-line;">${opts.replyPreview}</div>
+                    </td>
+                  </tr>
+                </table>
+                <div style="text-align:center;margin:0 0 8px;">
+                  <a href="${opts.ticketUrl}" style="display:inline-block;background:${PLUM};color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 28px;border-radius:9px;">
+                    View &amp; reply
+                  </a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 32px 28px;border-top:1px solid #f0eaf0;">
+                <p style="margin:0;font-size:12px;color:#a49aa8;">
+                  Hari Om Yoga Vidya School · <span style="color:${GOLD};">Hari Om</span> 🙏
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
+/**
+ * Notify a student that an admin replied to their support ticket. Throws if
+ * Resend isn't configured or the send fails — callers should treat email as
+ * best-effort and not block the reply on it.
+ */
+export async function sendTicketReplyEmail(
+  to: string,
+  opts: { name?: string | null; subject: string; replyPreview: string; ticketUrl: string }
+) {
+  const name = opts.name?.trim() || "Yogi";
+  const preview =
+    opts.replyPreview.length > 400
+      ? `${opts.replyPreview.slice(0, 400)}…`
+      : opts.replyPreview;
+  await sendEmail({
+    to,
+    subject: `Re: ${opts.subject} — Hari Om Support`,
+    html: ticketReplyEmailHtml({
+      name,
+      subject: opts.subject,
+      replyPreview: preview,
+      ticketUrl: opts.ticketUrl,
+    }),
+    text: `Namaste ${name}, our team replied to your support ticket "${opts.subject}":\n\n${preview}\n\nView & reply: ${opts.ticketUrl}`,
+  });
+}
+
 /**
  * Confirm a completed course purchase / enrollment. Throws if Resend isn't
  * configured or the send fails — callers should treat email as best-effort and

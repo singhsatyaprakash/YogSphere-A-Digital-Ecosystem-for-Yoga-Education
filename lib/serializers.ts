@@ -167,6 +167,109 @@ export function serializeCoupon(doc: any): AdminCoupon {
   };
 }
 
+/* ---------------------------------------------------------------- *
+ * Support tickets & FAQ
+ * ---------------------------------------------------------------- */
+
+export interface TicketMessage {
+  id: string;
+  authorRole: "student" | "admin";
+  body: string;
+  createdAt: string;
+}
+
+export interface InternalNote {
+  id: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface StudentTicket {
+  id: string;
+  subject: string;
+  category: string;
+  status: "open" | "pending" | "resolved" | "closed";
+  messages: TicketMessage[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminTicket extends StudentTicket {
+  student: { id: string; name: string; email: string };
+  internalNotes: InternalNote[];
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function serializeMessages(raw: any[]): TicketMessage[] {
+  return (raw ?? []).map((m) => ({
+    id: String(m._id),
+    authorRole: m.authorRole,
+    body: m.body,
+    createdAt: m.createdAt ? new Date(m.createdAt).toISOString() : "",
+  }));
+}
+
+/** Student-facing ticket — NEVER includes internal notes. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function serializeTicketStudent(doc: any): StudentTicket {
+  const t = typeof doc.toObject === "function" ? doc.toObject() : doc;
+  return {
+    id: String(t._id),
+    subject: t.subject,
+    category: t.category ?? "other",
+    status: t.status,
+    messages: serializeMessages(t.messages),
+    createdAt: t.createdAt ? new Date(t.createdAt).toISOString() : "",
+    updatedAt: t.updatedAt ? new Date(t.updatedAt).toISOString() : "",
+  };
+}
+
+/** Admin-facing ticket — includes internal notes and the student's identity.
+ *  Expects `userId` populated with { name, email }. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function serializeTicketAdmin(doc: any): AdminTicket {
+  const t = typeof doc.toObject === "function" ? doc.toObject() : doc;
+  const u = t.userId && typeof t.userId === "object" ? t.userId : null;
+  return {
+    ...serializeTicketStudent(doc),
+    student: {
+      id: u ? String(u._id) : String(t.userId ?? ""),
+      name: u?.name ?? "Unknown",
+      email: u?.email ?? "",
+    },
+    internalNotes: (t.internalNotes ?? []).map(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (n: any) => ({
+        id: String(n._id),
+        body: n.body,
+        createdAt: n.createdAt ? new Date(n.createdAt).toISOString() : "",
+      })
+    ),
+  };
+}
+
+export interface PublicFaq {
+  id: string;
+  question: string;
+  answer: string;
+  order: number;
+  isPublished: boolean;
+  createdAt: string;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function serializeFaq(doc: any): PublicFaq {
+  const f = typeof doc.toObject === "function" ? doc.toObject() : doc;
+  return {
+    id: String(f._id),
+    question: f.question,
+    answer: f.answer,
+    order: f.order ?? 0,
+    isPublished: Boolean(f.isPublished),
+    createdAt: f.createdAt ? new Date(f.createdAt).toISOString() : "",
+  };
+}
+
 /** Card-level course data (no curriculum) for grids. */
 export type CourseCardData = Omit<PublicCourse, "modules">;
 
