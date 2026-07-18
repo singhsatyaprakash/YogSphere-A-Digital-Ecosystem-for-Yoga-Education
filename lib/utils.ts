@@ -33,6 +33,16 @@ export function formatDuration(totalSec: number) {
   return m === 0 ? `${h}h` : `${h}h ${m}m`;
 }
 
+/** Clock-style time for the video scrubber: "1:05" or "1:23:45". */
+export function formatTime(totalSec: number) {
+  if (!Number.isFinite(totalSec) || totalSec < 0) totalSec = 0;
+  const s = Math.floor(totalSec % 60);
+  const m = Math.floor((totalSec / 60) % 60);
+  const h = Math.floor(totalSec / 3600);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+
 /** Gradient presets from the mockups, keyed for course thumbnails. */
 export const THUMB_GRADIENTS: Record<string, string> = {
   navy: "linear-gradient(135deg,#1a2b4a,#2f4776)",

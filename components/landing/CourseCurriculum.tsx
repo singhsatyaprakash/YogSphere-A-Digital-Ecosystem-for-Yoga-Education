@@ -5,6 +5,7 @@ import { Lock, PlayCircle } from "lucide-react";
 import type { PublicModule } from "@/lib/serializers";
 import { formatDuration } from "@/lib/utils";
 import { Modal } from "@/components/ui/Modal";
+import { VideoPlayer } from "@/components/ui/VideoPlayer";
 
 /**
  * Course curriculum accordion. Free-preview lessons that have a video are
@@ -95,14 +96,11 @@ export function CourseCurriculum({ modules }: { modules: PublicModule[] }) {
       >
         {preview && (
           <>
-            <video
+            <VideoPlayer
               key={preview.id}
               src={`/api/video/${preview.id}`}
-              controls
               autoPlay
-              playsInline
-              controlsList="nodownload"
-              className="aspect-video w-full bg-black"
+              className="aspect-video w-full"
             />
             <p className="bg-black px-4 py-3 text-[13px] font-medium text-white/90">
               {preview.title}

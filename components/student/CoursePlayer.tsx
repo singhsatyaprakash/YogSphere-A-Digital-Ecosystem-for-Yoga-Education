@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -12,6 +12,7 @@ import {
 import { cn, formatDuration } from "@/lib/utils";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
+import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import type { PublicCourse, PublicLesson } from "@/lib/serializers";
 
 export function CoursePlayer({
@@ -50,7 +51,6 @@ export function CoursePlayer({
     );
     return new Set(containing ? [containing.id] : course.modules[0] ? [course.modules[0].id] : []);
   });
-  const videoRef = useRef<HTMLVideoElement>(null);
 
   const current = allLessons.find((l) => l.id === currentId) ?? null;
   const percent = course.totalLessons
@@ -122,17 +122,14 @@ export function CoursePlayer({
 
         <div className="overflow-hidden rounded-[14px] bg-[#0e1626] shadow-card">
           {current && playable(current) ? (
-            <video
-              ref={videoRef}
+            <VideoPlayer
               key={current.id}
               src={`/api/video/${current.id}`}
-              controls
-              controlsList="nodownload"
+              className="aspect-video w-full"
               onEnded={() => {
                 markComplete(current.id, true);
                 goToNext();
               }}
-              className="aspect-video w-full"
             />
           ) : (
             <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 text-white/70">
