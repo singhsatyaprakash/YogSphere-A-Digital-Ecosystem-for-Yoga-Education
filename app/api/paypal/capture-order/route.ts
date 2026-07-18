@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { dbConnect } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { Purchase } from "@/models/Purchase";
+import { Coupon } from "@/models/Coupon";
 import { requireUser, errorResponse } from "@/lib/auth-helpers";
 import { capturePayPalOrder } from "@/lib/paypal";
 import { sendPurchaseConfirmationEmail } from "@/lib/email";
@@ -56,6 +57,15 @@ export async function POST(request: Request) {
     purchase.paypalCaptureId = result.captureId;
     purchase.payerEmail = result.payerEmail;
     await purchase.save();
+
+    // Count the redemption. Runs once per sale — a repeated capture on an
+    // already-completed purchase short-circuits above before reaching here.
+    if (purchase.couponCode) {
+      await Coupon.updateOne(
+        { code: purchase.couponCode },
+        { $inc: { timesRedeemed: 1 } }
+      );
+    }
 
     // Best-effort confirmation email — never block the purchase on it.
     if (user.email && course) {

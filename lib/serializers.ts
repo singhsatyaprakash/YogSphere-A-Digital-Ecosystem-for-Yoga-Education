@@ -137,6 +137,36 @@ export function serializeCourseAdmin(doc: any): AdminCourse {
   };
 }
 
+export interface AdminCoupon {
+  id: string;
+  code: string;
+  discountType: "percent" | "fixed";
+  discountValue: number;
+  courseIds: string[];
+  maxRedemptions?: number;
+  timesRedeemed: number;
+  expiresAt?: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function serializeCoupon(doc: any): AdminCoupon {
+  const c = typeof doc.toObject === "function" ? doc.toObject() : doc;
+  return {
+    id: String(c._id),
+    code: c.code,
+    discountType: c.discountType,
+    discountValue: c.discountValue,
+    courseIds: (c.courseIds ?? []).map((id: unknown) => String(id)),
+    maxRedemptions: c.maxRedemptions ?? undefined,
+    timesRedeemed: c.timesRedeemed ?? 0,
+    expiresAt: c.expiresAt ? new Date(c.expiresAt).toISOString() : undefined,
+    isActive: Boolean(c.isActive),
+    createdAt: c.createdAt ? new Date(c.createdAt).toISOString() : "",
+  };
+}
+
 /** Card-level course data (no curriculum) for grids. */
 export type CourseCardData = Omit<PublicCourse, "modules">;
 

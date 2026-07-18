@@ -7,6 +7,7 @@ import {
   CreditCard,
   Award,
   Megaphone,
+  Ticket,
   Settings,
   ExternalLink,
 } from "lucide-react";
@@ -36,6 +37,7 @@ const NAV: NavGroup[] = [
     label: "Revenue & Trust",
     items: [
       { href: "/admin/payments", label: "Payments", icon: <CreditCard /> },
+      { href: "/admin/coupons", label: "Coupons", icon: <Ticket /> },
       { href: "/admin/certificates", label: "Certificates", icon: <Award /> },
       {
         href: "/admin/announcements",

@@ -15,6 +15,9 @@ const PurchaseSchema = new Schema(
     },
     method: { type: String, enum: ["paypal", "manual"], default: "paypal" },
     payerEmail: { type: String },
+    // Coupon audit — set when a coupon discount was applied to this sale.
+    couponCode: { type: String },
+    discountUSD: { type: Number },
   },
   { timestamps: true }
 );
