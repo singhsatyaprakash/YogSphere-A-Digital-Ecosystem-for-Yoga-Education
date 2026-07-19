@@ -39,7 +39,14 @@ export function CoursePromoPopup({ course }: { course: CourseCardData }) {
     <Modal open={open} onClose={() => setOpen(false)} className="p-0 overflow-hidden">
       {/* Image */}
       <div className="relative h-44 w-full overflow-hidden">
-        {photo ? (
+        {course.featuredImageSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={course.featuredImageSrc}
+            alt={course.title}
+            className="h-full w-full object-cover"
+          />
+        ) : photo ? (
           <Image
             src={photo.src}
             alt={photo.alt}

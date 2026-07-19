@@ -21,6 +21,7 @@ import { Toggle } from "@/components/ui/Toggle";
 import { useToast } from "@/components/ui/Toast";
 import { MediaPicker, type PickedMedia } from "./MediaPicker";
 import { CourseTagsField } from "./CourseTagsField";
+import { CourseFeaturedImageField } from "./CourseFeaturedImageField";
 import type { AdminCourse } from "@/lib/serializers";
 import { THUMB_GRADIENTS } from "@/lib/utils";
 
@@ -270,7 +271,7 @@ export function CourseBuilder({
               placeholder="e.g. 8 Weeks · Recorded"
             />
           </Field>
-          <Field label="Thumbnail style">
+          <Field label="Fallback color / style">
             <Select
               value={meta.thumbnail}
               onChange={(e) => setField("thumbnail", e.target.value)}
@@ -281,6 +282,12 @@ export function CourseBuilder({
                 </option>
               ))}
             </Select>
+          </Field>
+          <Field label="Featured image" className="sm:col-span-2">
+            <CourseFeaturedImageField
+              courseId={course.id}
+              initialSrc={course.featuredImageSrc}
+            />
           </Field>
           <Field label="Price (USD)">
             <Input

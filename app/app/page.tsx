@@ -18,7 +18,8 @@ import { serializeCourseCard } from "@/lib/serializers";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
-import { formatDate, thumbGradient } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
+import { CourseThumb } from "@/components/ui/CourseThumb";
 
 export const dynamic = "force-dynamic";
 
@@ -163,14 +164,13 @@ export default async function StudentDashboard() {
                       key={card.id}
                       className="flex flex-wrap items-center gap-4 p-4"
                     >
-                      <div
-                        className="flex h-[72px] w-24 shrink-0 items-center justify-center rounded-[10px]"
-                        style={{ background: thumbGradient(card.thumbnail) }}
-                      >
-                        <span className="text-[13px] font-bold text-white/95">
-                          {card.level ?? ""}
-                        </span>
-                      </div>
+                      <CourseThumb
+                        imageSrc={card.featuredImageSrc}
+                        thumbnail={card.thumbnail}
+                        label={card.level ?? ""}
+                        className="h-[72px] w-24 shrink-0 rounded-[10px]"
+                        labelClassName="text-[13px] font-bold text-white/95"
+                      />
                       <div className="min-w-[180px] flex-1">
                         <p className="text-[14px] font-bold text-navy">
                           {card.title}
@@ -209,14 +209,13 @@ export default async function StudentDashboard() {
                   const card = serializeCourseCard(doc);
                   return (
                     <Card key={card.id} className="flex flex-col overflow-hidden">
-                      <div
-                        className="flex h-[84px] items-center justify-center"
-                        style={{ background: thumbGradient(card.thumbnail) }}
-                      >
-                        <span className="text-[15px] font-bold text-white/95">
-                          {card.level ?? ""}
-                        </span>
-                      </div>
+                      <CourseThumb
+                        imageSrc={card.featuredImageSrc}
+                        thumbnail={card.thumbnail}
+                        label={card.level ?? ""}
+                        className="h-[84px]"
+                        labelClassName="text-[15px] font-bold text-white/95"
+                      />
                       <div className="flex flex-1 flex-col p-4">
                         <p className="mb-1 text-[13.5px] font-bold text-navy">
                           {card.title}

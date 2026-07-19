@@ -5,6 +5,7 @@
  */
 
 import { teacherImageSrc } from "@/lib/teacher-image";
+import { courseImageSrc } from "@/lib/course-image";
 
 export interface PublicLesson {
   id: string;
@@ -44,6 +45,7 @@ export interface PublicCourse {
   priceUSD: number;
   compareAtPriceUSD?: number;
   thumbnail: string;
+  featuredImageSrc?: string;
   features: string[];
   tags: string[];
   instructor: { name: string; title?: string };
@@ -70,6 +72,7 @@ export function serializeCourse(doc: any): PublicCourse {
     priceUSD: c.priceUSD,
     compareAtPriceUSD: c.compareAtPriceUSD ?? undefined,
     thumbnail: c.thumbnail ?? "navy",
+    featuredImageSrc: courseImageSrc(String(c._id), c.thumbnailImageKey),
     features: c.features ?? [],
     tags: c.tags ?? [],
     instructor: {

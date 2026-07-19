@@ -10,8 +10,9 @@ import { Review } from "@/models/Review";
 import { getSettings } from "@/models/Settings";
 import { serializeCourse, serializeReviewPublic } from "@/lib/serializers";
 import { computePlatformFee } from "@/lib/pricing";
-import { formatUSD, formatDate, thumbGradient, initials } from "@/lib/utils";
+import { formatUSD, formatDate, initials } from "@/lib/utils";
 import { tagPillClass } from "@/lib/course-tags";
+import { CourseThumb } from "@/components/ui/CourseThumb";
 import { AuthModalProvider } from "@/components/landing/AuthModalProvider";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
@@ -280,14 +281,13 @@ export default async function CourseDetailPage({
           {/* Right: buy box */}
           <aside>
             <div className="sticky top-24 overflow-hidden rounded-[16px] border border-sand bg-white shadow-card-lg">
-              <div
-                className="flex h-28 items-center justify-center"
-                style={{ background: thumbGradient(course.thumbnail) }}
-              >
-                <span className="text-xl font-bold tracking-wide text-white/95">
-                  {course.level ?? course.title}
-                </span>
-              </div>
+              <CourseThumb
+                imageSrc={course.featuredImageSrc}
+                thumbnail={course.thumbnail}
+                label={course.level ?? course.title}
+                className="h-28"
+                labelClassName="text-xl font-bold tracking-wide text-white/95"
+              />
               <div className="p-6">
                 <div className="mb-5 flex items-baseline gap-2.5">
                   <span className="text-[28px] font-bold text-navy">

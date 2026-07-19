@@ -37,7 +37,8 @@ const CourseSchema = new Schema(
     durationLabel: { type: String, default: "" },
     priceUSD: { type: Number, required: true, min: 0 },
     compareAtPriceUSD: { type: Number },
-    thumbnail: { type: String, default: "navy" }, // gradient key or image URL
+    thumbnail: { type: String, default: "navy" }, // gradient/preset key (fallback)
+    thumbnailImageKey: { type: String, default: "" }, // S3 key of uploaded featured image, or ""
     features: { type: [String], default: [] },
     tags: { type: [String], default: [] }, // promotional badges shown on cards
     instructor: {

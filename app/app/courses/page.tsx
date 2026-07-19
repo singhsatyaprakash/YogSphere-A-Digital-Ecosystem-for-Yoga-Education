@@ -11,7 +11,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Badge, CATEGORY_TONE } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
-import { thumbGradient } from "@/lib/utils";
+import { CourseThumb } from "@/components/ui/CourseThumb";
 
 export const dynamic = "force-dynamic";
 
@@ -66,14 +66,13 @@ export default async function MyCoursesPage() {
     <div className="grid gap-[22px] sm:grid-cols-2 xl:grid-cols-3">
       {items.map(({ card, done, percent }) => (
         <Card key={card.id} className="flex flex-col overflow-hidden">
-          <div
-            className="flex h-[110px] items-center justify-center"
-            style={{ background: thumbGradient(card.thumbnail) }}
-          >
-            <span className="text-lg font-bold tracking-wide text-white/95">
-              {card.level ?? card.category.toUpperCase()}
-            </span>
-          </div>
+          <CourseThumb
+            imageSrc={card.featuredImageSrc}
+            thumbnail={card.thumbnail}
+            label={card.level ?? card.category.toUpperCase()}
+            className="h-[110px]"
+            labelClassName="text-lg font-bold tracking-wide text-white/95"
+          />
           <div className="flex flex-1 flex-col p-5">
             <div className="mb-2">
               <Badge tone={CATEGORY_TONE[card.category] ?? "gray"}>

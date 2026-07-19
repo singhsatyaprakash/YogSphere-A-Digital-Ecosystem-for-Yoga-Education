@@ -11,7 +11,8 @@ import { Modal } from "@/components/ui/Modal";
 import { Input, Select, Field } from "@/components/ui/Input";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast";
-import { formatUSD, thumbGradient } from "@/lib/utils";
+import { formatUSD } from "@/lib/utils";
+import { CourseThumb } from "@/components/ui/CourseThumb";
 import type { AdminCourse } from "@/lib/serializers";
 import { CourseTagsField } from "./CourseTagsField";
 
@@ -99,14 +100,13 @@ export function AdminCoursesView({
             );
             return (
               <Card key={course.id} className="flex flex-col overflow-hidden">
-                <div
-                  className="flex h-16 items-center justify-center"
-                  style={{ background: thumbGradient(course.thumbnail) }}
-                >
-                  <span className="font-bold tracking-wide text-white/95">
-                    {course.level ?? course.category.toUpperCase()}
-                  </span>
-                </div>
+                <CourseThumb
+                  imageSrc={course.featuredImageSrc}
+                  thumbnail={course.thumbnail}
+                  label={course.level ?? course.category.toUpperCase()}
+                  className="h-16"
+                  labelClassName="font-bold tracking-wide text-white/95"
+                />
                 <div className="flex flex-1 flex-col p-5">
                   <div className="mb-2 flex items-center gap-2">
                     <Badge tone={CATEGORY_TONE[course.category] ?? "gray"}>

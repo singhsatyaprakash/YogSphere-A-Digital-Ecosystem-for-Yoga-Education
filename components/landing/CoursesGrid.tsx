@@ -14,7 +14,14 @@ function CourseCard({ course }: { course: CourseCardData }) {
   return (
     <div className="group flex flex-col overflow-hidden rounded-[20px] border border-sand bg-white shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:shadow-card-lg">
       <div className="relative h-44 overflow-hidden">
-        {photo ? (
+        {course.featuredImageSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={course.featuredImageSrc}
+            alt={course.title}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : photo ? (
           <Image
             src={photo.src}
             alt={photo.alt}
