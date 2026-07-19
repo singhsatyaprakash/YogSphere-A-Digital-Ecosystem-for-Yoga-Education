@@ -41,6 +41,14 @@ const PLATFORM = [
   { label: "Student Login", href: "/login" },
 ];
 
+const LEGAL = [
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms & Conditions", href: "/terms-and-conditions" },
+  { label: "Refund & Cancellation", href: "/refund-policy" },
+  { label: "Cookie Policy", href: "/cookie-policy" },
+  { label: "Disclaimer", href: "/disclaimer" },
+];
+
 export function Footer() {
   return (
     <footer className="bg-navy pb-[26px] pt-14 text-[#8f97ae]">
@@ -134,9 +142,22 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 text-[12px] sm:flex-row">
-          <p>© 2026 Hari Om Yoga Vidya School. All rights reserved.</p>
-          <p>Yoga Alliance Registered School · RYS 200</p>
+        <div className="border-t border-white/10 pt-6">
+          <nav className="mb-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[12px] sm:justify-start">
+            {LEGAL.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="transition-colors hover:text-plum"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex flex-col items-center justify-between gap-2 text-[12px] sm:flex-row">
+            <p>© 2026 Hari Om Yoga Vidya School. All rights reserved.</p>
+            <p>Yoga Alliance Registered School · RYS 200</p>
+          </div>
         </div>
       </div>
       {/* Clearance so the fixed mobile bottom bar never covers the copyright row */}
