@@ -34,6 +34,7 @@ export interface PublicCourse {
   compareAtPriceUSD?: number;
   thumbnail: string;
   features: string[];
+  tags: string[];
   instructor: { name: string; title?: string };
   modules: PublicModule[];
   totalLessons: number;
@@ -58,6 +59,7 @@ export function serializeCourse(doc: any): PublicCourse {
     compareAtPriceUSD: c.compareAtPriceUSD ?? undefined,
     thumbnail: c.thumbnail ?? "navy",
     features: c.features ?? [],
+    tags: c.tags ?? [],
     instructor: {
       name: c.instructor?.name ?? "",
       title: c.instructor?.title ?? undefined,

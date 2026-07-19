@@ -3,12 +3,13 @@ import Image from "next/image";
 import { MessageCircle } from "lucide-react";
 import { formatUSD, thumbGradient } from "@/lib/utils";
 import { courseThumbImage } from "@/lib/landing-images";
+import { tagPillClass } from "@/lib/course-tags";
 import type { CourseCardData } from "@/lib/serializers";
 import { SectionHead } from "./SectionHead";
 import { LotusMark } from "./Motifs";
 import { Reveal } from "./Reveal";
 
-function CourseCard({ course, popular }: { course: CourseCardData; popular?: boolean }) {
+function CourseCard({ course }: { course: CourseCardData }) {
   const photo = courseThumbImage(course.thumbnail);
   return (
     <div className="group flex flex-col overflow-hidden rounded-[20px] border border-sand bg-white shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:shadow-card-lg">
@@ -28,10 +29,17 @@ function CourseCard({ course, popular }: { course: CourseCardData; popular?: boo
         <span className="absolute bottom-3 left-4 font-serif text-[19px] font-medium tracking-wide text-white">
           {course.level ?? course.title}
         </span>
-        {popular && (
-          <span className="absolute right-3 top-3 rounded-full bg-gold px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm">
-            Most Popular
-          </span>
+        {course.tags.length > 0 && (
+          <div className="absolute right-3 top-3 flex max-w-[70%] flex-wrap justify-end gap-1.5">
+            {course.tags.map((t) => (
+              <span
+                key={t}
+                className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wide shadow-sm ${tagPillClass(t)}`}
+              >
+                {t}
+              </span>
+            ))}
+          </div>
         )}
       </div>
       <div className="flex flex-1 flex-col p-6">
@@ -82,7 +90,7 @@ export function CoursesGrid({ courses }: { courses: CourseCardData[] }) {
       <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
         {courses.map((course, i) => (
           <Reveal key={course.id} delay={(i % 3) * 90}>
-            <CourseCard course={course} popular={course.slug === "200-hour-yttc"} />
+            <CourseCard course={course} />
           </Reveal>
         ))}
 

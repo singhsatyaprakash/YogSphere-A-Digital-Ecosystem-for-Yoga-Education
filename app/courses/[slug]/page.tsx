@@ -11,6 +11,7 @@ import { getSettings } from "@/models/Settings";
 import { serializeCourse, serializeReviewPublic } from "@/lib/serializers";
 import { computePlatformFee } from "@/lib/pricing";
 import { formatUSD, formatDate, thumbGradient, initials } from "@/lib/utils";
+import { tagPillClass } from "@/lib/course-tags";
 import { AuthModalProvider } from "@/components/landing/AuthModalProvider";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
@@ -105,6 +106,14 @@ export default async function CourseDetailPage({
                     {course.level}
                   </span>
                 )}
+                {course.tags.map((t) => (
+                  <span
+                    key={t}
+                    className={`rounded-[20px] px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide ${tagPillClass(t)}`}
+                  >
+                    {t}
+                  </span>
+                ))}
               </div>
               <h1 className="mb-3 text-[28px] font-bold leading-tight tracking-tight md:text-[36px]">
                 {course.title}

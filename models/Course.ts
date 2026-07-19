@@ -35,6 +35,7 @@ const CourseSchema = new Schema(
     compareAtPriceUSD: { type: Number },
     thumbnail: { type: String, default: "navy" }, // gradient key or image URL
     features: { type: [String], default: [] },
+    tags: { type: [String], default: [] }, // promotional badges shown on cards
     instructor: {
       name: { type: String, default: "" },
       title: { type: String },

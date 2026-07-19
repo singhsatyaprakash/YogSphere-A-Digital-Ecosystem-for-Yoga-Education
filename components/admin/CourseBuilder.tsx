@@ -20,6 +20,7 @@ import { Input, Select, Textarea, Field } from "@/components/ui/Input";
 import { Toggle } from "@/components/ui/Toggle";
 import { useToast } from "@/components/ui/Toast";
 import { MediaPicker, type PickedMedia } from "./MediaPicker";
+import { CourseTagsField } from "./CourseTagsField";
 import type { AdminCourse } from "@/lib/serializers";
 import { THUMB_GRADIENTS } from "@/lib/utils";
 
@@ -69,6 +70,7 @@ export function CourseBuilder({ course }: { course: AdminCourse }) {
     instructorName: course.instructor.name,
     instructorTitle: course.instructor.title ?? "",
     features: course.features.join("\n"),
+    tags: course.tags ?? [],
     isPublished: course.isPublished,
   });
   const [modules, setModules] = useState<ModuleDraft[]>(toDrafts(course));
@@ -136,6 +138,7 @@ export function CourseBuilder({ course }: { course: AdminCourse }) {
             .split("\n")
             .map((f) => f.trim())
             .filter(Boolean),
+          tags: meta.tags,
           isPublished: meta.isPublished,
           modules: modules.map((m) => ({
             id: m.id,
@@ -306,6 +309,15 @@ export function CourseBuilder({ course }: { course: AdminCourse }) {
               onChange={(e) => setField("features", e.target.value)}
               rows={4}
               placeholder={"Yoga Alliance recognized\nLifetime access"}
+            />
+          </Field>
+          <Field
+            label="Tags (badges shown on course cards)"
+            className="sm:col-span-2"
+          >
+            <CourseTagsField
+              value={meta.tags}
+              onChange={(t) => setField("tags", t)}
             />
           </Field>
         </CardBody>

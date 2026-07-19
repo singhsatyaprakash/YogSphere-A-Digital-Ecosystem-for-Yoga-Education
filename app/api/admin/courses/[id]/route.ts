@@ -32,6 +32,7 @@ const UpdateCourseSchema = z.object({
   compareAtPriceUSD: z.number().min(0).optional().nullable(),
   thumbnail: z.string().trim().max(300).optional(),
   features: z.array(z.string().trim().max(300)).optional(),
+  tags: z.array(z.string().trim().min(1).max(40)).max(6).optional(),
   instructor: z
     .object({
       name: z.string().trim().max(120).default(""),

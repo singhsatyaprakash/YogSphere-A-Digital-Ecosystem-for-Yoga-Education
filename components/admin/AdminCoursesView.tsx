@@ -13,6 +13,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast";
 import { formatUSD, thumbGradient } from "@/lib/utils";
 import type { AdminCourse } from "@/lib/serializers";
+import { CourseTagsField } from "./CourseTagsField";
 
 function slugify(s: string) {
   return s
@@ -34,6 +35,7 @@ export function AdminCoursesView({
   const [slugTouched, setSlugTouched] = useState(false);
   const [category, setCategory] = useState("yttc");
   const [priceUSD, setPriceUSD] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
@@ -50,6 +52,7 @@ export function AdminCoursesView({
           slug: slug || slugify(title),
           category,
           priceUSD: Number(priceUSD) || 0,
+          tags,
         }),
       });
       const data = await res.json();
@@ -156,7 +159,13 @@ export function AdminCoursesView({
         </div>
       )}
 
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)}>
+      <Modal
+        open={createOpen}
+        onClose={() => {
+          setCreateOpen(false);
+          setTags([]);
+        }}
+      >
         <h2 className="mb-1 text-xl font-bold text-navy">Create New Course</h2>
         <p className="mb-5 text-[13px] text-ink-muted">
           You can edit everything else in the course builder afterwards.
@@ -211,6 +220,9 @@ export function AdminCoursesView({
               />
             </Field>
           </div>
+          <Field label="Tags (badges shown on course cards)">
+            <CourseTagsField value={tags} onChange={setTags} />
+          </Field>
           <Button type="submit" disabled={busy} className="w-full" size="lg">
             {busy ? "Creating…" : "Create Course"}
           </Button>

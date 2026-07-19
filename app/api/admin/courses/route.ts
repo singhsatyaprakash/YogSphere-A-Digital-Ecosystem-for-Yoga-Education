@@ -30,6 +30,7 @@ const CreateCourseSchema = z.object({
   durationLabel: z.string().trim().max(100).optional(),
   priceUSD: z.number().min(0),
   thumbnail: z.string().trim().max(300).optional(),
+  tags: z.array(z.string().trim().min(1).max(40)).max(6).optional(),
 });
 
 export async function POST(request: Request) {
