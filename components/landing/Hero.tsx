@@ -20,11 +20,26 @@ export function Hero() {
       <Mandala className="pointer-events-none absolute -right-20 top-24 hidden h-[360px] w-[360px] text-plum/6 lg:block" />
 
       <div className="relative mx-auto grid max-w-[1180px] items-center gap-16 px-5 pb-28 pt-20 md:px-8 lg:grid-cols-[1.05fr_0.95fr]">
-        <div>
-          <span className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-plum/15 bg-white/60 px-4 py-2 text-[12.5px] font-medium tracking-wide text-plum-dark backdrop-blur-sm">
-            <OmMark className="h-4 w-4 text-plum" />
-            Yoga Alliance Certified · Rishikesh, India
-          </span>
+        <div className="relative">
+          {/* Yoga Alliance RYS 200 certification seal */}
+
+          <div
+            className="flex items-center gap-5 mb-3"
+          >
+            <span className="mb-0 flex items-center gap-2.5 rounded-full border border-plum/15 bg-white/60 px-4 py-2 text-[12.5px] font-medium tracking-wide text-plum-dark backdrop-blur-sm">
+              <OmMark className="h-4 w-4 text-plum" />
+              Yoga Alliance Certified · Rishikesh, India
+            </span>
+            <Image
+              src="/images/site-assets/rys-certified-logo.png"
+              alt="Yoga Alliance Registered School — RYS 200 certified"
+              width={1000}
+              height={1000}
+              priority
+              className="pointer-events-none hidden size-15 drop-shadow-[0_12px_26px_rgba(26,43,74,0.18)] lg:block"
+            />
+          </div>
+
           <h1 className="mb-5 font-serif text-[44px] font-medium leading-[1.08] tracking-tight text-navy md:text-[60px]">
             Become a Certified
             <br />
