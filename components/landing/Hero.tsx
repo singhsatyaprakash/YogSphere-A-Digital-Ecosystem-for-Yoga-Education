@@ -146,7 +146,7 @@ export function TrustBar() {
     "Yoga Alliance Registered School · RYS 200",
     "4.9 / 5 from 340+ student reviews",
     "Students from 40+ countries",
-    "Rooted in Tapovan, Rishikesh since 2011",
+    "Rooted in Tapovan, Rishikesh for 15 years",
   ];
   const Item = ({ item, hidden }: { item: string; hidden?: boolean }) => (
     <span
