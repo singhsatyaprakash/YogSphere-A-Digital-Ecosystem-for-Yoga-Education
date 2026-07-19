@@ -1,4 +1,5 @@
-import { Check } from "lucide-react";
+import Link from "next/link";
+import { Check, ShieldCheck } from "lucide-react";
 import { LotusMark, LeafSprig, Mandala } from "./Motifs";
 import { Reveal } from "./Reveal";
 
@@ -60,6 +61,29 @@ export function CertificateSection() {
               </li>
             ))}
           </ul>
+
+          {/* Guarantee strip */}
+          <div className="mt-8 flex items-start gap-4 rounded-[18px] border border-gold/40 bg-gold-soft/60 p-5">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-white text-gold-dark shadow-card">
+              <ShieldCheck size={20} />
+            </span>
+            <div>
+              <p className="text-[14px] font-bold text-navy">
+                Enroll with confidence — 7-day guarantee
+              </p>
+              <p className="mt-0.5 text-[13px] leading-relaxed text-ink-muted">
+                Not the right fit? Tell us within 7 days of starting and we&rsquo;ll
+                make it right — see our{" "}
+                <Link
+                  href="/refund-policy"
+                  className="font-semibold text-plum-dark underline underline-offset-2 hover:text-plum"
+                >
+                  refund policy
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
