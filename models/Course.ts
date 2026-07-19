@@ -1,4 +1,8 @@
 import { Schema, model, models, type InferSchemaType } from "mongoose";
+// Side-effect import: registers the Teacher model so any Course query that
+// populate()s "teachers.teacherId" resolves the ref. A bare import is never
+// tree-shaken, unlike a named import that only appears inside a populate string.
+import "./Teacher";
 
 const LessonSchema = new Schema({
   title: { type: String, required: true, trim: true },
@@ -40,6 +44,17 @@ const CourseSchema = new Schema(
       name: { type: String, default: "" },
       title: { type: String },
       avatarUrl: { type: String },
+    },
+    // Optional faculty: teachers from the Teacher directory, each with the topic
+    // they teach on this course. Supplements the single free-text instructor above.
+    teachers: {
+      type: [
+        {
+          teacherId: { type: Schema.Types.ObjectId, ref: "Teacher", required: true },
+          topic: { type: String, trim: true, default: "" },
+        },
+      ],
+      default: [],
     },
     modules: { type: [ModuleSchema], default: [] },
     totalLessons: { type: Number, default: 0 },

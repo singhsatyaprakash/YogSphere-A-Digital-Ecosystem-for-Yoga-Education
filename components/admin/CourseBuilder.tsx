@@ -54,7 +54,18 @@ function toDrafts(course: AdminCourse): ModuleDraft[] {
   }));
 }
 
-export function CourseBuilder({ course }: { course: AdminCourse }) {
+interface TeacherRow {
+  teacherId: string;
+  topic: string;
+}
+
+export function CourseBuilder({
+  course,
+  teacherOptions = [],
+}: {
+  course: AdminCourse;
+  teacherOptions?: { id: string; name: string }[];
+}) {
   const [meta, setMeta] = useState({
     title: course.title,
     subtitle: course.subtitle ?? "",
@@ -74,6 +85,9 @@ export function CourseBuilder({ course }: { course: AdminCourse }) {
     isPublished: course.isPublished,
   });
   const [modules, setModules] = useState<ModuleDraft[]>(toDrafts(course));
+  const [teachers, setTeachers] = useState<TeacherRow[]>(
+    course.teachers.map((t) => ({ teacherId: t.teacherId, topic: t.topic }))
+  );
   const [saving, setSaving] = useState(false);
   const [picker, setPicker] = useState<{ mi: number; li: number } | null>(null);
   const router = useRouter();
@@ -139,6 +153,9 @@ export function CourseBuilder({ course }: { course: AdminCourse }) {
             .map((f) => f.trim())
             .filter(Boolean),
           tags: meta.tags,
+          teachers: teachers
+            .filter((t) => t.teacherId)
+            .map((t) => ({ teacherId: t.teacherId, topic: t.topic.trim() })),
           isPublished: meta.isPublished,
           modules: modules.map((m) => ({
             id: m.id,
@@ -320,6 +337,85 @@ export function CourseBuilder({ course }: { course: AdminCourse }) {
               onChange={(t) => setField("tags", t)}
             />
           </Field>
+        </CardBody>
+      </Card>
+
+      {/* Course teachers (optional) */}
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle>Course Teachers (optional)</CardTitle>
+        </CardHeader>
+        <CardBody className="space-y-3">
+          {teacherOptions.length === 0 ? (
+            <p className="text-[13px] text-ink-muted">
+              No teachers yet. Add teachers in{" "}
+              <Link href="/admin/teachers" className="font-semibold text-plum-dark hover:underline">
+                Teachers
+              </Link>{" "}
+              to attach them here.
+            </p>
+          ) : (
+            <>
+              {teachers.length === 0 && (
+                <p className="text-[13px] text-ink-muted">
+                  Attach teachers and the topic each one teaches — shown on the
+                  public course page.
+                </p>
+              )}
+              {teachers.map((row, ti) => (
+                <div key={ti} className="flex flex-wrap items-center gap-2">
+                  <Select
+                    value={row.teacherId}
+                    onChange={(e) =>
+                      setTeachers((rows) =>
+                        rows.map((r, i) =>
+                          i === ti ? { ...r, teacherId: e.target.value } : r
+                        )
+                      )
+                    }
+                    className="min-w-[180px] flex-1"
+                  >
+                    <option value="">Select a teacher…</option>
+                    {teacherOptions.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name}
+                      </option>
+                    ))}
+                  </Select>
+                  <Input
+                    value={row.topic}
+                    onChange={(e) =>
+                      setTeachers((rows) =>
+                        rows.map((r, i) =>
+                          i === ti ? { ...r, topic: e.target.value } : r
+                        )
+                      )
+                    }
+                    placeholder="Topic they teach (e.g. Pranayama)"
+                    className="min-w-[180px] flex-[2]"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Remove teacher"
+                    onClick={() =>
+                      setTeachers((rows) => rows.filter((_, i) => i !== ti))
+                    }
+                    className="cursor-pointer rounded p-1 text-ink-muted hover:text-red-600"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              ))}
+              <Button
+                variant="ghost"
+                onClick={() =>
+                  setTeachers((rows) => [...rows, { teacherId: "", topic: "" }])
+                }
+              >
+                <Plus size={15} /> Add Teacher
+              </Button>
+            </>
+          )}
         </CardBody>
       </Card>
 

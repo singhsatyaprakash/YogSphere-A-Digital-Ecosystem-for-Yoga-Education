@@ -39,6 +39,17 @@ const UpdateCourseSchema = z.object({
       title: z.string().trim().max(120).optional().nullable(),
     })
     .optional(),
+  teachers: z
+    .array(
+      z.object({
+        teacherId: z
+          .string()
+          .refine((v) => Types.ObjectId.isValid(v), "Invalid teacher"),
+        topic: z.string().trim().max(200).optional().default(""),
+      })
+    )
+    .max(20)
+    .optional(),
   isPublished: z.boolean().optional(),
   order: z.number().optional(),
   modules: z.array(ModuleInput).optional(),

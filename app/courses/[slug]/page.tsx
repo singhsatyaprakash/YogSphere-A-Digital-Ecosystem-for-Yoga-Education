@@ -18,6 +18,7 @@ import { Footer } from "@/components/landing/Footer";
 import { CourseCurriculum } from "@/components/landing/CourseCurriculum";
 import { StarRating } from "@/components/ui/StarRating";
 import { Badge, CATEGORY_TONE } from "@/components/ui/Badge";
+import { Avatar } from "@/components/ui/Avatar";
 import { PayPalCheckout } from "@/components/checkout/PayPalCheckout";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";
 
@@ -47,9 +48,13 @@ export default async function CourseDetailPage({
   const { slug } = await params;
 
   await dbConnect();
-  const doc = await Course.findOne({ slug, isPublished: true });
+  const doc = await Course.findOne({ slug, isPublished: true }).populate(
+    "teachers.teacherId",
+    "name title profileImageKey"
+  );
   if (!doc) notFound();
   const course = serializeCourse(doc);
+  const courseTeachers = course.teachers.filter((t) => t.name);
 
   // Approved reviews + aggregate rating.
   const reviewDocs = await Review.find({ courseId: doc._id, status: "approved" })
@@ -189,6 +194,47 @@ export default async function CourseDetailPage({
                   ))}
                 </ul>
               </>
+            )}
+
+            {courseTeachers.length > 0 && (
+              <div className="mb-8">
+                <h2 className="mb-4 text-xl font-bold text-navy">
+                  Meet Your Teachers
+                </h2>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {courseTeachers.map((t) => (
+                    <div
+                      key={t.teacherId}
+                      className="flex items-start gap-3.5 rounded-[14px] border border-sand bg-white p-4 shadow-card"
+                    >
+                      <Avatar
+                        name={t.name}
+                        src={t.imageSrc}
+                        size="xl"
+                        tone="plum"
+                      />
+                      <div className="min-w-0">
+                        <p className="font-serif text-[17px] font-semibold text-navy">
+                          {t.name}
+                        </p>
+                        {t.title && (
+                          <p className="text-[12.5px] text-ink-muted">
+                            {t.title}
+                          </p>
+                        )}
+                        {t.topic && (
+                          <p className="mt-1.5 text-[13px] text-ink-soft">
+                            <span className="font-semibold text-plum-dark">
+                              Teaches:
+                            </span>{" "}
+                            {t.topic}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             )}
 
             <h2 className="mb-4 text-xl font-bold text-navy">Curriculum</h2>

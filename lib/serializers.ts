@@ -4,6 +4,8 @@
  * video is only ever reachable through /api/video/[lessonId].
  */
 
+import { teacherImageSrc } from "@/lib/teacher-image";
+
 export interface PublicLesson {
   id: string;
   title: string;
@@ -21,6 +23,15 @@ export interface PublicModule {
   lessons: PublicLesson[];
 }
 
+/** A teacher attached to a course, with the topic they teach on it. */
+export interface PublicCourseTeacher {
+  teacherId: string;
+  name: string;
+  title?: string;
+  imageSrc?: string;
+  topic: string;
+}
+
 export interface PublicCourse {
   id: string;
   title: string;
@@ -36,6 +47,7 @@ export interface PublicCourse {
   features: string[];
   tags: string[];
   instructor: { name: string; title?: string };
+  teachers: PublicCourseTeacher[];
   modules: PublicModule[];
   totalLessons: number;
   totalDurationSec: number;
@@ -64,6 +76,21 @@ export function serializeCourse(doc: any): PublicCourse {
       name: c.instructor?.name ?? "",
       title: c.instructor?.title ?? undefined,
     },
+    // teacherId may be a populated Teacher doc (public detail page) or a raw
+    // ObjectId (admin builder, which resolves names from teacherOptions instead).
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    teachers: (c.teachers ?? []).map((t: any) => {
+      const tt = t.teacherId && typeof t.teacherId === "object" ? t.teacherId : null;
+      return {
+        teacherId: tt ? String(tt._id) : String(t.teacherId ?? ""),
+        name: tt?.name ?? "",
+        title: tt?.title || undefined,
+        imageSrc: tt
+          ? teacherImageSrc(String(tt._id), tt.profileImageKey)
+          : undefined,
+        topic: t.topic ?? "",
+      };
+    }),
     modules: (c.modules ?? [])
       .slice()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -136,6 +163,42 @@ export function serializeCourseAdmin(doc: any): AdminCourse {
         }),
       };
     }),
+  };
+}
+
+/* ---------------------------------------------------------------- *
+ * Teachers
+ * ---------------------------------------------------------------- */
+
+export interface AdminTeacher {
+  id: string;
+  name: string;
+  title: string;
+  bio: string;
+  specialization: string;
+  experienceYears?: number;
+  imageSrc?: string;
+  isActive: boolean;
+  order: number;
+  createdAt: string;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function serializeTeacher(doc: any): AdminTeacher {
+  const t = typeof doc.toObject === "function" ? doc.toObject() : doc;
+  const id = String(t._id);
+  return {
+    id,
+    name: t.name ?? "",
+    title: t.title ?? "",
+    bio: t.bio ?? "",
+    specialization: t.specialization ?? "",
+    experienceYears:
+      typeof t.experienceYears === "number" ? t.experienceYears : undefined,
+    imageSrc: teacherImageSrc(id, t.profileImageKey),
+    isActive: Boolean(t.isActive),
+    order: t.order ?? 0,
+    createdAt: t.createdAt ? new Date(t.createdAt).toISOString() : "",
   };
 }
 
