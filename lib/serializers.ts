@@ -208,7 +208,7 @@ export function serializeTeacher(doc: any): AdminTeacher {
 export interface AdminCoupon {
   id: string;
   code: string;
-  discountType: "percent" | "fixed";
+  discountType: "percent" | "fixed" | "full";
   discountValue: number;
   courseIds: string[];
   maxRedemptions?: number;

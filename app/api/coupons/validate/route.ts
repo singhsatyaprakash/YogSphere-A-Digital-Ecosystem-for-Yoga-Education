@@ -28,14 +28,21 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: result.error }, { status: 400 });
     }
 
-    // Platform fee is applied on the post-discount subtotal.
+    // A "full" (free) coupon waives everything — the student pays nothing and
+    // enrolls without PayPal. Otherwise the platform fee applies on the
+    // post-discount subtotal.
+    const free = result.finalUSD === 0;
     const settings = await getSettings();
-    const platformFeeUSD = computePlatformFee(
-      result.finalUSD,
-      settings.platformFeeType,
-      settings.platformFeeValue
-    );
-    const totalUSD = Math.round((result.finalUSD + platformFeeUSD) * 100) / 100;
+    const platformFeeUSD = free
+      ? 0
+      : computePlatformFee(
+          result.finalUSD,
+          settings.platformFeeType,
+          settings.platformFeeValue
+        );
+    const totalUSD = free
+      ? 0
+      : Math.round((result.finalUSD + platformFeeUSD) * 100) / 100;
 
     return NextResponse.json({
       code: result.code,
@@ -47,6 +54,7 @@ export async function POST(request: Request) {
       platformFeeUSD,
       platformFeeLabel: settings.platformFeeLabel,
       totalUSD,
+      free,
     });
   } catch (err) {
     return errorResponse(err);

@@ -17,7 +17,7 @@ const CouponUpdateSchema = z.object({
       "Code must be 2–32 letters, numbers, or hyphens"
     )
     .optional(),
-  discountType: z.enum(["percent", "fixed"]).optional(),
+  discountType: z.enum(["percent", "fixed", "full"]).optional(),
   discountValue: z.number().positive().optional(),
   courseIds: z
     .array(z.string().refine((v) => Types.ObjectId.isValid(v), "Invalid course"))

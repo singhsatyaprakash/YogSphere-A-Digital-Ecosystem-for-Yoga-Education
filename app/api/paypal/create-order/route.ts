@@ -62,6 +62,15 @@ export async function POST(request: Request) {
     );
     const totalUSD = Math.round((chargeUSD + platformFeeUSD) * 100) / 100;
 
+    // A full (100% off) coupon makes the total $0 — PayPal can't create a $0
+    // order. The client should use the free-enroll path instead of PayPal.
+    if (totalUSD <= 0) {
+      return NextResponse.json(
+        { error: "This coupon covers the full price — no payment needed." },
+        { status: 400 }
+      );
+    }
+
     // Purchase doc first — its id doubles as the PayPal idempotency key.
     const purchase = await Purchase.create({
       userId: user.id,

@@ -28,7 +28,7 @@ const CouponCreateSchema = z
         /^[A-Z0-9][A-Z0-9-]{1,31}$/,
         "Code must be 2–32 letters, numbers, or hyphens"
       ),
-    discountType: z.enum(["percent", "fixed"]),
+    discountType: z.enum(["percent", "fixed", "full"]),
     discountValue: z.number().positive(),
     courseIds: z
       .array(z.string().refine((v) => Types.ObjectId.isValid(v), "Invalid course"))

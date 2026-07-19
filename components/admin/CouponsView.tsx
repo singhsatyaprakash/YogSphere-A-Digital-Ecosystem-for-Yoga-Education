@@ -34,9 +34,9 @@ export function CouponsView({
   courseOptions: CourseOption[];
 }) {
   const [code, setCode] = useState("");
-  const [discountType, setDiscountType] = useState<"percent" | "fixed">(
-    "percent"
-  );
+  const [discountType, setDiscountType] = useState<
+    "percent" | "fixed" | "full"
+  >("percent");
   const [discountValue, setDiscountValue] = useState("");
   const [courseIds, setCourseIds] = useState<string[]>([]);
   const [maxRedemptions, setMaxRedemptions] = useState("");
@@ -56,8 +56,10 @@ export function CouponsView({
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
-    const value = Number(discountValue);
-    if (!Number.isFinite(value) || value <= 0) {
+    // "full" is a 100% (free) coupon — no value to enter; store 100.
+    const isFull = discountType === "full";
+    const value = isFull ? 100 : Number(discountValue);
+    if (!isFull && (!Number.isFinite(value) || value <= 0)) {
       toast("Enter a discount value", "error");
       return;
     }
@@ -145,29 +147,42 @@ export function CouponsView({
                   id="coupon-type"
                   value={discountType}
                   onChange={(e) =>
-                    setDiscountType(e.target.value as "percent" | "fixed")
+                    setDiscountType(
+                      e.target.value as "percent" | "fixed" | "full"
+                    )
                   }
                 >
                   <option value="percent">Percentage (%)</option>
                   <option value="fixed">Fixed ($)</option>
+                  <option value="full">Free (100% off)</option>
                 </Select>
               </Field>
-              <Field
-                label={discountType === "percent" ? "Percent off" : "Amount off ($)"}
-                htmlFor="coupon-value"
-              >
-                <Input
-                  id="coupon-value"
-                  type="number"
-                  min={1}
-                  max={discountType === "percent" ? 99 : undefined}
-                  step={discountType === "percent" ? 1 : 0.01}
-                  value={discountValue}
-                  onChange={(e) => setDiscountValue(e.target.value)}
-                  required
-                  placeholder={discountType === "percent" ? "20" : "50"}
-                />
-              </Field>
+              {discountType === "full" ? (
+                <Field label="Discount">
+                  <div className="flex h-full items-center rounded-[9px] border border-sand bg-navy-soft/40 px-3.5 text-[13px] font-medium text-ink-soft">
+                    Full price — free
+                  </div>
+                </Field>
+              ) : (
+                <Field
+                  label={
+                    discountType === "percent" ? "Percent off" : "Amount off ($)"
+                  }
+                  htmlFor="coupon-value"
+                >
+                  <Input
+                    id="coupon-value"
+                    type="number"
+                    min={1}
+                    max={discountType === "percent" ? 99 : undefined}
+                    step={discountType === "percent" ? 1 : 0.01}
+                    value={discountValue}
+                    onChange={(e) => setDiscountValue(e.target.value)}
+                    required
+                    placeholder={discountType === "percent" ? "20" : "50"}
+                  />
+                </Field>
+              )}
             </div>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Max redemptions" htmlFor="coupon-max">
@@ -250,9 +265,11 @@ export function CouponsView({
                       <tr key={c.id}>
                         <Td className="font-bold text-navy">{c.code}</Td>
                         <Td>
-                          {c.discountType === "percent"
-                            ? `${c.discountValue}%`
-                            : formatUSD(c.discountValue)}
+                          {c.discountType === "full"
+                            ? "Free"
+                            : c.discountType === "percent"
+                              ? `${c.discountValue}%`
+                              : formatUSD(c.discountValue)}
                         </Td>
                         <Td className="max-w-[220px] truncate whitespace-normal text-ink-soft">
                           {c.courseIds.length === 0

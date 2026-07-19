@@ -28,7 +28,7 @@ export type CouponResult =
   | {
       ok: true;
       code: string;
-      discountType: "percent" | "fixed";
+      discountType: "percent" | "fixed" | "full";
       discountValue: number;
       discountUSD: number;
       finalUSD: number;
@@ -66,6 +66,19 @@ export async function applyCoupon(
     !coupon.courseIds.some((id: unknown) => String(id) === String(course._id))
   ) {
     return { ok: false, error: "This coupon isn't valid for this course" };
+  }
+
+  // "full" = free: waive the entire price, bypassing the PayPal minimum-charge
+  // floor. The checkout enrolls via /api/coupons/free-enroll instead of PayPal.
+  if (coupon.discountType === "full") {
+    return {
+      ok: true,
+      code: normalized,
+      discountType: "full",
+      discountValue: coupon.discountValue,
+      discountUSD: round2(course.priceUSD),
+      finalUSD: 0,
+    };
   }
 
   const rawDiscount =

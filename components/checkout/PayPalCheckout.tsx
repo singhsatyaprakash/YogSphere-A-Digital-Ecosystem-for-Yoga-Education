@@ -30,6 +30,7 @@ export function PayPalCheckout({
     finalUSD: number;
     platformFeeUSD: number;
     totalUSD: number;
+    free: boolean;
   } | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [applying, setApplying] = useState(false);
@@ -59,6 +60,7 @@ export function PayPalCheckout({
         finalUSD: data.finalUSD,
         platformFeeUSD: data.platformFeeUSD,
         totalUSD: data.totalUSD,
+        free: Boolean(data.free),
       });
     } catch {
       setCouponError("Could not check that coupon. Please try again.");
@@ -200,56 +202,98 @@ export function PayPalCheckout({
           </div>
         );
       })()}
-      <p className="mb-3 text-center text-[11.5px] text-ink-muted">
-        Charged securely via PayPal
-      </p>
-      <PayPalScriptProvider options={{ clientId, currency: "USD" }}>
-        <PayPalButtons
-          forceReRender={[applied?.code ?? ""]}
-          style={{ layout: "vertical", shape: "rect", label: "pay" }}
-          createOrder={async () => {
+      {applied?.free ? (
+        // Full (100% off) coupon — enroll for free, no PayPal.
+        <button
+          type="button"
+          disabled={enrolling}
+          onClick={async () => {
             setError(null);
-            const res = await fetch("/api/paypal/create-order", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ courseId, couponCode: applied?.code }),
-            });
-            const data = await res.json();
-            if (!res.ok) {
-              // Coupon may have expired / been used up since it was applied.
-              if (applied) {
+            setEnrolling(true);
+            try {
+              const res = await fetch("/api/coupons/free-enroll", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ courseId, couponCode: applied.code }),
+              });
+              const result = await res.json();
+              if (!res.ok) {
+                // Coupon may have expired / been used up since it was applied.
                 setApplied(null);
                 setCouponError(
-                  data.error ?? "This coupon is no longer valid. Please re-check."
+                  result.error ?? "This coupon is no longer valid. Please re-check."
                 );
+                setError(result.error ?? "Could not enroll");
+                return;
               }
-              setError(data.error ?? "Could not start checkout");
-              throw new Error(data.error ?? "create-order failed");
+              router.push(
+                result.courseSlug ? `/app/courses/${result.courseSlug}` : "/app"
+              );
+            } catch {
+              setError("Could not enroll. Please try again.");
+            } finally {
+              setEnrolling(false);
             }
-            return data.orderId;
           }}
-          onApprove={async (data) => {
-            const res = await fetch("/api/paypal/capture-order", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ orderId: data.orderID }),
-            });
-            const result = await res.json();
-            if (!res.ok) {
-              setError(result.error ?? "Payment could not be verified");
-              return;
-            }
-            router.push(
-              result.courseSlug ? `/app/courses/${result.courseSlug}` : "/app"
-            );
-          }}
-          onError={() => {
-            setError(
-              "Something went wrong with PayPal. Please try again or contact us."
-            );
-          }}
-        />
-      </PayPalScriptProvider>
+          className="block w-full rounded-[10px] bg-wa-green py-3 text-center text-sm font-bold text-white transition-colors hover:bg-wa-green-dark disabled:opacity-60"
+        >
+          {enrolling ? "Enrolling…" : "Enroll for Free"}
+        </button>
+      ) : (
+        <>
+          <p className="mb-3 text-center text-[11.5px] text-ink-muted">
+            Charged securely via PayPal
+          </p>
+          <PayPalScriptProvider options={{ clientId, currency: "USD" }}>
+            <PayPalButtons
+              forceReRender={[applied?.code ?? ""]}
+              style={{ layout: "vertical", shape: "rect", label: "pay" }}
+              createOrder={async () => {
+                setError(null);
+                const res = await fetch("/api/paypal/create-order", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ courseId, couponCode: applied?.code }),
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                  // Coupon may have expired / been used up since it was applied.
+                  if (applied) {
+                    setApplied(null);
+                    setCouponError(
+                      data.error ??
+                        "This coupon is no longer valid. Please re-check."
+                    );
+                  }
+                  setError(data.error ?? "Could not start checkout");
+                  throw new Error(data.error ?? "create-order failed");
+                }
+                return data.orderId;
+              }}
+              onApprove={async (data) => {
+                const res = await fetch("/api/paypal/capture-order", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ orderId: data.orderID }),
+                });
+                const result = await res.json();
+                if (!res.ok) {
+                  setError(result.error ?? "Payment could not be verified");
+                  return;
+                }
+                router.push(
+                  result.courseSlug ? `/app/courses/${result.courseSlug}` : "/app"
+                );
+              }}
+              onError={() => {
+                setError(
+                  "Something went wrong with PayPal. Please try again or contact us."
+                );
+              }}
+            />
+          </PayPalScriptProvider>
+        </>
+      )}
       {error && (
         <p className="mt-2 rounded-[9px] bg-[#fbe7e6] px-3 py-2 text-[12.5px] font-medium text-[#b0413e]">
           {error}

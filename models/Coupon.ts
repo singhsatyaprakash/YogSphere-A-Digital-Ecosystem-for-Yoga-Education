@@ -10,7 +10,12 @@ const CouponSchema = new Schema(
       trim: true,
       index: true,
     },
-    discountType: { type: String, enum: ["percent", "fixed"], required: true },
+    // "full" = 100% off (free); bypasses PayPal via the free-enroll path.
+    discountType: {
+      type: String,
+      enum: ["percent", "fixed", "full"],
+      required: true,
+    },
     discountValue: { type: Number, required: true, min: 0 },
     // Empty = applies to all courses. Otherwise scoped to these courses only.
     courseIds: [{ type: Schema.Types.ObjectId, ref: "Course" }],
