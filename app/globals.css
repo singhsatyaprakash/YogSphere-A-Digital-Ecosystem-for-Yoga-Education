@@ -67,6 +67,17 @@ body {
   animation: trustbar-marquee 24s linear infinite;
 }
 
+/* Spin-to-Win wheel — lands on the winning segment via the --spin-turns var
+   set inline from React (several full turns + the segment offset). */
+@keyframes wheel-spin {
+  to {
+    transform: rotate(var(--spin-turns, 5turn));
+  }
+}
+.animate-wheel-spin {
+  animation: wheel-spin 4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -77,6 +88,9 @@ body {
     transition: none;
   }
   .animate-marquee {
+    animation: none;
+  }
+  .animate-wheel-spin {
     animation: none;
   }
 }

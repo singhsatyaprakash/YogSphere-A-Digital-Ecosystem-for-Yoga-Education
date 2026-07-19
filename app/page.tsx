@@ -13,6 +13,7 @@ import { CtaBanner } from "@/components/landing/CtaBanner";
 import { Footer } from "@/components/landing/Footer";
 import { FloatingWhatsApp } from "@/components/landing/FloatingWhatsApp";
 import { CoursePromoPopup } from "@/components/landing/CoursePromoPopup";
+import { SpinWheelOffer } from "@/components/landing/SpinWheelOffer";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,7 @@ export default async function LandingPage() {
       </main>
       <Footer />
       <FloatingWhatsApp />
+      <SpinWheelOffer />
       {promoCourse && <CoursePromoPopup course={promoCourse} />}
     </AuthModalProvider>
   );

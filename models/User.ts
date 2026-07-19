@@ -28,6 +28,12 @@ const UserSchema = new Schema(
     },
     phone: { type: String },
     avatarUrl: { type: String },
+    // Spin-to-Win one-time offer. `spinUsed` is the single-spin guard; the
+    // awarded percent + coupon code are kept so the popup can re-show them.
+    spinUsed: { type: Boolean, default: false },
+    spinPercent: { type: Number },
+    spinCouponCode: { type: String },
+    spinAt: { type: Date },
   },
   { timestamps: true }
 );
