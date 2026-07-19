@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { LogOut, Menu, Bell } from "lucide-react";
+import { LogOut, Menu, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
 import { MobileTabBar, type TabItem } from "@/components/ui/MobileTabBar";
@@ -184,9 +184,13 @@ export function Shell({
               </h1>
             </div>
             <div className="flex items-center gap-3">
-              <span className="relative flex size-[38px] items-center justify-center rounded-full bg-navy-soft text-navy">
-                <Bell size={17} />
-              </span>
+              <Link
+                href="/"
+                aria-label="Go to home page"
+                className="relative flex size-[38px] items-center justify-center rounded-full bg-navy-soft text-navy transition-colors hover:bg-navy hover:text-white"
+              >
+                <Home size={17} />
+              </Link>
               {mobileNav === "bottombar" ? (
                 <div className="relative" ref={menuRef}>
                   <button
