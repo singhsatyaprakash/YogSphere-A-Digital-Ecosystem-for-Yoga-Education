@@ -11,6 +11,44 @@ const STATS = [
   { value: "4.9", label: "Student Rating" },
 ];
 
+/**
+ * The hero photo in its organic frame, with the floating trust card and lotus
+ * accent. Shared so the mobile (in-content) and desktop (right column) versions
+ * use the exact same design. `imgClassName` sets the per-placement height.
+ * Render inside a `relative` wrapper (the floating elements anchor to it).
+ */
+function HeroVisual({ imgClassName }: { imgClassName: string }) {
+  return (
+    <>
+      <div className="relative overflow-hidden rounded-[28px] rounded-tr-[110px] border border-white/60 shadow-card-lg">
+        <Image
+          src={LANDING_IMAGES.hero.src}
+          alt={LANDING_IMAGES.hero.alt}
+          width={720}
+          height={860}
+          priority
+          className={`w-full object-cover ${imgClassName}`}
+        />
+        <div className="absolute inset-0 bg-linear-to-t from-navy/25 via-transparent to-transparent" />
+      </div>
+      {/* floating trust card */}
+      <div className="absolute -bottom-6 -left-6 flex items-center gap-3 rounded-2xl border border-sand bg-white/95 px-5 py-3.5 shadow-card-lg backdrop-blur-sm">
+        <span className="flex size-10 items-center justify-center rounded-full bg-sage-soft">
+          <CheckCircle2 size={19} className="text-sage" />
+        </span>
+        <span>
+          <p className="text-[13px] font-bold text-navy">Learn at Your Pace</p>
+          <p className="text-[11px] text-ink-muted">Lifetime access · All devices</p>
+        </span>
+      </div>
+      {/* lotus accent */}
+      <span className="absolute -right-4 -top-5 flex size-14 items-center justify-center rounded-full border border-gold/30 bg-white/95 shadow-card">
+        <LotusMark className="h-7 w-7 text-plum" />
+      </span>
+    </>
+  );
+}
+
 export function Hero() {
   return (
     <section className="relative overflow-hidden bg-linen">
@@ -38,6 +76,11 @@ export function Hero() {
               priority
               className="pointer-events-none hidden size-15 drop-shadow-[0_12px_26px_rgba(26,43,74,0.18)] lg:block"
             />
+          </div>
+
+          {/* Mobile hero image — same design as desktop, shown in the content flow */}
+          <div className="relative mx-2 mb-12 mt-2 lg:hidden">
+            <HeroVisual imgClassName="h-[320px]" />
           </div>
 
           <h1 className="mb-5 font-serif text-[44px] font-medium leading-[1.08] tracking-tight text-navy md:text-[60px]">
@@ -86,35 +129,9 @@ export function Hero() {
           </div>
         </div>
 
-        {/* Visual — real photo in an organic frame */}
+        {/* Visual — real photo in an organic frame (desktop right column) */}
         <Reveal className="relative hidden lg:block" delay={120}>
-          <div className="relative overflow-hidden rounded-[28px] rounded-tr-[110px] border border-white/60 shadow-card-lg">
-            <Image
-              src={LANDING_IMAGES.hero.src}
-              alt={LANDING_IMAGES.hero.alt}
-              width={720}
-              height={860}
-              priority
-              className="h-[520px] w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-linear-to-t from-navy/25 via-transparent to-transparent" />
-          </div>
-          {/* floating trust card */}
-          <div className="absolute -bottom-6 -left-6 flex items-center gap-3 rounded-2xl border border-sand bg-white/95 px-5 py-3.5 shadow-card-lg backdrop-blur-sm">
-            <span className="flex size-10 items-center justify-center rounded-full bg-sage-soft">
-              <CheckCircle2 size={19} className="text-sage" />
-            </span>
-            <span>
-              <p className="text-[13px] font-bold text-navy">Learn at Your Pace</p>
-              <p className="text-[11px] text-ink-muted">
-                Lifetime access · All devices
-              </p>
-            </span>
-          </div>
-          {/* lotus accent */}
-          <span className="absolute -right-4 -top-5 flex size-14 items-center justify-center rounded-full border border-gold/30 bg-white/95 shadow-card">
-            <LotusMark className="h-7 w-7 text-plum" />
-          </span>
+          <HeroVisual imgClassName="h-[520px]" />
         </Reveal>
       </div>
 
