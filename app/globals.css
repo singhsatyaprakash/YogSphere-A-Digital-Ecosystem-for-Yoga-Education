@@ -53,6 +53,20 @@ body {
   transform: none;
 }
 
+/* Trust-bar marquee (mobile) — track holds two identical copies,
+   so translating by -50% loops seamlessly. */
+@keyframes trustbar-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: trustbar-marquee 24s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -61,6 +75,9 @@ body {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  .animate-marquee {
+    animation: none;
   }
 }
 

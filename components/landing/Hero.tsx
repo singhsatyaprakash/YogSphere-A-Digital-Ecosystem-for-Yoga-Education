@@ -116,18 +116,36 @@ export function TrustBar() {
     "Students from 40+ countries",
     "Rooted in Tapovan, Rishikesh since 2011",
   ];
+  const Item = ({ item, hidden }: { item: string; hidden?: boolean }) => (
+    <span
+      aria-hidden={hidden || undefined}
+      className="inline-flex items-center gap-2 whitespace-nowrap pr-8 text-[12.5px] font-medium text-ink-soft md:pr-0"
+    >
+      <LotusMark className="h-3.5 w-4 shrink-0 text-gold" strokeWidth={1.6} />
+      {item}
+    </span>
+  );
+
   return (
     <div className="border-b border-sand bg-cream py-6">
-      <div className="mx-auto flex max-w-[1180px] flex-nowrap items-center justify-between gap-5 overflow-x-auto px-5 md:px-8">
+      {/* Desktop — evenly spaced, fits without scrolling */}
+      <div className="mx-auto hidden max-w-[1180px] flex-nowrap items-center justify-between gap-5 px-5 md:flex md:px-8">
         {items.map((item, i) => (
-          <span
-            key={i}
-            className="inline-flex items-center gap-2 whitespace-nowrap text-[12.5px] font-medium text-ink-soft"
-          >
-            <LotusMark className="h-3.5 w-4 shrink-0 text-gold" strokeWidth={1.6} />
-            {item}
-          </span>
+          <Item key={i} item={item} />
         ))}
+      </div>
+
+      {/* Mobile — continuous marquee instead of a scrollbar */}
+      <div className="overflow-hidden md:hidden">
+        <div className="flex w-max animate-marquee items-center">
+          {items.map((item, i) => (
+            <Item key={i} item={item} />
+          ))}
+          {/* Duplicate copy makes the -50% loop seamless; hidden from AT */}
+          {items.map((item, i) => (
+            <Item key={`dup-${i}`} item={item} hidden />
+          ))}
+        </div>
       </div>
     </div>
   );
