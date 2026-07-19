@@ -14,14 +14,29 @@ import {
   Mail,
   LayoutGrid,
   Sparkles,
+  ChevronDown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthModal } from "./AuthModalProvider";
 import { MobileTabBar, type TabItem } from "@/components/ui/MobileTabBar";
 import { LotusMark } from "./Motifs";
 
-const NAV_LINKS = [
-  { href: "/courses", label: "Courses" },
+type NavLink = {
+  href: string;
+  label: string;
+  submenu?: { href: string; label: string }[];
+};
+
+const NAV_LINKS: NavLink[] = [
+  {
+    href: "/courses",
+    label: "Courses",
+    submenu: [
+      { href: "/courses/100-hour-yttc", label: "100-Hour YTTC" },
+      { href: "/courses/200-hour-yttc", label: "200-Hour YTTC" },
+      { href: "/courses/300-hour-yttc", label: "300-Hour YTTC" },
+    ],
+  },
   { href: "/about", label: "About" },
   { href: "/#instructors", label: "Instructors" },
   { href: "/contact", label: "Contact" },
@@ -131,15 +146,44 @@ export function Navbar() {
           </Link>
 
           <nav className="hidden items-center gap-8 lg:flex">
-            {NAV_LINKS.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="relative py-1 text-[14px] font-medium text-ink-soft transition-colors after:absolute after:-bottom-0.5 after:left-0 after:h-[1.5px] after:w-0 after:rounded-full after:bg-gold after:transition-all after:duration-300 hover:text-plum-dark hover:after:w-full"
-              >
-                {l.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((l) =>
+              l.submenu ? (
+                <div key={l.href} className="group/menu relative">
+                  <Link
+                    href={l.href}
+                    className="relative inline-flex items-center gap-1 py-1 text-[14px] font-medium text-ink-soft transition-colors after:absolute after:-bottom-0.5 after:left-0 after:h-[1.5px] after:w-0 after:rounded-full after:bg-gold after:transition-all after:duration-300 hover:text-plum-dark hover:after:w-full"
+                  >
+                    {l.label}
+                    <ChevronDown
+                      size={14}
+                      className="transition-transform duration-300 group-hover/menu:rotate-180"
+                    />
+                  </Link>
+                  {/* pt-2 keeps a hover-bridge between the trigger and the panel */}
+                  <div className="invisible absolute left-1/2 top-full z-50 w-56 -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover/menu:visible group-hover/menu:opacity-100 group-focus-within/menu:visible group-focus-within/menu:opacity-100">
+                    <div className="overflow-hidden rounded-xl border border-sand/70 bg-cream/95 p-2 shadow-[0_20px_44px_-24px_rgba(26,43,74,0.55)] backdrop-blur-[12px]">
+                      {l.submenu.map((s) => (
+                        <Link
+                          key={s.href}
+                          href={s.href}
+                          className="block rounded-lg px-4 py-2.5 text-[13.5px] font-medium text-ink-soft transition-colors hover:bg-plum/10 hover:text-plum-dark"
+                        >
+                          {s.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="relative py-1 text-[14px] font-medium text-ink-soft transition-colors after:absolute after:-bottom-0.5 after:left-0 after:h-[1.5px] after:w-0 after:rounded-full after:bg-gold after:transition-all after:duration-300 hover:text-plum-dark hover:after:w-full"
+                >
+                  {l.label}
+                </Link>
+              )
+            )}
           </nav>
 
           <div className="hidden items-center gap-2.5 lg:flex">
