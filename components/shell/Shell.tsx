@@ -97,7 +97,7 @@ export function Shell({
         </span>
       </Link>
 
-      <nav className="flex flex-1 flex-col gap-5">
+      <nav data-tour="nav" className="flex flex-1 flex-col gap-5">
         {navGroups.map((group) => (
           <div key={group.label}>
             <p className="mb-1.5 px-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white/35">
@@ -195,6 +195,7 @@ export function Shell({
                 <div className="relative" ref={menuRef}>
                   <button
                     type="button"
+                    data-tour="account"
                     onClick={() => setMenuOpen((o) => !o)}
                     className="flex cursor-pointer rounded-full"
                     aria-label="Account menu"

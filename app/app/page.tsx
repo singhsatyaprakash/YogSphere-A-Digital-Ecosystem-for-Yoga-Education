@@ -20,6 +20,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
 import { formatDate } from "@/lib/utils";
 import { CourseThumb } from "@/components/ui/CourseThumb";
+import { DashboardTour } from "@/components/shell/DashboardTour";
 
 export const dynamic = "force-dynamic";
 
@@ -101,6 +102,8 @@ export default async function StudentDashboard() {
 
   return (
     <div>
+      <DashboardTour firstName={firstName} />
+
       <div className="mb-7">
         <h2 className="text-[22px] font-bold text-navy">
           Namaste, {firstName} 🙏
@@ -113,7 +116,10 @@ export default async function StudentDashboard() {
       </div>
 
       {/* Stats */}
-      <div className="mb-8 grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div
+        data-tour="stats"
+        className="mb-8 grid grid-cols-2 gap-4 xl:grid-cols-4"
+      >
         {stats.map((s) => (
           <Card key={s.label} className="flex items-center gap-3.5 p-4">
             <span
@@ -134,7 +140,7 @@ export default async function StudentDashboard() {
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         <div className="space-y-8">
           {/* Continue learning */}
-          <section>
+          <section data-tour="continue">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-[16px] font-bold text-navy">
                 Continue Learning
@@ -241,7 +247,7 @@ export default async function StudentDashboard() {
         </div>
 
         {/* Right rail: announcements */}
-        <aside>
+        <aside data-tour="announcements">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
