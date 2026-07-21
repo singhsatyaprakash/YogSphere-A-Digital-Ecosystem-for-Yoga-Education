@@ -28,10 +28,9 @@ function XIcon() {
 }
 
 const PROGRAMS = [
-  { label: "100-Hour YTTC", href: "/courses/100-hour-yttc" },
+  { label: "100-hour (Part 1)", href: "/courses/100-hour-yttc" },
   { label: "200-Hour YTTC", href: "/courses/200-hour-yttc" },
-  { label: "300-Hour YTTC", href: "/courses/300-hour-yttc" },
-  { label: "Meditation & Pranayama", href: "/courses/meditation-pranayama" },
+  { label: "100-hour (Part 2)", href: "/courses/100-hour-teacher-traning-part-2" },
 ];
 
 const PLATFORM = [
