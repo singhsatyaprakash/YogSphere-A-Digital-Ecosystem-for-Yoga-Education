@@ -11,6 +11,14 @@ const STATS = [
   { value: "4.9", label: "Student Rating" },
 ];
 
+const RYS_LOGOS = [
+  { src: "/images/site-assets/rys-logos/rys-main.png", alt: "Yoga Alliance Registered School" },
+  { src: "/images/site-assets/rys-logos/rys-100.png", alt: "Yoga Alliance RYS 100" },
+  { src: "/images/site-assets/rys-logos/rys-200.png", alt: "Yoga Alliance RYS 200" },
+  { src: "/images/site-assets/rys-logos/rys-300.png", alt: "Yoga Alliance RYS 300" },
+  { src: "/images/site-assets/rys-logos/rys-500.png", alt: "Yoga Alliance RYS 500" },
+];
+
 /**
  * The hero photo in its organic frame, with the floating trust card and lotus
  * accent. Shared so the mobile (in-content) and desktop (right column) versions
@@ -61,21 +69,25 @@ export function Hero() {
         <div className="relative">
           {/* Yoga Alliance RYS 200 certification seal */}
 
-          <div
-            className="flex items-center gap-5 mb-3"
-          >
-            <span className="mb-0 flex items-center gap-2.5 rounded-full border border-plum/15 bg-white/60 px-4 py-2 text-[12.5px] font-medium tracking-wide text-plum-dark backdrop-blur-sm">
+          <div className="mb-3">
+            <span className="mb-0 flex w-fit items-center gap-2.5 rounded-full border border-plum/15 bg-white/60 px-4 py-2 text-[12.5px] font-medium tracking-wide text-plum-dark backdrop-blur-sm">
               <OmMark className="h-4 w-4 text-plum" />
               Yoga Alliance Certified · Rishikesh, India
             </span>
-            <Image
-              src="/images/site-assets/rys-certified-logo.png"
-              alt="Yoga Alliance Registered School — RYS 200 certified"
-              width={1000}
-              height={1000}
-              priority
-              className="pointer-events-none hidden size-15 drop-shadow-[0_12px_26px_rgba(26,43,74,0.18)] lg:block"
-            />
+          </div>
+
+          {/* Yoga Alliance RYS credential logos */}
+          <div className="mb-6 flex items-center gap-2.5 md:gap-4">
+            {RYS_LOGOS.map((logo) => (
+              <Image
+                key={logo.src}
+                src={logo.src}
+                alt={logo.alt}
+                width={1000}
+                height={1000}
+                className="h-17 w-auto sm:h-14 md:h-14"
+              />
+            ))}
           </div>
 
           {/* Mobile hero image — same design as desktop, shown in the content flow */}
