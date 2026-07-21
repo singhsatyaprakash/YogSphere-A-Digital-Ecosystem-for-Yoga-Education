@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Award, Star, Globe2, Mountain } from "lucide-react";
 import { LANDING_IMAGES } from "@/lib/landing-images";
 import { OmMark, Mandala, LotusMark, MountainDivider } from "./Motifs";
 import { Reveal } from "./Reveal";
@@ -65,7 +65,7 @@ export function Hero() {
       <div className="pointer-events-none absolute -right-16 -top-10 size-[340px] rounded-full bg-[radial-gradient(circle,rgba(200,155,60,0.10),transparent_70%)]" />
       <Mandala className="pointer-events-none absolute -right-20 top-24 hidden h-[360px] w-[360px] text-plum/6 lg:block" />
 
-      <div className="relative mx-auto grid max-w-[1180px] items-center gap-16 px-5 pb-12 pt-8 md:px-8 md:pb-16 md:pt-12 lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="relative mx-auto grid max-w-[1180px] items-center gap-16 px-5 pb-6 pt-8 md:px-8 md:pb-8 md:pt-12 lg:grid-cols-[1.05fr_0.95fr]">
         <div className="relative">
           {/* Yoga Alliance RYS 200 certification seal */}
 
@@ -148,49 +148,69 @@ export function Hero() {
       </div>
 
       {/* mountain silhouette footer */}
-      <MountainDivider className="block h-[70px] w-full text-cream md:h-[90px]" />
+      <MountainDivider className="block h-9 w-full text-cream md:h-13" />
     </section>
   );
 }
 
+const TRUST_ITEMS = [
+  {
+    icon: Award,
+    title: "Yoga Alliance Certified",
+    subtitle: "Registered School · RYS 200",
+    chip: "bg-gold-soft",
+    iconColor: "text-gold-dark",
+  },
+  {
+    icon: Star,
+    title: "4.9 / 5 Rating",
+    subtitle: "From 340+ student reviews",
+    chip: "bg-gold-soft",
+    iconColor: "text-gold-dark",
+  },
+  {
+    icon: Globe2,
+    title: "Students in 40+ Countries",
+    subtitle: "A worldwide sangha",
+    chip: "bg-plum-soft",
+    iconColor: "text-plum",
+  },
+  {
+    icon: Mountain,
+    title: "15 Years in Rishikesh",
+    subtitle: "Rooted in Tapovan, India",
+    chip: "bg-sage-soft",
+    iconColor: "text-sage",
+  },
+];
+
 export function TrustBar() {
-  const items = [
-    "Yoga Alliance Registered School · RYS 200",
-    "4.9 / 5 from 340+ student reviews",
-    "Students from 40+ countries",
-    "Rooted in Tapovan, Rishikesh for 15 years",
-  ];
-  const Item = ({ item, hidden }: { item: string; hidden?: boolean }) => (
-    <span
-      aria-hidden={hidden || undefined}
-      className="inline-flex items-center gap-2 whitespace-nowrap pr-8 text-[12.5px] font-medium text-ink-soft md:pr-0"
-    >
-      <LotusMark className="h-3.5 w-4 shrink-0 text-gold" strokeWidth={1.6} />
-      {item}
-    </span>
-  );
-
   return (
-    <div className="border-b border-sand bg-cream py-6">
-      {/* Desktop — evenly spaced, fits without scrolling */}
-      <div className="mx-auto hidden max-w-[1180px] flex-nowrap items-center justify-between gap-5 px-5 md:flex md:px-8">
-        {items.map((item, i) => (
-          <Item key={i} item={item} />
-        ))}
-      </div>
-
-      {/* Mobile — continuous marquee instead of a scrollbar */}
-      <div className="overflow-hidden md:hidden">
-        <div className="flex w-max animate-marquee items-center">
-          {items.map((item, i) => (
-            <Item key={i} item={item} />
-          ))}
-          {/* Duplicate copy makes the -50% loop seamless; hidden from AT */}
-          {items.map((item, i) => (
-            <Item key={`dup-${i}`} item={item} hidden />
+    <section className="border-b border-sand bg-cream pb-8 pt-2 md:pb-10 md:pt-3">
+      <div className="mx-auto max-w-[1180px] px-5 md:px-8">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
+          {TRUST_ITEMS.map(({ icon: Icon, title, subtitle, chip, iconColor }) => (
+            <div
+              key={title}
+              className="group flex items-center gap-3.5 rounded-2xl border border-sand bg-white px-4 py-3.5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-plum/25 hover:shadow-card-lg"
+            >
+              <span
+                className={`flex size-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${chip}`}
+              >
+                <Icon className={`size-5 ${iconColor}`} strokeWidth={1.9} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[14.5px] font-bold leading-tight text-navy">
+                  {title}
+                </p>
+                <p className="mt-0.5 text-[12px] leading-snug text-ink-muted">
+                  {subtitle}
+                </p>
+              </div>
+            </div>
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
