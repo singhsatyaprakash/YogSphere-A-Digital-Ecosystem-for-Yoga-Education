@@ -3,13 +3,17 @@ import bcrypt from "bcryptjs";
 import { dbConnect } from "@/lib/db";
 import { User } from "@/models/User";
 import { VerificationCode } from "@/models/VerificationCode";
-import { sendVerificationEmail, sendPasswordResetEmail } from "@/lib/email";
+import {
+  sendVerificationEmail,
+  sendPasswordResetEmail,
+  sendContactCodeEmail,
+} from "@/lib/email";
 
 const CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const RESEND_COOLDOWN_MS = 60 * 1000; // 60 seconds between sends
 const MAX_ATTEMPTS = 5;
 
-export type CodePurpose = "email_verify" | "password_reset";
+export type CodePurpose = "email_verify" | "password_reset" | "contact_verify";
 
 /** Cryptographically-random zero-padded 6-digit code. */
 export function generateCode(): string {
@@ -57,6 +61,8 @@ export async function issueCode(
 
   if (purpose === "password_reset") {
     await sendPasswordResetEmail(normalized, code);
+  } else if (purpose === "contact_verify") {
+    await sendContactCodeEmail(normalized, code);
   } else {
     await sendVerificationEmail(normalized, code);
   }
@@ -141,6 +147,25 @@ export async function confirmPasswordReset(
     { email: normalized },
     { $set: { passwordHash, emailVerified: true } }
   );
+  await VerificationCode.deleteOne({ _id: result.id });
+  return { ok: true };
+}
+
+/**
+ * Validate a contact-form verification code. Unlike `confirmCode`, this does NOT
+ * touch any `User` (contact submitters may not have an account) — it simply
+ * proves the submitter controls the email. On success the code is consumed.
+ */
+export async function confirmContactCode(
+  email: string,
+  code: string
+): Promise<ConfirmResult> {
+  const normalized = email.toLowerCase().trim();
+  await dbConnect();
+
+  const result = await verifyCodeDoc(normalized, code, "contact_verify");
+  if (!result.ok) return result;
+
   await VerificationCode.deleteOne({ _id: result.id });
   return { ok: true };
 }

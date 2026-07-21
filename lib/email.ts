@@ -133,6 +133,19 @@ export async function sendPasswordResetEmail(to: string, code: string) {
   });
 }
 
+/** Send the 6-digit code that confirms a contact-form submitter's email. */
+export async function sendContactCodeEmail(to: string, code: string) {
+  await sendCodeEmail({
+    to,
+    subject: `Your Hari Om contact code: ${code}`,
+    heading: "Confirm your email",
+    intro:
+      "Namaste! Use the code below to confirm your email address and send us your message.",
+    code,
+    text: `Your Hari Om contact verification code is ${code}. It expires in 10 minutes.`,
+  });
+}
+
 function usd(amount: number) {
   return `$${new Intl.NumberFormat("en-US", {
     minimumFractionDigits: 2,
@@ -301,5 +314,98 @@ export async function sendPurchaseConfirmationEmail(
     text: `Namaste ${name}, your enrollment in "${opts.courseTitle}" is confirmed. Amount paid: ${usd(
       opts.amountUSD
     )}. Start learning: ${opts.courseUrl}`,
+  });
+}
+
+/** Escape user-supplied text before interpolating it into notification HTML. */
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function contactNotificationEmailHtml(opts: {
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+}) {
+  const message = opts.message.trim()
+    ? escapeHtml(opts.message)
+    : "<em style=\"color:#a49aa8;\">(no message)</em>";
+  const row = (label: string, value: string) => `
+                  <tr>
+                    <td style="padding:10px 18px;border-bottom:1px solid #efe6f0;">
+                      <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:#a49aa8;margin-bottom:4px;">${label}</div>
+                      <div style="font-size:14px;color:#2c2230;white-space:pre-line;">${value}</div>
+                    </td>
+                  </tr>`;
+  return `<!doctype html>
+<html>
+  <body style="margin:0;padding:0;background:#f6f2f0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f2f0;padding:32px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(15,20,35,0.06);">
+            <tr>
+              <td style="background:${PLUM};padding:28px 32px;">
+                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hari Om Online</div>
+                <div style="color:#e9dcea;font-size:13px;margin-top:2px;">Yoga Vidya School</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:32px;">
+                <h1 style="margin:0 0 8px;font-size:20px;color:#2c2230;font-weight:600;">New contact form submission</h1>
+                <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#6b6270;">
+                  Someone reached out through the website contact form. Their email has been verified.
+                </p>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf7fb;border:1px solid #efe6f0;border-radius:12px;margin:0 0 8px;">
+                  ${row("Name", escapeHtml(opts.name))}
+                  ${row("Email", escapeHtml(opts.email))}
+                  ${row("Phone", escapeHtml(opts.phone))}
+                  ${row("Message", message)}
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 32px 28px;border-top:1px solid #f0eaf0;">
+                <p style="margin:0;font-size:12px;color:#a49aa8;">
+                  Hari Om Yoga Vidya School · <span style="color:${GOLD};">Hari Om</span> 🙏
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
+/**
+ * Notify the site's contact inbox of a new (email-verified) contact-form
+ * submission. Recipient is `CONTACT_NOTIFICATION_EMAIL`. Throws if that or
+ * Resend is unconfigured — callers treat email as best-effort and must not
+ * block saving the submission on it.
+ */
+export async function sendContactNotificationEmail(opts: {
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+}) {
+  const to = process.env.CONTACT_NOTIFICATION_EMAIL;
+  if (!to) {
+    throw new Error("CONTACT_NOTIFICATION_EMAIL is not set");
+  }
+  const message = opts.message.trim() || "(no message)";
+  await sendEmail({
+    to,
+    subject: `New contact submission from ${opts.name}`,
+    html: contactNotificationEmailHtml(opts),
+    text: `New contact form submission (email verified):\n\nName: ${opts.name}\nEmail: ${opts.email}\nPhone: ${opts.phone}\nMessage: ${message}`,
   });
 }
