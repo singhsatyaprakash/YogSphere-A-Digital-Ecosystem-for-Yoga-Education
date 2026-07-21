@@ -133,6 +133,19 @@ export async function sendPasswordResetEmail(to: string, code: string) {
   });
 }
 
+/** Send the 6-digit code that authorizes signing out another device. */
+export async function sendDeviceTakeoverEmail(to: string, code: string) {
+  await sendCodeEmail({
+    to,
+    subject: `Your Hari Om sign-in code: ${code}`,
+    heading: "Sign in on a new device",
+    intro:
+      "Your account is currently signed in on another device. Use the code below to sign out that device and continue here. If this wasn't you, change your password.",
+    code,
+    text: `Your Hari Om sign-in code is ${code}. It signs out your other device and expires in 10 minutes. If this wasn't you, change your password.`,
+  });
+}
+
 /** Send the 6-digit code that confirms a contact-form submitter's email. */
 export async function sendContactCodeEmail(to: string, code: string) {
   await sendCodeEmail({

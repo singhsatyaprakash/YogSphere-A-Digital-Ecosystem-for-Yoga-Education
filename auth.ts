@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import { authConfig } from "@/auth.config";
 import { dbConnect } from "@/lib/db";
 import { User } from "@/models/User";
+import { confirmDeviceTakeover } from "@/lib/verification";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -15,10 +16,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
+        // Optional device-takeover code (single-device sign-in). Required only
+        // when another device already holds the active session.
+        otp: { label: "Code", type: "text" },
       },
       async authorize(credentials) {
         const email = String(credentials?.email ?? "").toLowerCase().trim();
         const password = String(credentials?.password ?? "");
+        const otp = String(credentials?.otp ?? "").trim();
         if (!email || !password) return null;
 
         await dbConnect();
@@ -32,6 +37,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         // Block login until the emailed 6-digit code has been confirmed.
         if (!user.emailVerified) return null;
+
+        // Single-device guard: if another device already holds the active
+        // session, require a valid email OTP before this login can take over.
+        // Enforced here (not just in the UI) so it cannot be bypassed by
+        // calling signIn directly. A fresh login with no active session, or a
+        // Google login, skips this (Google keeps silent newest-wins).
+        if (user.activeSessionId) {
+          if (!otp) return null;
+          const result = await confirmDeviceTakeover(email, otp);
+          if (!result.ok) return null;
+        }
 
         return {
           id: user._id.toString(),
@@ -90,8 +106,40 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.id = user.id;
           token.role = user.role ?? "student";
         }
+
+        // Single-device guard: mint a fresh session id on every login and store
+        // it on the user. This overwrites any previous sid, so an older device's
+        // JWT (which still carries the old sid) no longer matches and is signed
+        // out on its next dashboard request / poll. "Newest login wins."
+        if (token.id) {
+          const sid = crypto.randomUUID();
+          await dbConnect();
+          await User.updateOne(
+            { _id: token.id },
+            { $set: { activeSessionId: sid } }
+          );
+          token.sid = sid;
+        }
       }
       return token;
+    },
+  },
+  events: {
+    // Clear the active-session marker on a clean logout — but only if the
+    // device logging out is the one currently holding the session. A kicked
+    // device's forced signOut carries the old sid, so it won't match and can't
+    // wipe the session the new device just took over. Freeing the slot here
+    // means the next login is friction-free (no takeover OTP) until a device
+    // is genuinely active again.
+    async signOut(message) {
+      const token = "token" in message ? message.token : null;
+      if (token?.id && token?.sid) {
+        await dbConnect();
+        await User.updateOne(
+          { _id: token.id, activeSessionId: token.sid },
+          { $set: { activeSessionId: null } }
+        );
+      }
     },
   },
 });

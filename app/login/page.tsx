@@ -9,9 +9,9 @@ export const metadata: Metadata = { title: "Log In" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ callbackUrl?: string; tab?: string }>;
+  searchParams: Promise<{ callbackUrl?: string; tab?: string; reason?: string }>;
 }) {
-  const { callbackUrl, tab } = await searchParams;
+  const { callbackUrl, tab, reason } = await searchParams;
   const session = await auth();
   if (session?.user) {
     redirect(session.user.role === "admin" ? "/admin" : "/app");
@@ -22,6 +22,12 @@ export default async function LoginPage({
       <Link href="/" className="mb-8 text-2xl font-bold text-navy">
         Hari Om <span className="text-plum">Online</span>
       </Link>
+      {reason === "another-device" && (
+        <div className="mb-4 w-full max-w-[400px] rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800">
+          You were signed out because your account was opened on another device.
+          Only one device can be signed in at a time.
+        </div>
+      )}
       <div className="w-full max-w-[400px] rounded-[20px] border border-sand bg-white p-8 shadow-card-lg">
         <AuthForm
           initialTab={tab === "signup" ? "signup" : "login"}

@@ -8,7 +8,7 @@ import { Input, Field } from "@/components/ui/Input";
 import { cn } from "@/lib/utils";
 
 export type AuthTab = "login" | "signup";
-type View = "form" | "verify" | "forgot" | "reset";
+type View = "form" | "verify" | "forgot" | "reset" | "takeover";
 
 function GoogleIcon() {
   return (
@@ -64,20 +64,84 @@ export function AuthForm({
     return () => clearTimeout(t);
   }, [cooldown]);
 
-  async function doLogin(loginEmail: string, loginPassword: string) {
+  async function doLogin(
+    loginEmail: string,
+    loginPassword: string,
+    otp?: string
+  ) {
     const res = await signIn("credentials", {
       redirect: false,
       email: loginEmail,
       password: loginPassword,
+      ...(otp ? { otp } : {}),
     });
-    if (res?.error) {
-      setError("Invalid email or password");
-      return false;
-    }
+    if (res?.error) return false;
     onSuccess?.();
     router.push(callbackUrl);
     router.refresh();
     return true;
+  }
+
+  // Login entry point: precheck decides between a normal login, the
+  // email-verify flow, or the single-device takeover OTP flow.
+  async function startLogin() {
+    const res = await fetch("/api/auth/login/precheck", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json().catch(() => null);
+    switch (data?.status) {
+      case "ok": {
+        const ok = await doLogin(email, password);
+        if (!ok) setError("Invalid email or password");
+        return;
+      }
+      case "otp_required": {
+        setCode("");
+        setInfo(null);
+        setCooldown(60); // precheck just emailed a code
+        setView("takeover");
+        return;
+      }
+      case "unverified": {
+        setView("verify");
+        setInfo(`We sent a 6-digit code to ${email}.`);
+        void requestCode(email);
+        return;
+      }
+      case "invalid":
+        setError("Invalid email or password");
+        return;
+      default:
+        setError("Something went wrong. Please try again.");
+    }
+  }
+
+  // Complete a single-device takeover: log in with the OTP, which signs out
+  // the other device.
+  async function handleTakeover(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setInfo(null);
+    setBusy(true);
+    try {
+      const ok = await doLogin(email, password, code);
+      if (!ok) setError("Invalid or expired code. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Resend the takeover code by re-running the precheck (re-verifies password
+  // then re-emails; the 60s cooldown is enforced server-side).
+  async function requestTakeoverCode() {
+    setCooldown(60);
+    await fetch("/api/auth/login/precheck", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    }).catch(() => {});
   }
 
   async function requestCode(target: string) {
@@ -113,7 +177,7 @@ export function AuthForm({
           return;
         }
       }
-      await doLogin(email, password);
+      await startLogin();
     } finally {
       setBusy(false);
     }
@@ -137,7 +201,8 @@ export function AuthForm({
       }
       // Verified — log in if we have the password, else send them to login.
       if (password) {
-        await doLogin(email, password);
+        const ok = await doLogin(email, password);
+        if (!ok) setError("Invalid email or password");
       } else {
         setView("form");
         setTab("login");
@@ -204,8 +269,10 @@ export function AuthForm({
         setError(data?.error ?? "Reset failed");
         return;
       }
-      // Password changed — log straight in with the new password.
-      await doLogin(email, newPassword);
+      // Password changed — log straight in with the new password. The reset
+      // cleared any other active session, so no takeover OTP is needed.
+      const ok = await doLogin(email, newPassword);
+      if (!ok) setError("Please log in with your new password.");
     } finally {
       setBusy(false);
     }
@@ -218,6 +285,76 @@ export function AuthForm({
     setInfo(null);
     setCode("");
     setNewPassword("");
+  }
+
+  // ── Single-device takeover view ──────────────────────────────
+  if (view === "takeover") {
+    return (
+      <div>
+        <h2 className="mb-1 font-serif text-[26px] font-medium text-navy">
+          Sign in on this device
+        </h2>
+        <p className="mb-5 text-[13px] text-ink-muted">
+          Your account is already signed in on another device. Enter the 6-digit
+          code we emailed to <strong>{email}</strong> to sign out that device and
+          continue here.
+        </p>
+
+        <form onSubmit={handleTakeover} className="space-y-4">
+          <Field label="Sign-in code" htmlFor="takeover-code">
+            <Input
+              id="takeover-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              placeholder="000000"
+              className="text-center text-[22px] font-semibold tracking-[0.5em]"
+              required
+            />
+          </Field>
+
+          {info && (
+            <p className="rounded-[9px] bg-plum-soft px-3 py-2 text-[12.5px] font-medium text-plum-dark">
+              {info}
+            </p>
+          )}
+          {error && (
+            <p className="rounded-[9px] bg-[#fbe7e6] px-3 py-2 text-[12.5px] font-medium text-[#b0413e]">
+              {error}
+            </p>
+          )}
+
+          <Button
+            type="submit"
+            disabled={busy || code.length !== 6}
+            className="w-full"
+            size="lg"
+          >
+            {busy ? "Signing in…" : "Sign out other device & continue"}
+          </Button>
+        </form>
+
+        <div className="mt-4 flex items-center justify-between text-[12.5px]">
+          <button
+            type="button"
+            onClick={backToLogin}
+            className="cursor-pointer font-medium text-ink-muted hover:text-navy"
+          >
+            ← Cancel
+          </button>
+          <button
+            type="button"
+            disabled={cooldown > 0}
+            onClick={() => void requestTakeoverCode()}
+            className="cursor-pointer font-semibold text-plum hover:text-plum-dark disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
+          </button>
+        </div>
+      </div>
+    );
   }
 
   // ── Verify view ──────────────────────────────────────────────

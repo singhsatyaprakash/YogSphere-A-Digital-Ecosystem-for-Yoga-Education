@@ -7,13 +7,18 @@ import {
   sendVerificationEmail,
   sendPasswordResetEmail,
   sendContactCodeEmail,
+  sendDeviceTakeoverEmail,
 } from "@/lib/email";
 
 const CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const RESEND_COOLDOWN_MS = 60 * 1000; // 60 seconds between sends
 const MAX_ATTEMPTS = 5;
 
-export type CodePurpose = "email_verify" | "password_reset" | "contact_verify";
+export type CodePurpose =
+  | "email_verify"
+  | "password_reset"
+  | "contact_verify"
+  | "device_takeover";
 
 /** Cryptographically-random zero-padded 6-digit code. */
 export function generateCode(): string {
@@ -63,6 +68,8 @@ export async function issueCode(
     await sendPasswordResetEmail(normalized, code);
   } else if (purpose === "contact_verify") {
     await sendContactCodeEmail(normalized, code);
+  } else if (purpose === "device_takeover") {
+    await sendDeviceTakeoverEmail(normalized, code);
   } else {
     await sendVerificationEmail(normalized, code);
   }
@@ -143,10 +150,32 @@ export async function confirmPasswordReset(
   if (!result.ok) return result;
 
   const passwordHash = await bcrypt.hash(newPassword, 10);
+  // A password reset also signs out any other active device: clearing
+  // activeSessionId invalidates other sessions and lets the immediate
+  // post-reset login take over without a redundant takeover OTP.
   await User.updateOne(
     { email: normalized },
-    { $set: { passwordHash, emailVerified: true } }
+    { $set: { passwordHash, emailVerified: true, activeSessionId: null } }
   );
+  await VerificationCode.deleteOne({ _id: result.id });
+  return { ok: true };
+}
+
+/**
+ * Validate a device-takeover code (single-device sign-in). On success the code
+ * is consumed. Does not touch the User — the caller (the credentials
+ * `authorize`) proceeds with login, which rotates the active session id.
+ */
+export async function confirmDeviceTakeover(
+  email: string,
+  code: string
+): Promise<ConfirmResult> {
+  const normalized = email.toLowerCase().trim();
+  await dbConnect();
+
+  const result = await verifyCodeDoc(normalized, code, "device_takeover");
+  if (!result.ok) return result;
+
   await VerificationCode.deleteOne({ _id: result.id });
   return { ok: true };
 }

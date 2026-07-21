@@ -28,6 +28,9 @@ const UserSchema = new Schema(
     },
     phone: { type: String },
     avatarUrl: { type: String },
+    // Single active-session guard: the sid of the device currently allowed in.
+    // A new login overwrites this, invalidating any older device's JWT.
+    activeSessionId: { type: String },
     // Spin-to-Win one-time offer. `spinUsed` is the single-spin guard; the
     // awarded percent + coupon code are kept so the popup can re-show them.
     spinUsed: { type: Boolean, default: false },

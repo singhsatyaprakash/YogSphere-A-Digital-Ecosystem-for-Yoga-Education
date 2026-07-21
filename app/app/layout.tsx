@@ -12,6 +12,7 @@ import { dbConnect } from "@/lib/db";
 import { User } from "@/models/User";
 import { avatarSrc } from "@/lib/avatar";
 import { Shell, type NavGroup } from "@/components/shell/Shell";
+import { SessionEnforcer } from "@/components/shell/SessionEnforcer";
 
 const NAV: NavGroup[] = [
   {
@@ -56,7 +57,15 @@ export default async function StudentLayout({
   if (!session?.user) redirect("/login?callbackUrl=/app");
 
   await dbConnect();
-  const account = await User.findById(session.user.id).select("avatarUrl");
+  const account = await User.findById(session.user.id).select(
+    "avatarUrl activeSessionId"
+  );
+
+  // Single-device guard: if this device's sid no longer matches the account's
+  // active session, a newer login superseded it — sign this device out.
+  if ((account?.activeSessionId ?? null) !== (session.user.sid ?? null)) {
+    redirect("/session-ended");
+  }
 
   return (
     <Shell
@@ -66,6 +75,7 @@ export default async function StudentLayout({
       userAvatarUrl={avatarSrc(session.user.id, account?.avatarUrl)}
       mobileNav="bottombar"
     >
+      <SessionEnforcer />
       {children}
     </Shell>
   );
