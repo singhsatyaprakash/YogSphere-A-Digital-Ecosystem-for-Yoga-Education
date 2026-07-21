@@ -31,6 +31,9 @@ export interface PublicCourseTeacher {
   title?: string;
   imageSrc?: string;
   topic: string;
+  bio?: string;
+  specialization?: string;
+  experienceYears?: number;
 }
 
 export interface PublicCourse {
@@ -92,6 +95,10 @@ export function serializeCourse(doc: any): PublicCourse {
           ? teacherImageSrc(String(tt._id), tt.profileImageKey)
           : undefined,
         topic: t.topic ?? "",
+        bio: tt?.bio || undefined,
+        specialization: tt?.specialization || undefined,
+        experienceYears:
+          typeof tt?.experienceYears === "number" ? tt.experienceYears : undefined,
       };
     }),
     modules: (c.modules ?? [])
