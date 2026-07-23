@@ -50,6 +50,7 @@ export function SampleLesson({ preview }: { preview: SamplePreview | null }) {
               <VideoPlayer
                 src={`/api/video/${preview.lessonId}`}
                 title={preview.lessonTitle}
+                posterTime={60}
                 className="aspect-video w-full"
               />
             </div>

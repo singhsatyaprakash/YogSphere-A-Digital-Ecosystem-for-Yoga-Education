@@ -179,6 +179,7 @@ export default async function CourseDetailPage({
                   <VideoPlayer
                     src={`/api/video/${previewLesson.id}`}
                     title={previewLesson.title}
+                    posterTime={60}
                     className="aspect-video w-full"
                   />
                 </div>

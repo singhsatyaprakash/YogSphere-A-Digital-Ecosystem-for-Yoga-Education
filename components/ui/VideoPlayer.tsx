@@ -60,6 +60,15 @@ export interface VideoPlayerProps {
   title?: string;
   /** Poster image shown before first play. */
   poster?: string;
+  /**
+   * Seconds into the video to park on before first play, so the still frame is
+   * something other than the (usually black) frame at 0:00. Clamped to the
+   * halfway point on videos shorter than this, so a short clip still gets a
+   * real frame rather than falling back to black. Playback still begins at
+   * 0:00 — pressing play rewinds first, so nothing is skipped.
+   * 0 (the default) keeps the native behaviour. Ignored when `autoPlay` is set.
+   */
+  posterTime?: number;
   /** playsInline passthrough (default true — required for iOS inline playback). */
   playsInline?: boolean;
 }
@@ -110,6 +119,7 @@ export function VideoPlayer({
   className,
   title,
   poster,
+  posterTime = 0,
   playsInline = true,
 }: VideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -135,9 +145,16 @@ export function VideoPlayer({
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  // Parked on the `posterTime` frame, having never played. The media element is
+  // really at that offset, but we report 0:00 until the viewer starts.
+  const [posterParked, setPosterParked] = useState(false);
 
   const displayTime =
-    seeking && hoverRatio != null ? hoverRatio * duration : currentTime;
+    seeking && hoverRatio != null
+      ? hoverRatio * duration
+      : posterParked
+        ? 0
+        : currentTime;
 
   // --- Controls auto-hide ---------------------------------------------------
   const showControlsTemporarily = useCallback(() => {
@@ -157,9 +174,15 @@ export function VideoPlayer({
   const togglePlay = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
-    if (v.paused) v.play().catch(() => {});
-    else v.pause();
-  }, []);
+    if (v.paused) {
+      // Rewind off the poster frame so playback starts at the real beginning.
+      if (posterParked) {
+        v.currentTime = 0;
+        setPosterParked(false);
+      }
+      v.play().catch(() => {});
+    } else v.pause();
+  }, [posterParked]);
 
   const onVideoClick = useCallback(() => {
     // On touch, the first tap only reveals controls; a subsequent tap toggles.
@@ -170,15 +193,19 @@ export function VideoPlayer({
     togglePlay();
   }, [showControls, showControlsTemporarily, togglePlay]);
 
+  // Any deliberate seek means the viewer has taken over — stop pretending we're
+  // at 0:00 and leave them wherever they land.
   const seekBy = useCallback((delta: number) => {
     const v = videoRef.current;
     if (!v || !Number.isFinite(v.duration)) return;
+    setPosterParked(false);
     v.currentTime = Math.min(v.duration, Math.max(0, v.currentTime + delta));
   }, []);
 
   const seekTo = useCallback((ratio: number) => {
     const v = videoRef.current;
     if (!v || !Number.isFinite(v.duration)) return;
+    setPosterParked(false);
     v.currentTime = Math.min(1, Math.max(0, ratio)) * v.duration;
   }, []);
 
@@ -228,6 +255,8 @@ export function VideoPlayer({
   const reloadVideo = useCallback(() => {
     setError(false);
     setIsBuffering(true);
+    // The remounted element starts at 0:00; onLoadedMetadata re-parks it.
+    setPosterParked(false);
     setReloadKey((k) => k + 1);
   }, []);
 
@@ -492,10 +521,26 @@ export function VideoPlayer({
           setIsBuffering(false);
         }}
         onLoadedMetadata={(e) => {
-          setDuration(e.currentTarget.duration);
-          setVolume(e.currentTarget.volume);
-          setMuted(e.currentTarget.muted);
-          setPlaybackRate(e.currentTarget.playbackRate);
+          const v = e.currentTarget;
+          setDuration(v.duration);
+          setVolume(v.volume);
+          setMuted(v.muted);
+          setPlaybackRate(v.playbackRate);
+          // Park on a later frame so the still isn't the black frame at 0:00.
+          // Only before any playback, and never when we're about to autoplay.
+          // Clamped to halfway so a clip shorter than posterTime still lands on
+          // a real frame instead of falling back to black.
+          if (
+            posterTime > 0 &&
+            !autoPlay &&
+            v.paused &&
+            v.currentTime === 0 &&
+            Number.isFinite(v.duration) &&
+            v.duration > 2
+          ) {
+            v.currentTime = Math.min(posterTime, v.duration / 2);
+            setPosterParked(true);
+          }
           handleLoadSuccess();
         }}
         onDurationChange={(e) => setDuration(e.currentTarget.duration)}
