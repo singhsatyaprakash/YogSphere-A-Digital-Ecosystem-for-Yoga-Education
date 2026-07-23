@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { CheckCircle2, Clock, PlayCircle, User } from "lucide-react";
+import { CheckCircle2, Clock, PlayCircle, Timer, User } from "lucide-react";
 import { auth } from "@/auth";
 import { dbConnect } from "@/lib/db";
 import { Course } from "@/models/Course";
@@ -11,7 +11,7 @@ import { getSettings } from "@/models/Settings";
 import { serializeCourse, serializeReviewPublic } from "@/lib/serializers";
 import { computePlatformFee } from "@/lib/pricing";
 import { isRazorpayConfigured } from "@/lib/razorpay";
-import { formatUSD, formatDate, initials } from "@/lib/utils";
+import { formatUSD, formatDate, formatDuration, initials } from "@/lib/utils";
 import { tagPillClass } from "@/lib/course-tags";
 import { CourseThumb } from "@/components/ui/CourseThumb";
 import { AuthModalProvider } from "@/components/landing/AuthModalProvider";
@@ -142,6 +142,14 @@ export default async function CourseDetailPage({
                 <span className="inline-flex items-center gap-1.5">
                   <PlayCircle size={15} /> {course.totalLessons} lessons
                 </span>
+                {/* Total video runtime, summed from the lessons. Distinct from
+                    durationLabel below, which is the programme length. */}
+                {course.totalDurationSec > 0 && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Timer size={15} />{" "}
+                    {formatDuration(course.totalDurationSec)} of video
+                  </span>
+                )}
                 {course.durationLabel && (
                   <span className="inline-flex items-center gap-1.5">
                     <Clock size={15} /> {course.durationLabel}

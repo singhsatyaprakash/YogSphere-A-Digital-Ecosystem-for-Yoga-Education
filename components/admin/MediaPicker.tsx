@@ -16,10 +16,34 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast";
 import { formatDate } from "@/lib/utils";
+import { readFileDuration, readVideoDuration } from "@/lib/video-duration";
 
 export interface PickedMedia {
   filePath: string;
   title: string;
+  /** Detected runtime in seconds; omitted when the browser couldn't read it. */
+  durationSec?: number;
+}
+
+/**
+ * Runtime of an already-uploaded object, read through a short-lived signed URL.
+ * Returns undefined on any failure — attaching a video must never be blocked by
+ * a metadata read.
+ */
+export async function detectStoredDuration(
+  key: string
+): Promise<number | undefined> {
+  try {
+    const res = await fetch(
+      `/api/admin/media/preview-url?key=${encodeURIComponent(key)}`
+    );
+    if (!res.ok) return undefined;
+    const { url } = await res.json();
+    const seconds = await readVideoDuration(url);
+    return seconds ?? undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 interface FolderItem {
@@ -129,7 +153,18 @@ function BrowseTab({
   const [loadedPrefix, setLoadedPrefix] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  // Key of the file whose duration is being read, so that row can show it.
+  const [reading, setReading] = useState<string | null>(null);
   const loading = loadedPrefix !== prefix;
+
+  /** Read the runtime before handing the pick up, but never block on it. */
+  async function pickFile(item: FileItem) {
+    if (reading) return;
+    setReading(item.key);
+    const durationSec = await detectStoredDuration(item.key);
+    setReading(null);
+    onPick({ filePath: item.key, title: item.title, durationSec });
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -265,14 +300,14 @@ function BrowseTab({
                 </li>
               );
             }
+            const busy = reading === item.key;
             return (
               <li key={item.key}>
                 <button
                   type="button"
-                  onClick={() =>
-                    onPick({ filePath: item.key, title: item.title })
-                  }
-                  className="flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-sand bg-white px-3.5 py-3 text-left transition-colors hover:border-plum/60 hover:bg-plum-soft/30"
+                  onClick={() => pickFile(item)}
+                  disabled={Boolean(reading)}
+                  className="flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-sand bg-white px-3.5 py-3 text-left transition-colors hover:border-plum/60 hover:bg-plum-soft/30 disabled:cursor-default disabled:opacity-60"
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-navy-soft text-navy">
                     <Film size={16} />
@@ -281,7 +316,9 @@ function BrowseTab({
                     <span className="block truncate text-[13.5px] font-semibold text-navy">
                       {item.title}
                     </span>
-                    <span className="text-[11.5px] text-ink-muted">{meta}</span>
+                    <span className="text-[11.5px] text-ink-muted">
+                      {busy ? "Reading duration…" : meta}
+                    </span>
                   </span>
                 </button>
               </li>
@@ -337,6 +374,10 @@ export function MediaPicker({
     }
     setUploading(true);
     try {
+      // 0. Read the runtime off the local file before anything is uploaded —
+      //    instant, and no bytes leave the machine to do it.
+      const durationSec = (await readFileDuration(file)) ?? undefined;
+
       // 1. Ask the backend for a presigned PUT URL scoped to this file, landing
       //    in the folder currently open in the Browse tab.
       const signRes = await fetch("/api/admin/media", {
@@ -366,7 +407,11 @@ export function MediaPicker({
       }
 
       toast("Video uploaded");
-      pickAndClose({ filePath: signData.filePath, title: file.name });
+      pickAndClose({
+        filePath: signData.filePath,
+        title: file.name,
+        durationSec,
+      });
     } catch {
       toast("Upload failed", "error");
     } finally {

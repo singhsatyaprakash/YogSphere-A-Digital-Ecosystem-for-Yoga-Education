@@ -10,6 +10,7 @@ import {
   Film,
   Plus,
   Save,
+  Timer,
   Trash2,
   Video,
 } from "lucide-react";
@@ -19,11 +20,15 @@ import { Pill } from "@/components/ui/Badge";
 import { Input, Select, Textarea, Field } from "@/components/ui/Input";
 import { Toggle } from "@/components/ui/Toggle";
 import { useToast } from "@/components/ui/Toast";
-import { MediaPicker, type PickedMedia } from "./MediaPicker";
+import {
+  MediaPicker,
+  detectStoredDuration,
+  type PickedMedia,
+} from "./MediaPicker";
 import { CourseTagsField } from "./CourseTagsField";
 import { CourseFeaturedImageField } from "./CourseFeaturedImageField";
 import type { AdminCourse } from "@/lib/serializers";
-import { THUMB_GRADIENTS } from "@/lib/utils";
+import { THUMB_GRADIENTS, formatTime } from "@/lib/utils";
 
 interface LessonDraft {
   id?: string;
@@ -91,6 +96,10 @@ export function CourseBuilder({
   );
   const [saving, setSaving] = useState(false);
   const [picker, setPicker] = useState<{ mi: number; li: number } | null>(null);
+  // Progress of the "Detect durations" sweep: null when idle.
+  const [detecting, setDetecting] = useState<{ done: number; total: number } | null>(
+    null
+  );
   const router = useRouter();
   const { toast } = useToast();
 
@@ -116,6 +125,45 @@ export function CourseBuilder({
             }
           : m
       )
+    );
+  }
+
+  /**
+   * Read the real runtime of every lesson that has a video and fill it in.
+   * Runs one file at a time so a long course doesn't open dozens of video
+   * connections at once, and only touches local draft state — nothing is
+   * persisted until the admin hits Save, so a bad sweep can be abandoned by
+   * navigating away.
+   */
+  async function handleDetectDurations() {
+    const targets = modules.flatMap((m, mi) =>
+      m.lessons.flatMap((l, li) =>
+        l.filePath ? [{ mi, li, filePath: l.filePath }] : []
+      )
+    );
+    if (targets.length === 0) {
+      toast("No lessons have a video attached yet", "error");
+      return;
+    }
+
+    setDetecting({ done: 0, total: targets.length });
+    let filled = 0;
+    for (const [i, target] of targets.entries()) {
+      const seconds = await detectStoredDuration(target.filePath);
+      if (seconds != null) {
+        filled += 1;
+        updateLesson(target.mi, target.li, { durationSec: seconds });
+      }
+      setDetecting({ done: i + 1, total: targets.length });
+    }
+    setDetecting(null);
+
+    const failed = targets.length - filled;
+    toast(
+      failed === 0
+        ? `Filled ${filled} of ${targets.length} lessons — review, then Save`
+        : `Filled ${filled} of ${targets.length} — ${failed} could not be read`,
+      failed === 0 ? "success" : "error"
     );
   }
 
@@ -427,19 +475,32 @@ export function CourseBuilder({
       </Card>
 
       {/* Curriculum */}
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[16px] font-bold text-navy">Curriculum</h2>
-        <Button
-          variant="ghost"
-          onClick={() =>
-            setModules((m) => [
-              ...m,
-              { title: `Module ${m.length + 1}`, lessons: [] },
-            ])
-          }
-        >
-          <Plus size={15} /> Add Module
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            onClick={handleDetectDurations}
+            disabled={detecting !== null}
+            title="Read each lesson video's real runtime and fill in the durations"
+          >
+            <Timer size={15} />
+            {detecting
+              ? `Reading ${detecting.done}/${detecting.total}…`
+              : "Detect durations"}
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() =>
+              setModules((m) => [
+                ...m,
+                { title: `Module ${m.length + 1}`, lessons: [] },
+              ])
+            }
+          >
+            <Plus size={15} /> Add Module
+          </Button>
+        </div>
       </div>
 
       <div className="space-y-4">
@@ -513,23 +574,35 @@ export function CourseBuilder({
                     />
                     Free preview
                   </label>
-                  <Input
-                    type="number"
-                    min={0}
-                    value={
-                      lesson.durationSec
-                        ? String(Math.round(lesson.durationSec / 60))
-                        : ""
-                    }
-                    onChange={(e) =>
-                      updateLesson(mi, li, {
-                        durationSec: (Number(e.target.value) || 0) * 60,
-                      })
-                    }
-                    placeholder="min"
-                    title="Duration (minutes)"
-                    className="w-[70px] px-2 py-1 text-center text-[12px]"
-                  />
+                  <span className="flex items-center gap-1.5">
+                    <Input
+                      type="number"
+                      min={0}
+                      value={
+                        lesson.durationSec
+                          ? String(Math.round(lesson.durationSec / 60))
+                          : ""
+                      }
+                      onChange={(e) =>
+                        updateLesson(mi, li, {
+                          durationSec: (Number(e.target.value) || 0) * 60,
+                        })
+                      }
+                      placeholder="min"
+                      title="Duration in minutes. Filled in automatically when a video is attached — type here to override."
+                      className="w-[70px] px-2 py-1 text-center text-[12px]"
+                    />
+                    {/* Exact detected runtime — the box above rounds to whole
+                        minutes, so show what is actually stored. */}
+                    {lesson.durationSec > 0 && (
+                      <span
+                        title="Exact runtime stored for this lesson"
+                        className="text-[11px] tabular-nums text-ink-muted"
+                      >
+                        {formatTime(lesson.durationSec)}
+                      </span>
+                    )}
+                  </span>
                   {lesson.filePath ? (
                     <Pill tone="green">Video Ready</Pill>
                   ) : (
@@ -622,6 +695,11 @@ export function CourseBuilder({
           if (picker) {
             updateLesson(picker.mi, picker.li, {
               filePath: media.filePath,
+              // Only overwrite when the browser could actually read it, so a
+              // failed detection never wipes a duration typed by hand.
+              ...(media.durationSec != null && {
+                durationSec: media.durationSec,
+              }),
             });
           }
         }}
