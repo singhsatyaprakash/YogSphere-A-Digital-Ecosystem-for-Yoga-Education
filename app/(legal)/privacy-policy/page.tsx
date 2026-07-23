@@ -37,7 +37,8 @@ export default function PrivacyPolicyPage() {
           <li>
             <strong>Purchase information</strong> — the courses you buy, order
             history and coupon usage. Card and payment details are handled by our
-            payment processor (PayPal) and are never stored on our servers.
+            payment processors (PayPal and Razorpay) and are never stored on our
+            servers.
           </li>
           <li>
             <strong>Learning activity</strong> — your course progress, lesson
@@ -62,9 +63,10 @@ export default function PrivacyPolicyPage() {
 
         <h2>3. Payments</h2>
         <p>
-          Payments are processed securely by <strong>PayPal</strong>. When you
-          check out, your payment details are provided directly to PayPal and are
-          subject to their privacy policy. We receive only confirmation of the
+          Payments are processed securely by <strong>PayPal</strong> and{" "}
+          <strong>Razorpay</strong>. When you check out, your payment details are
+          provided directly to the processor you choose and are subject to that
+          provider&rsquo;s privacy policy. We receive only confirmation of the
           transaction and limited details needed to fulfil your order.
         </p>
 
@@ -85,7 +87,7 @@ export default function PrivacyPolicyPage() {
           and only to the extent necessary — for example:
         </p>
         <ul>
-          <li>Payment processing (PayPal);</li>
+          <li>Payment processing (PayPal, Razorpay);</li>
           <li>Cloud hosting and file storage (Amazon Web Services);</li>
           <li>Transactional email delivery;</li>
           <li>Where required by law, regulation or valid legal process.</li>

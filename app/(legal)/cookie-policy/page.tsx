@@ -52,10 +52,10 @@ export default function CookiePolicyPage() {
 
         <h2>3. Third-Party Cookies</h2>
         <p>
-          When you make a payment, our payment processor{" "}
-          <strong>PayPal</strong> may set its own cookies to enable and secure the
-          transaction. These are governed by PayPal&rsquo;s own cookie and privacy
-          policies.
+          When you make a payment, our payment processors{" "}
+          <strong>PayPal</strong> and <strong>Razorpay</strong> may set their own
+          cookies to enable and secure the transaction. These are governed by
+          those providers&rsquo; own cookie and privacy policies.
         </p>
 
         <h2>4. Managing Cookies</h2>

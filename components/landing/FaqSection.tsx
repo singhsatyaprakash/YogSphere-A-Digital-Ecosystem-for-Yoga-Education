@@ -28,7 +28,7 @@ const HOME_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What payment methods do you accept?",
-    a: "Courses are charged securely via PayPal.",
+    a: "Courses are charged securely via PayPal or Razorpay. Razorpay covers UPI, Indian credit and debit cards, netbanking and wallets; PayPal covers international cards.",
   },
 ];
 

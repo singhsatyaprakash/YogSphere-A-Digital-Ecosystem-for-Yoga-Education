@@ -10,10 +10,11 @@ import { sendPurchaseConfirmationEmail } from "@/lib/email";
 
 /**
  * Enroll for free using a coupon that covers the full price (a "full" coupon,
- * or anything applyCoupon resolves to $0). Bypasses PayPal — a $0 order can't be
- * created — and grants access by writing a completed Purchase, exactly like a
- * finished sale. The coupon is re-validated server-side and must resolve to $0,
- * so a percent/fixed code (floored above $0) can never free-enroll.
+ * or anything applyCoupon resolves to $0). Bypasses the payment gateways — a $0
+ * order can't be created — and grants access by writing a completed Purchase,
+ * exactly like a finished sale. The coupon is re-validated server-side and must
+ * resolve to $0, so a percent/fixed code (floored above $0) can never
+ * free-enroll.
  */
 export async function POST(request: Request) {
   try {
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
     }
     if (result.finalUSD !== 0) {
       return NextResponse.json(
-        { error: "This coupon requires payment — please check out with PayPal." },
+        { error: "This coupon requires payment — please complete checkout." },
         { status: 400 }
       );
     }

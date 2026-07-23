@@ -2,9 +2,10 @@ import "server-only";
 import { Coupon } from "@/models/Coupon";
 
 /**
- * PayPal cannot charge $0, so a discount is never allowed to take the total
- * below this floor. A coupon that would make a course free instead charges
- * this minimum.
+ * No payment gateway can charge $0, so a discount is never allowed to take the
+ * total below this floor. A coupon that would make a course free instead
+ * charges this minimum. Also clears Razorpay's ₹1 floor at any sane USD→INR
+ * rate.
  */
 export const MIN_CHARGE_USD = 0.5;
 
@@ -38,7 +39,7 @@ export type CouponResult =
 /**
  * Validates a coupon against a course and computes the discounted total.
  * The single source of truth shared by the checkout validate endpoint and the
- * PayPal create-order route — the discount is always recomputed server-side
+ * gateway create-order routes — the discount is always recomputed server-side
  * from the DB course price, never trusted from the client.
  */
 export async function applyCoupon(
@@ -68,8 +69,8 @@ export async function applyCoupon(
     return { ok: false, error: "This coupon isn't valid for this course" };
   }
 
-  // "full" = free: waive the entire price, bypassing the PayPal minimum-charge
-  // floor. The checkout enrolls via /api/coupons/free-enroll instead of PayPal.
+  // "full" = free: waive the entire price, bypassing the minimum-charge floor.
+  // The checkout enrolls via /api/coupons/free-enroll instead of a gateway.
   if (coupon.discountType === "full") {
     return {
       ok: true,
@@ -86,7 +87,7 @@ export async function applyCoupon(
       ? course.priceUSD * (coupon.discountValue / 100)
       : coupon.discountValue;
 
-  // Never let the charge fall below the PayPal floor.
+  // Never let the charge fall below the gateway floor.
   const finalUSD = Math.max(round2(course.priceUSD - rawDiscount), MIN_CHARGE_USD);
   const discountUSD = round2(course.priceUSD - finalUSD);
 

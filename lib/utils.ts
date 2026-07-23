@@ -18,6 +18,25 @@ export function formatUSD(amount: number) {
   return "$" + new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
 }
 
+/** Whole rupees — Razorpay amounts are always rounded to ₹1. */
+export function formatINR(amount: number) {
+  return "₹" + new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(amount);
+}
+
+/**
+ * Razorpay charges INR in integer paise. Rounding the conversion to whole
+ * rupees keeps the amount shown to the buyer and the amount charged identical.
+ * Lives here rather than lib/pricing.ts so the admin settings form and the
+ * checkout buy box (both client components) can preview conversions.
+ */
+export function usdToInr(amountUSD: number, rate: number) {
+  return Math.round(amountUSD * rate);
+}
+
+export function inrToPaise(inr: number) {
+  return Math.round(inr * 100);
+}
+
 export function formatDate(date: string | Date) {
   return new Date(date).toLocaleDateString("en-IN", {
     day: "numeric",

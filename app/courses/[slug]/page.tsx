@@ -10,6 +10,7 @@ import { Review } from "@/models/Review";
 import { getSettings } from "@/models/Settings";
 import { serializeCourse, serializeReviewPublic } from "@/lib/serializers";
 import { computePlatformFee } from "@/lib/pricing";
+import { isRazorpayConfigured } from "@/lib/razorpay";
 import { formatUSD, formatDate, initials } from "@/lib/utils";
 import { tagPillClass } from "@/lib/course-tags";
 import { CourseThumb } from "@/components/ui/CourseThumb";
@@ -20,7 +21,7 @@ import { CourseCurriculum } from "@/components/landing/CourseCurriculum";
 import { CourseTeachers } from "@/components/landing/CourseTeachers";
 import { StarRating } from "@/components/ui/StarRating";
 import { Badge, CATEGORY_TONE } from "@/components/ui/Badge";
-import { PayPalCheckout } from "@/components/checkout/PayPalCheckout";
+import { CourseCheckout } from "@/components/checkout/CourseCheckout";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";
 
 export const dynamic = "force-dynamic";
@@ -94,6 +95,11 @@ export default async function CourseDetailPage({
   );
   const baseTotalUSD = Math.round((course.priceUSD + baseFeeUSD) * 100) / 100;
   const platformFeeLabel: string = settings.platformFeeLabel ?? "Platform fee";
+
+  // Razorpay is offered only once the admin has set a conversion rate and the
+  // server keys are present — otherwise checkout falls back to PayPal alone.
+  const usdToInrRate: number = settings.usdToInrRate ?? 0;
+  const razorpayEnabled = usdToInrRate > 0 && isRazorpayConfigured();
 
   return (
     <AuthModalProvider>
@@ -271,17 +277,26 @@ export default async function CourseDetailPage({
                     You own this course — Start Learning →
                   </Link>
                 ) : session?.user ? (
-                  <PayPalCheckout
+                  <CourseCheckout
                     courseId={course.id}
+                    courseTitle={course.title}
                     amountUSD={course.priceUSD}
                     platformFeeLabel={platformFeeLabel}
                     baseFeeUSD={baseFeeUSD}
                     baseTotalUSD={baseTotalUSD}
+                    razorpayEnabled={razorpayEnabled}
+                    usdToInrRate={usdToInrRate}
+                    schoolName={settings.schoolName ?? "Hari Om Yoga Vidya School"}
+                    buyerName={session.user.name}
+                    buyerEmail={session.user.email}
                   />
                 ) : (
                   <div>
                     <p className="mb-3 text-center text-[12px] text-ink-muted">
-                      {formatUSD(course.priceUSD)} — charged securely via PayPal
+                      {formatUSD(course.priceUSD)} —{" "}
+                      {razorpayEnabled
+                        ? "pay securely with PayPal or Razorpay (UPI, cards, netbanking)"
+                        : "charged securely via PayPal"}
                     </p>
                     <Link
                       href={`/login?callbackUrl=/courses/${course.slug}`}

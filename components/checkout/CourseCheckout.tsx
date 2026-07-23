@@ -2,24 +2,36 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  PayPalScriptProvider,
-  PayPalButtons,
-} from "@paypal/react-paypal-js";
-import { formatUSD } from "@/lib/utils";
+import { formatINR, formatUSD, usdToInr } from "@/lib/utils";
+import { PayPalPayButton } from "./PayPalPayButton";
+import { RazorpayPayButton } from "./RazorpayPayButton";
 
-export function PayPalCheckout({
+type Method = "paypal" | "razorpay";
+
+export function CourseCheckout({
   courseId,
+  courseTitle,
   amountUSD,
   platformFeeLabel,
   baseFeeUSD,
   baseTotalUSD,
+  razorpayEnabled,
+  usdToInrRate,
+  schoolName,
+  buyerName,
+  buyerEmail,
 }: {
   courseId: string;
+  courseTitle: string;
   amountUSD: number;
   platformFeeLabel: string;
   baseFeeUSD: number;
   baseTotalUSD: number;
+  razorpayEnabled: boolean;
+  usdToInrRate: number;
+  schoolName: string;
+  buyerName?: string | null;
+  buyerEmail?: string | null;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [enrolling, setEnrolling] = useState(false);
@@ -34,8 +46,9 @@ export function PayPalCheckout({
   } | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [applying, setApplying] = useState(false);
+  const [method, setMethod] = useState<Method>("paypal");
   const router = useRouter();
-  const clientId = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID;
+  const paypalEnabled = Boolean(process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID);
 
   async function handleApplyCoupon() {
     const code = couponInput.trim();
@@ -75,8 +88,14 @@ export function PayPalCheckout({
     setCouponError(null);
   }
 
-  // TEMPORARY: bypass PayPal for testing. When on, show a free-enroll button
-  // instead of the PayPal button. Remove once PayPal testing is done.
+  /** A create-order call rejected the coupon — drop it and explain why. */
+  function handleCouponRejected(message: string) {
+    setApplied(null);
+    setCouponError(message);
+  }
+
+  // TEMPORARY: bypass the gateways for testing. When on, show a free-enroll
+  // button instead. Remove once payment testing is done.
   if (process.env.NEXT_PUBLIC_ALLOW_FREE_ENROLL === "true") {
     return (
       <div>
@@ -122,7 +141,7 @@ export function PayPalCheckout({
     );
   }
 
-  if (!clientId) {
+  if (!paypalEnabled && !razorpayEnabled) {
     return (
       <p className="rounded-[9px] bg-[#fdf1dd] px-4 py-3 text-[12.5px] font-medium text-[#b07a1e]">
         Payments are not configured yet. Please contact us on WhatsApp to
@@ -130,6 +149,14 @@ export function PayPalCheckout({
       </p>
     );
   }
+
+  // Both figures are computed server-side — the coupon endpoint returns them.
+  const feeUSD = applied ? applied.platformFeeUSD : baseFeeUSD;
+  const totalUSD = applied ? applied.totalUSD : baseTotalUSD;
+  const totalINR = usdToInr(totalUSD, usdToInrRate);
+  const activeMethod: Method =
+    method === "razorpay" && razorpayEnabled ? "razorpay" : "paypal";
+  const showSelector = paypalEnabled && razorpayEnabled;
 
   return (
     <div>
@@ -174,36 +201,36 @@ export function PayPalCheckout({
       </div>
 
       {/* Price breakdown — all figures computed server-side */}
-      {(() => {
-        const feeUSD = applied ? applied.platformFeeUSD : baseFeeUSD;
-        const totalUSD = applied ? applied.totalUSD : baseTotalUSD;
-        return (
-          <div className="mb-3 space-y-1.5 text-[12.5px]">
-            <div className="flex items-center justify-between text-ink-soft">
-              <span>Course price</span>
-              <span>{formatUSD(amountUSD)}</span>
-            </div>
-            {applied && (
-              <div className="flex items-center justify-between text-[#1f8b4c]">
-                <span>Coupon ({applied.code})</span>
-                <span>−{formatUSD(applied.discountUSD)}</span>
-              </div>
-            )}
-            {feeUSD > 0 && (
-              <div className="flex items-center justify-between text-ink-soft">
-                <span>{platformFeeLabel}</span>
-                <span>+{formatUSD(feeUSD)}</span>
-              </div>
-            )}
-            <div className="flex items-center justify-between border-t border-sand pt-1.5 font-bold text-navy">
-              <span>Total</span>
-              <span>{formatUSD(totalUSD)}</span>
-            </div>
+      <div className="mb-3 space-y-1.5 text-[12.5px]">
+        <div className="flex items-center justify-between text-ink-soft">
+          <span>Course price</span>
+          <span>{formatUSD(amountUSD)}</span>
+        </div>
+        {applied && (
+          <div className="flex items-center justify-between text-[#1f8b4c]">
+            <span>Coupon ({applied.code})</span>
+            <span>−{formatUSD(applied.discountUSD)}</span>
           </div>
-        );
-      })()}
+        )}
+        {feeUSD > 0 && (
+          <div className="flex items-center justify-between text-ink-soft">
+            <span>{platformFeeLabel}</span>
+            <span>+{formatUSD(feeUSD)}</span>
+          </div>
+        )}
+        <div className="flex items-center justify-between border-t border-sand pt-1.5 font-bold text-navy">
+          <span>Total</span>
+          <span>{formatUSD(totalUSD)}</span>
+        </div>
+        {!applied?.free && activeMethod === "razorpay" && totalINR > 0 && (
+          <p className="text-right text-[11.5px] text-ink-muted">
+            charged as {formatINR(totalINR)} at ₹{usdToInrRate}/$
+          </p>
+        )}
+      </div>
+
       {applied?.free ? (
-        // Full (100% off) coupon — enroll for free, no PayPal.
+        // Full (100% off) coupon — enroll for free, no gateway involved.
         <button
           type="button"
           disabled={enrolling}
@@ -241,64 +268,96 @@ export function PayPalCheckout({
         </button>
       ) : (
         <>
-          <p className="mb-3 text-center text-[11.5px] text-ink-muted">
-            Charged securely via PayPal
-          </p>
-          <PayPalScriptProvider options={{ clientId, currency: "USD" }}>
-            <PayPalButtons
-              forceReRender={[applied?.code ?? ""]}
-              style={{ layout: "vertical", shape: "rect", label: "pay" }}
-              createOrder={async () => {
-                setError(null);
-                const res = await fetch("/api/paypal/create-order", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ courseId, couponCode: applied?.code }),
-                });
-                const data = await res.json();
-                if (!res.ok) {
-                  // Coupon may have expired / been used up since it was applied.
-                  if (applied) {
-                    setApplied(null);
-                    setCouponError(
-                      data.error ??
-                        "This coupon is no longer valid. Please re-check."
-                    );
-                  }
-                  setError(data.error ?? "Could not start checkout");
-                  throw new Error(data.error ?? "create-order failed");
-                }
-                return data.orderId;
-              }}
-              onApprove={async (data) => {
-                const res = await fetch("/api/paypal/capture-order", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ orderId: data.orderID }),
-                });
-                const result = await res.json();
-                if (!res.ok) {
-                  setError(result.error ?? "Payment could not be verified");
-                  return;
-                }
-                router.push(
-                  result.courseSlug ? `/app/courses/${result.courseSlug}` : "/app"
-                );
-              }}
-              onError={() => {
-                setError(
-                  "Something went wrong with PayPal. Please try again or contact us."
-                );
-              }}
+          {showSelector && (
+            <div
+              role="radiogroup"
+              aria-label="Payment method"
+              className="mb-3 grid grid-cols-2 gap-2"
+            >
+              <MethodCard
+                selected={activeMethod === "razorpay"}
+                onSelect={() => {
+                  setMethod("razorpay");
+                  setError(null);
+                }}
+                title="Razorpay"
+                subtitle="UPI, Cards, Netbanking"
+              />
+              <MethodCard
+                selected={activeMethod === "paypal"}
+                onSelect={() => {
+                  setMethod("paypal");
+                  setError(null);
+                }}
+                title="PayPal"
+                subtitle="International cards"
+              />
+            </div>
+          )}
+
+          {activeMethod === "razorpay" ? (
+            <RazorpayPayButton
+              courseId={courseId}
+              couponCode={applied?.code}
+              amountINR={totalINR}
+              schoolName={schoolName}
+              courseTitle={courseTitle}
+              buyerName={buyerName}
+              buyerEmail={buyerEmail}
+              onError={setError}
+              onCouponRejected={handleCouponRejected}
             />
-          </PayPalScriptProvider>
+          ) : (
+            <PayPalPayButton
+              courseId={courseId}
+              couponCode={applied?.code}
+              onError={setError}
+              onCouponRejected={handleCouponRejected}
+            />
+          )}
         </>
       )}
+
       {error && (
         <p className="mt-2 rounded-[9px] bg-[#fbe7e6] px-3 py-2 text-[12.5px] font-medium text-[#b0413e]">
           {error}
         </p>
       )}
     </div>
+  );
+}
+
+function MethodCard({
+  selected,
+  onSelect,
+  title,
+  subtitle,
+}: {
+  selected: boolean;
+  onSelect: () => void;
+  title: string;
+  subtitle: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onSelect}
+      className={`cursor-pointer rounded-[10px] border px-3 py-2.5 text-left transition-colors ${
+        selected
+          ? "border-plum bg-plum/5 ring-2 ring-plum/20"
+          : "border-sand bg-white hover:bg-navy-soft/40"
+      }`}
+    >
+      <span
+        className={`block text-[13px] font-bold ${selected ? "text-plum-dark" : "text-navy"}`}
+      >
+        {title}
+      </span>
+      <span className="block text-[10.5px] leading-tight text-ink-muted">
+        {subtitle}
+      </span>
+    </button>
   );
 }

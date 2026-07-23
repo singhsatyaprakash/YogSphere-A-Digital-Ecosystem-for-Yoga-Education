@@ -73,10 +73,14 @@ export default function RefundPolicyPage() {
 
         <h2>6. Processing</h2>
         <p>
-          Approved refunds are issued to your original payment method through
-          <strong> PayPal</strong>. Once approved, refunds are typically processed
-          within 5&ndash;10 business days; the time for funds to appear depends on
-          PayPal and your bank or card issuer.
+          Approved refunds are issued to your original payment method through the
+          processor used for the purchase &mdash;<strong> PayPal</strong> or
+          <strong> Razorpay</strong>. Once approved, refunds are typically
+          processed within 5&ndash;10 business days; the time for funds to appear
+          depends on that processor and your bank or card issuer. Refunds of
+          rupee payments are returned in rupees, and may differ slightly from the
+          US Dollar list price because of the conversion rate applied at the time
+          of purchase.
         </p>
 
         <h2>7. Cancellation</h2>

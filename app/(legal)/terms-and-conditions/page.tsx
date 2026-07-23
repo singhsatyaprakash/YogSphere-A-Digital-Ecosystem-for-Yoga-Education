@@ -51,10 +51,15 @@ export default function TermsPage() {
 
         <h2>4. Pricing and Payment</h2>
         <p>
-          Course prices are displayed at checkout and are charged in US Dollars
-          (USD) through <strong>PayPal</strong>. Applicable platform fees or taxes,
-          if any, are shown before you pay. We may change prices and offers at any
-          time, but changes do not affect courses you have already purchased.
+          Course prices are listed in US Dollars (USD) and are displayed at
+          checkout. You may pay through <strong>PayPal</strong>, which charges in
+          USD, or through <strong>Razorpay</strong> (UPI, cards, netbanking and
+          wallets), which charges the equivalent amount in Indian Rupees (INR)
+          using the school&rsquo;s published conversion rate. The exact rupee
+          amount is shown before you pay. Applicable platform fees or taxes, if
+          any, are also shown before you pay. We may change prices, conversion
+          rates and offers at any time, but changes do not affect courses you have
+          already purchased.
         </p>
 
         <h2>5. Access</h2>
@@ -109,9 +114,9 @@ export default function TermsPage() {
 
         <h2>11. Third-Party Services</h2>
         <p>
-          The platform relies on third-party services (such as PayPal for payments
-          and cloud hosting for delivery). Your use of those services may be
-          subject to their own terms, and we are not responsible for them.
+          The platform relies on third-party services (such as PayPal and Razorpay
+          for payments, and cloud hosting for delivery). Your use of those services
+          may be subject to their own terms, and we are not responsible for them.
         </p>
 
         <h2>12. Disclaimers and Limitation of Liability</h2>

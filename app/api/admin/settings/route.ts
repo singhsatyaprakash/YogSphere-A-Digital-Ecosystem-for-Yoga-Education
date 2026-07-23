@@ -28,6 +28,7 @@ const UpdateSchema = z.object({
   platformFeeType: z.enum(["none", "percent", "fixed"]).optional(),
   platformFeeValue: z.number().min(0).optional(),
   platformFeeLabel: z.string().trim().max(60).optional(),
+  usdToInrRate: z.number().min(0).max(1000).optional(),
 });
 
 export async function PATCH(request: Request) {

@@ -19,6 +19,10 @@ const SettingsSchema = new Schema(
     },
     platformFeeValue: { type: Number, default: 0, min: 0 },
     platformFeeLabel: { type: String, default: "Platform fee" },
+    // USD → INR rate used to charge Razorpay (which settles in rupees) from
+    // the USD prices the platform stores. 0 = unset, which hides Razorpay
+    // checkout entirely.
+    usdToInrRate: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true }
 );

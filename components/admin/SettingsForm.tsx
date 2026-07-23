@@ -7,6 +7,7 @@ import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Input, Select, Field } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
+import { formatINR, formatUSD, usdToInr } from "@/lib/utils";
 
 export interface SettingsData {
   schoolName: string;
@@ -21,6 +22,7 @@ export interface SettingsData {
   platformFeeType: "none" | "percent" | "fixed";
   platformFeeValue: number;
   platformFeeLabel: string;
+  usdToInrRate: number;
 }
 
 export function SettingsForm({ initial }: { initial: SettingsData }) {
@@ -189,6 +191,55 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
                 placeholder="Platform fee"
               />
             </Field>
+          </div>
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Payments</CardTitle>
+        </CardHeader>
+        <CardBody className="space-y-4">
+          <p className="text-[12.5px] text-ink-muted">
+            Course prices are stored in US Dollars. Razorpay settles in rupees,
+            so this rate converts the checkout total to ₹ at the moment of
+            payment. Leave it at 0 to hide Razorpay and offer PayPal only.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="USD → INR Rate">
+              <Input
+                type="number"
+                min={0}
+                step={0.01}
+                value={values.usdToInrRate}
+                onChange={(e) =>
+                  set(
+                    "usdToInrRate",
+                    e.target.value === "" ? 0 : Number(e.target.value)
+                  )
+                }
+                placeholder="e.g. 88"
+              />
+            </Field>
+            <div className="sm:col-span-2 sm:self-end sm:pb-2.5">
+              <p className="text-[12.5px] text-ink-muted">
+                {values.usdToInrRate > 0 ? (
+                  <>
+                    A{" "}
+                    <span className="font-semibold text-navy">
+                      {formatUSD(49)}
+                    </span>{" "}
+                    course is charged{" "}
+                    <span className="font-semibold text-navy">
+                      {formatINR(usdToInr(49, values.usdToInrRate))}
+                    </span>{" "}
+                    on Razorpay.
+                  </>
+                ) : (
+                  "Razorpay checkout is currently disabled."
+                )}
+              </p>
+            </div>
           </div>
         </CardBody>
       </Card>

@@ -4,10 +4,10 @@ import { Purchase } from "@/models/Purchase";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
 import { avatarSrc } from "@/lib/avatar";
-import { Pill } from "@/components/ui/Badge";
+import { Badge, Pill } from "@/components/ui/Badge";
 import { TableWrap, Table, Th, Td } from "@/components/ui/Table";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { formatUSD, formatDate } from "@/lib/utils";
+import { formatUSD, formatINR, formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +23,18 @@ const STATUS_LABEL = {
   created: "Pending",
   failed: "Failed",
   refunded: "Refunded",
+} as const;
+
+const METHOD_TONE = {
+  paypal: "blue",
+  razorpay: "plum",
+  manual: "gray",
+} as const;
+
+const METHOD_LABEL = {
+  paypal: "PayPal",
+  razorpay: "Razorpay",
+  manual: "Manual",
 } as const;
 
 export default async function AdminPaymentsPage() {
@@ -105,7 +117,7 @@ export default async function AdminPaymentsPage() {
             <EmptyState
               icon={<CreditCard size={28} />}
               title="No transactions yet"
-              description="PayPal purchases will appear here."
+              description="Purchases will appear here."
               className="border-0"
             />
           ) : (
@@ -115,7 +127,8 @@ export default async function AdminPaymentsPage() {
                   <tr>
                     <Th>Student</Th>
                     <Th>Course</Th>
-                    <Th>Amount (USD)</Th>
+                    <Th>Amount</Th>
+                    <Th>Method</Th>
                     <Th>Status</Th>
                     <Th>Date</Th>
                   </tr>
@@ -149,6 +162,24 @@ export default async function AdminPaymentsPage() {
                       </Td>
                       <Td className="font-semibold text-navy">
                         {formatUSD(p.amountUSD)}
+                        {p.amountINR ? (
+                          <span className="block text-[11.5px] font-normal text-ink-muted">
+                            {formatINR(p.amountINR)} charged
+                          </span>
+                        ) : null}
+                      </Td>
+                      <Td>
+                        <Badge
+                          tone={
+                            METHOD_TONE[
+                              p.method as keyof typeof METHOD_TONE
+                            ] ?? "gray"
+                          }
+                        >
+                          {METHOD_LABEL[
+                            p.method as keyof typeof METHOD_LABEL
+                          ] ?? p.method}
+                        </Badge>
                       </Td>
                       <Td>
                         <Pill
