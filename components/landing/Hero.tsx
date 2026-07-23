@@ -24,6 +24,10 @@ const RYS_LOGOS = [
  * accent. Shared so the mobile (in-content) and desktop (right column) versions
  * use the exact same design. `imgClassName` sets the per-placement height.
  * Render inside a `relative` wrapper (the floating elements anchor to it).
+ *
+ * The heights callers pass are load-bearing: the photo is a wide group shot, so
+ * a box much taller than it is wide would crop the students at each end out of
+ * frame. Keep the rendered box at roughly 1.15–1.2 (width ÷ height).
  */
 function HeroVisual({ imgClassName }: { imgClassName: string }) {
   return (
@@ -32,8 +36,8 @@ function HeroVisual({ imgClassName }: { imgClassName: string }) {
         <Image
           src={LANDING_IMAGES.hero.src}
           alt={LANDING_IMAGES.hero.alt}
-          width={720}
-          height={860}
+          width={1440}
+          height={1200}
           priority
           className={`w-full object-cover ${imgClassName}`}
         />
@@ -76,8 +80,13 @@ export function Hero() {
             </span>
           </div>
 
-          {/* Yoga Alliance RYS credential logos */}
-          <div className="mb-6 flex items-center gap-2.5 md:gap-4">
+          {/* Yoga Alliance RYS credential logos.
+              Five badges sit on one row, so the phone size is the binding
+              constraint: 5 × 44px + 4 × 8px of gap + the section's 40px of
+              padding still clears a 320px viewport. Sizes must only ever step
+              UP at wider breakpoints — the row has no room to wrap, so a base
+              size larger than the sm: size clips the last badge. */}
+          <div className="mb-6 flex items-center gap-2 sm:gap-3 md:gap-4">
             {RYS_LOGOS.map((logo) => (
               <Image
                 key={logo.src}
@@ -85,14 +94,14 @@ export function Hero() {
                 alt={logo.alt}
                 width={1000}
                 height={1000}
-                className="h-17 w-auto sm:h-14 md:h-14"
+                className="h-11 w-auto shrink-0 sm:h-14 md:h-16"
               />
             ))}
           </div>
 
           {/* Mobile hero image — same design as desktop, shown in the content flow */}
           <div className="relative mx-2 mb-12 mt-2 lg:hidden">
-            <HeroVisual imgClassName="h-[320px]" />
+            <HeroVisual imgClassName="h-[280px]" />
           </div>
 
           <h1 className="mb-5 font-serif text-[44px] font-medium leading-[1.08] tracking-tight text-navy md:text-[60px]">
@@ -143,7 +152,7 @@ export function Hero() {
 
         {/* Visual — real photo in an organic frame (desktop right column) */}
         <Reveal className="relative hidden lg:block" delay={120}>
-          <HeroVisual imgClassName="h-[520px]" />
+          <HeroVisual imgClassName="h-[430px]" />
         </Reveal>
       </div>
 

@@ -11,8 +11,10 @@ export type LandingImage = { src: string; alt: string };
 
 export const LANDING_IMAGES = {
   hero: {
-    src: "/images/hero.jpg",
-    alt: "Yogi practicing at sunrise by the Ganga in Rishikesh",
+    // Cropped to ~1.2 landscape so the whole graduating group stays in frame at
+    // every breakpoint — see the hero image heights in components/landing/Hero.tsx.
+    src: "/images/hero-images/hero-main.jpeg",
+    alt: "Graduating students of Hari Om Yoga Vidya School holding their teacher training certificates, with the Himalayan foothills of Rishikesh behind them",
   },
   cta: {
     src: "/images/cta.jpg",
