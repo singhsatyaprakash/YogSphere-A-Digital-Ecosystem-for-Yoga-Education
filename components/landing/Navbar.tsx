@@ -40,6 +40,7 @@ const NAV_LINKS: NavLink[] = [
   },
   { href: "/about", label: "About" },
   { href: "/#instructors", label: "Instructors" },
+  { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
 ];
 
