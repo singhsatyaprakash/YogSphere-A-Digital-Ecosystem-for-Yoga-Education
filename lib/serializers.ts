@@ -6,6 +6,7 @@
 
 import { teacherImageSrc } from "@/lib/teacher-image";
 import { courseImageSrc } from "@/lib/course-image";
+import type { LessonWatch } from "@/lib/lesson-progress";
 
 export interface PublicLesson {
   id: string;
@@ -174,6 +175,37 @@ export function serializeCourseAdmin(doc: any): AdminCourse {
       };
     }),
   };
+}
+
+/* ---------------------------------------------------------------- *
+ * Progress
+ * ---------------------------------------------------------------- */
+
+/**
+ * Flattens a Progress doc's `lessonWatch` Map of subdocuments into a plain
+ * object of raw numbers, so it can cross the server→client boundary.
+ * Tolerates a missing doc (student has never opened the course) and a plain
+ * object (a `.lean()` query returns one instead of a Map).
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function serializeLessonWatch(doc: any): Record<string, LessonWatch> {
+  const raw = doc?.lessonWatch;
+  if (!raw) return {};
+  const entries: [string, unknown][] =
+    raw instanceof Map ? [...raw.entries()] : Object.entries(raw);
+  return Object.fromEntries(
+    entries.map(([lessonId, w]) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const v = w as any;
+      return [
+        lessonId,
+        {
+          watchedSec: Number(v?.watchedSec) || 0,
+          lastPositionSec: Number(v?.lastPositionSec) || 0,
+        },
+      ];
+    })
+  );
 }
 
 /* ---------------------------------------------------------------- *

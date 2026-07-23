@@ -134,7 +134,16 @@ The previous design proxied every byte through the Next.js function. Redirecting
 
 ## 6. Progress Tracking (related behavior)
 
-The player fires `POST /api/progress` when a lesson is selected or completes (`onEnded` auto-marks complete and advances to the next playable lesson). Progress is only recorded for owned courses — free-preview viewing does not create progress records.
+**A lesson is completed by watching 60% of it**, not by clicking a button. The threshold and its helpers live in `lib/lesson-progress.ts`.
+
+- **Measuring.** `VideoPlayer` reports each `timeupdate` gap through its `onWatch` prop, but only when the gap is small enough to be real playback (`MAX_PLAYBACK_DELTA_SEC`). Every seek path resyncs the reference point first, so dragging the scrub bar accrues nothing — a viewer who scrubs to the end has watched 0%. Watch time is measured in **media** seconds, so playback speed doesn't change the requirement.
+- **Recording.** `CoursePlayer` accumulates the total in a ref and flushes `POST /api/progress` every 15s of playback, on lesson switch, on `ended`, and on tab-hide/unmount (`keepalive`). The payload is the **absolute** running total, not a delta, so a dropped request needs no retry — the next one supersedes it.
+- **Deciding.** The server is the authority. `/api/progress` reads the lesson's own `durationSec` off the Course doc, merges the incoming total with `$max` (monotonic across tabs and retries), and only then adds the lesson to `completedLessonIds`. A request claiming `complete: true` for a lesson that *has* a runtime is rejected with `400`. It replies `justCompleted` so the player can toast exactly once.
+- **Latching.** Completion is one-way; nothing removes an id from `completedLessonIds`.
+- **Resuming.** `lessonWatch.<lessonId>.lastPositionSec` feeds `VideoPlayer`'s `startAt`, so a lesson reopens where it was left. Watch time accumulates across sessions, so 30% today plus 30% tomorrow completes the lesson.
+- **Unmeasurable lessons.** A lesson with `durationSec: 0` (no video, or a duration the admin never detected) can't be gated, so the player falls back to a manual **Mark as Complete** button and the server accepts it. Keep durations populated via Course Builder → **Detect durations**; an *overstated* runtime would make a lesson impossible to complete, since the video ends before the threshold.
+
+Progress is only recorded for owned courses — free-preview viewing does not create progress records.
 
 ## Failure Modes
 

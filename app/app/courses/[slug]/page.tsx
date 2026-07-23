@@ -6,7 +6,7 @@ import { Course } from "@/models/Course";
 import { Purchase } from "@/models/Purchase";
 import { Progress } from "@/models/Progress";
 import { Review } from "@/models/Review";
-import { serializeCourse } from "@/lib/serializers";
+import { serializeCourse, serializeLessonWatch } from "@/lib/serializers";
 import { CoursePlayer } from "@/components/student/CoursePlayer";
 
 export const dynamic = "force-dynamic";
@@ -70,6 +70,7 @@ export default async function StudentCoursePage({
         owned={owned}
         initialCompleted={progress?.completedLessonIds ?? []}
         initialLastLessonId={progress?.lastLessonId ?? null}
+        initialLessonWatch={serializeLessonWatch(progress)}
         hasReview={Boolean(hasReview)}
       />
     </div>

@@ -1,6 +1,13 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -13,25 +20,38 @@ import { cn, formatDuration } from "@/lib/utils";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";
+import { useToast } from "@/components/ui/Toast";
 import { ReviewPrompt } from "@/components/student/ReviewPrompt";
+import {
+  LESSON_COMPLETE_PERCENT,
+  watchedPercent,
+  type LessonWatch,
+} from "@/lib/lesson-progress";
 import type { PublicCourse, PublicLesson } from "@/lib/serializers";
 
 // Stable no-op subscription for a "have we hydrated yet?" snapshot.
 const subscribeNoop = () => () => {};
+
+/** How often accumulated watch time is pushed to the server while playing. */
+const FLUSH_INTERVAL_MS = 15_000;
 
 export function CoursePlayer({
   course,
   owned,
   initialCompleted,
   initialLastLessonId,
+  initialLessonWatch = {},
   hasReview = false,
 }: {
   course: PublicCourse;
   owned: boolean;
   initialCompleted: string[];
   initialLastLessonId: string | null;
+  initialLessonWatch?: Record<string, LessonWatch>;
   hasReview?: boolean;
 }) {
+  const { toast } = useToast();
+
   const allLessons = useMemo(
     () => course.modules.flatMap((m) => m.lessons),
     [course]
@@ -58,10 +78,56 @@ export function CoursePlayer({
     return new Set(containing ? [containing.id] : course.modules[0] ? [course.modules[0].id] : []);
   });
 
+  /* ------------------------------------------------------------------ *
+   * Watch tracking
+   *
+   * A lesson is earned by watching LESSON_COMPLETE_PERCENT of it, and the
+   * server has the final say — see app/api/progress/route.ts. Here we only
+   * accumulate the media seconds the player reports as genuine playback and
+   * push the running total on a heartbeat. Totals live in refs because the
+   * player reports ~4x a second; state is touched only when the displayed
+   * percentage actually moves.
+   * ------------------------------------------------------------------ */
+
+  const watchedRef = useRef<Map<string, number>>(
+    new Map(
+      Object.entries(initialLessonWatch).map(([id, w]) => [id, w.watchedSec])
+    )
+  );
+  const positionRef = useRef<Map<string, number>>(
+    new Map(
+      Object.entries(initialLessonWatch).map(([id, w]) => [id, w.lastPositionSec])
+    )
+  );
+  /** Lesson holding watch time that hasn't reached the server yet, if any. */
+  const pendingRef = useRef<string | null>(null);
+  const [watchedSecs, setWatchedSecs] = useState<Record<string, number>>(() =>
+    Object.fromEntries(
+      Object.entries(initialLessonWatch).map(([id, w]) => [id, w.watchedSec])
+    )
+  );
+  /**
+   * Render-safe mirror of `positionRef`, feeding the player's `startAt`. Kept
+   * separate because the ref moves several times a second while the resume point
+   * only needs to be current when a lesson is (re)opened — so this is refreshed
+   * on the way out of a lesson, not on every frame of playback.
+   */
+  const [resumeAt, setResumeAt] = useState<Record<string, number>>(() =>
+    Object.fromEntries(
+      Object.entries(initialLessonWatch).map(([id, w]) => [id, w.lastPositionSec])
+    )
+  );
+
   const current = allLessons.find((l) => l.id === currentId) ?? null;
   const percent = course.totalLessons
     ? Math.round((completed.size / course.totalLessons) * 100)
     : 0;
+
+  const lessonPercent = useCallback(
+    (lesson: PublicLesson) =>
+      watchedPercent(watchedSecs[lesson.id] ?? 0, lesson.durationSec),
+    [watchedSecs]
+  );
 
   // Review prompt at the halfway mark.
   const dismissKey = `hariom.review-dismissed.${course.id}`;
@@ -82,38 +148,112 @@ export function CoursePlayer({
     if (typeof window !== "undefined") localStorage.setItem(dismissKey, "1");
   }
 
-  async function postProgress(lessonId: string, opts: { completed?: boolean; touchOnly?: boolean }) {
-    if (!owned) return; // previews don't record progress
-    try {
-      await fetch("/api/progress", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          courseId: course.id,
+  /** Posts to /api/progress and folds the authoritative response back in. */
+  const postProgress = useCallback(
+    async (
+      payload: Record<string, unknown>,
+      opts?: { keepalive?: boolean }
+    ) => {
+      if (!owned) return; // previews don't record progress
+      try {
+        const res = await fetch("/api/progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ courseId: course.id, ...payload }),
+          keepalive: opts?.keepalive,
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.completedLessonIds)) {
+          setCompleted(new Set<string>(data.completedLessonIds));
+        }
+        if (data.justCompleted) toast("Lesson complete ✓");
+      } catch {
+        // Progress is best-effort: every flush carries the absolute total, so a
+        // lost request costs nothing — the next one supersedes it.
+      }
+    },
+    [course.id, owned, toast]
+  );
+
+  /** Pushes the running total for whichever lesson has unflushed seconds. */
+  const flushWatch = useCallback(
+    (opts?: { keepalive?: boolean }) => {
+      const lessonId = pendingRef.current;
+      if (!lessonId) return;
+      pendingRef.current = null; // synchronous, so concurrent calls can't double-post
+      void postProgress(
+        {
           lessonId,
-          completed: opts.completed ?? true,
-          touchOnly: opts.touchOnly ?? false,
-        }),
-      });
-    } catch {
-      // progress is best-effort
+          watchedSec: watchedRef.current.get(lessonId) ?? 0,
+          lastPositionSec: positionRef.current.get(lessonId) ?? 0,
+        },
+        opts
+      );
+    },
+    [postProgress]
+  );
+
+  function handleWatch(
+    lesson: PublicLesson,
+    info: { watchedDeltaSec: number; currentTime: number }
+  ) {
+    if (!owned) return;
+    const prev = watchedRef.current.get(lesson.id) ?? 0;
+    const next = Math.min(
+      prev + info.watchedDeltaSec,
+      lesson.durationSec || Infinity
+    );
+    watchedRef.current.set(lesson.id, next);
+    positionRef.current.set(lesson.id, info.currentTime);
+    pendingRef.current = lesson.id;
+    // Re-render only when the number on screen would actually change.
+    if (
+      watchedPercent(next, lesson.durationSec) !==
+      watchedPercent(prev, lesson.durationSec)
+    ) {
+      setWatchedSecs((m) => ({ ...m, [lesson.id]: next }));
     }
   }
 
+  // Heartbeat while a lesson is open.
+  useEffect(() => {
+    if (!owned) return;
+    const id = setInterval(() => flushWatch(), FLUSH_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, [owned, flushWatch]);
+
+  // Don't lose the tail end of a session to a closed tab or a navigation.
+  useEffect(() => {
+    if (!owned) return;
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flushWatch({ keepalive: true });
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      flushWatch({ keepalive: true });
+    };
+  }, [owned, flushWatch]);
+
   function selectLesson(lesson: PublicLesson) {
     if (!playable(lesson)) return;
+    flushWatch(); // bank the outgoing lesson before the player remounts
+    // Snapshot where they got to, so coming back to it later in this same visit
+    // resumes there rather than at the position the page loaded with.
+    const leaving = currentId;
+    const leftAt = leaving ? positionRef.current.get(leaving) : undefined;
+    if (leaving && leftAt != null) {
+      setResumeAt((m) => ({ ...m, [leaving]: leftAt }));
+    }
     setCurrentId(lesson.id);
-    postProgress(lesson.id, { touchOnly: true });
+    void postProgress({ lessonId: lesson.id, touchOnly: true });
   }
 
-  function markComplete(lessonId: string, value: boolean) {
-    setCompleted((prev) => {
-      const next = new Set(prev);
-      if (value) next.add(lessonId);
-      else next.delete(lessonId);
-      return next;
-    });
-    postProgress(lessonId, { completed: value });
+  /** Manual completion — only offered for lessons with no measurable runtime. */
+  function markComplete(lessonId: string) {
+    setCompleted((prev) => new Set(prev).add(lessonId));
+    void postProgress({ lessonId, complete: true });
   }
 
   function goToNext() {
@@ -151,8 +291,10 @@ export function CoursePlayer({
               key={current.id}
               src={`/api/video/${current.id}`}
               className="aspect-video w-full"
+              startAt={owned ? (resumeAt[current.id] ?? 0) : 0}
+              onWatch={(info) => handleWatch(current, info)}
               onEnded={() => {
-                markComplete(current.id, true);
+                flushWatch();
                 goToNext();
               }}
             />
@@ -179,20 +321,34 @@ export function CoursePlayer({
                   {course.title} · {course.instructor.name}
                 </p>
               </div>
-              {owned && (
-                <Button
-                  variant={completed.has(current.id) ? "ghost" : "primary"}
-                  size="sm"
-                  onClick={() =>
-                    markComplete(current.id, !completed.has(current.id))
-                  }
-                >
-                  <CheckCircle2 size={15} />
-                  {completed.has(current.id)
-                    ? "Completed ✓"
-                    : "Mark as Complete"}
-                </Button>
-              )}
+              {owned &&
+                (completed.has(current.id) ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-[9px] bg-wa-green-soft px-3 py-2 text-[13px] font-semibold text-wa-green-dark">
+                    <CheckCircle2 size={15} />
+                    Completed
+                  </span>
+                ) : current.durationSec > 0 ? (
+                  <div className="min-w-[168px]">
+                    <div className="flex items-center gap-2">
+                      <ProgressBar
+                        percent={lessonPercent(current)}
+                        className="flex-1"
+                      />
+                      <span className="text-[12px] font-bold tabular-nums text-navy">
+                        {lessonPercent(current)}%
+                      </span>
+                    </div>
+                    <p className="mt-1 text-right text-[11px] text-ink-muted">
+                      Watch {LESSON_COMPLETE_PERCENT}% to complete this lesson
+                    </p>
+                  </div>
+                ) : (
+                  // No runtime to measure against, so this one is marked by hand.
+                  <Button size="sm" onClick={() => markComplete(current.id)}>
+                    <CheckCircle2 size={15} />
+                    Mark as Complete
+                  </Button>
+                ))}
             </div>
             {current.description && (
               <p className="mt-3 text-[13.5px] leading-relaxed text-ink-soft">
@@ -255,6 +411,9 @@ export function CoursePlayer({
                         const isCurrent = lesson.id === currentId;
                         const isDone = completed.has(lesson.id);
                         const locked = !playable(lesson);
+                        const started = !isDone && !locked
+                          ? lessonPercent(lesson)
+                          : 0;
                         return (
                           <li key={lesson.id}>
                             <button
@@ -295,6 +454,13 @@ export function CoursePlayer({
                                 </span>
                               )}
                             </button>
+                            {/* How far into a started-but-unfinished lesson they got. */}
+                            {started > 0 && (
+                              <ProgressBar
+                                percent={started}
+                                className="mx-3 mb-1 h-[3px] w-auto"
+                              />
+                            )}
                           </li>
                         );
                       })}

@@ -38,9 +38,12 @@ import {
   VolumeX,
 } from "lucide-react";
 import { cn, formatTime } from "@/lib/utils";
+import { MAX_PLAYBACK_DELTA_SEC } from "@/lib/lesson-progress";
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 const SKIP_SECONDS = 10;
+/** A `startAt` this close to the end is treated as "finished" and ignored. */
+const RESUME_TAIL_SEC = 5;
 const HIDE_DELAY_MS = 2800;
 const METADATA_TIMEOUT_MS = 20000;
 /** Silently reload this many times before showing the manual error overlay. */
@@ -69,6 +72,25 @@ export interface VideoPlayerProps {
    * 0 (the default) keeps the native behaviour. Ignored when `autoPlay` is set.
    */
   posterTime?: number;
+  /**
+   * Seconds to resume from on first load — where the viewer left off last time.
+   * Takes precedence over `posterTime`, and unlike it the clock shows the real
+   * position and playback continues from there rather than rewinding to 0:00.
+   * Ignored within `RESUME_TAIL_SEC` of the end, so finishing a video doesn't
+   * strand the next visit on the closing frame.
+   */
+  startAt?: number;
+  /**
+   * Fires for each slice of genuine playback, in media seconds. Seek jumps are
+   * excluded, so a viewer who drags the scrub bar to the end accrues nothing —
+   * this is what makes watch-time gating (see `lib/lesson-progress`) trustworthy
+   * enough to decide lesson completion.
+   */
+  onWatch?: (info: {
+    watchedDeltaSec: number;
+    currentTime: number;
+    duration: number;
+  }) => void;
   /** playsInline passthrough (default true — required for iOS inline playback). */
   playsInline?: boolean;
 }
@@ -120,6 +142,8 @@ export function VideoPlayer({
   title,
   poster,
   posterTime = 0,
+  startAt = 0,
+  onWatch,
   playsInline = true,
 }: VideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -129,6 +153,20 @@ export function VideoPlayer({
   const metaTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retriesRef = useRef(0);
+  /**
+   * Playhead at the previous `timeupdate`, so the next one can be measured as a
+   * delta. Every jump — our own seek helpers, the poster rewind, a browser- or
+   * OS-initiated seek — resyncs this to the destination, so the distance skipped
+   * is never billed as watch time.
+   */
+  const lastTimeRef = useRef(0);
+  /**
+   * Where to place the playhead the next time metadata loads. Seeded from
+   * `startAt` and kept level with playback, so the silent auto-retry below (which
+   * remounts the element to fetch a fresh signed URL) drops the viewer back where
+   * they were instead of at 0:00.
+   */
+  const resumeRef = useRef(startAt);
 
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -178,6 +216,7 @@ export function VideoPlayer({
       // Rewind off the poster frame so playback starts at the real beginning.
       if (posterParked) {
         v.currentTime = 0;
+        lastTimeRef.current = 0;
         setPosterParked(false);
       }
       v.play().catch(() => {});
@@ -200,6 +239,7 @@ export function VideoPlayer({
     if (!v || !Number.isFinite(v.duration)) return;
     setPosterParked(false);
     v.currentTime = Math.min(v.duration, Math.max(0, v.currentTime + delta));
+    lastTimeRef.current = v.currentTime;
   }, []);
 
   const seekTo = useCallback((ratio: number) => {
@@ -207,6 +247,7 @@ export function VideoPlayer({
     if (!v || !Number.isFinite(v.duration)) return;
     setPosterParked(false);
     v.currentTime = Math.min(1, Math.max(0, ratio)) * v.duration;
+    lastTimeRef.current = v.currentTime;
   }, []);
 
   const changeVolume = useCallback((value: number) => {
@@ -257,6 +298,7 @@ export function VideoPlayer({
     setIsBuffering(true);
     // The remounted element starts at 0:00; onLoadedMetadata re-parks it.
     setPosterParked(false);
+    lastTimeRef.current = 0;
     setReloadKey((k) => k + 1);
   }, []);
 
@@ -517,8 +559,27 @@ export function VideoPlayer({
           onEnded?.();
         }}
         onTimeUpdate={(e) => {
-          if (!seeking) setCurrentTime(e.currentTarget.currentTime);
+          const t = e.currentTarget.currentTime;
+          const delta = t - lastTimeRef.current;
+          lastTimeRef.current = t;
+          resumeRef.current = t;
+          // Only forward slices small enough to be real playback. A larger gap is
+          // a seek, a stall, or a throttled background tab — none of which the
+          // viewer actually watched.
+          if (!seeking && delta > 0 && delta <= MAX_PLAYBACK_DELTA_SEC) {
+            onWatch?.({
+              watchedDeltaSec: delta,
+              currentTime: t,
+              duration: e.currentTarget.duration,
+            });
+          }
+          if (!seeking) setCurrentTime(t);
           setIsBuffering(false);
+        }}
+        onSeeked={(e) => {
+          // Backstop for jumps that don't go through our own seek helpers
+          // (media-session controls, iOS native fullscreen scrubbing).
+          lastTimeRef.current = e.currentTarget.currentTime;
         }}
         onLoadedMetadata={(e) => {
           const v = e.currentTarget;
@@ -526,11 +587,23 @@ export function VideoPlayer({
           setVolume(v.volume);
           setMuted(v.muted);
           setPlaybackRate(v.playbackRate);
-          // Park on a later frame so the still isn't the black frame at 0:00.
-          // Only before any playback, and never when we're about to autoplay.
-          // Clamped to halfway so a clip shorter than posterTime still lands on
-          // a real frame instead of falling back to black.
-          if (
+          const wanted = resumeRef.current;
+          const resumeAt =
+            wanted > 0 &&
+            Number.isFinite(v.duration) &&
+            wanted < v.duration - RESUME_TAIL_SEC
+              ? wanted
+              : 0;
+          if (resumeAt > 0) {
+            // Resuming, not previewing: leave posterParked alone so the clock
+            // reads the true position and pressing play continues from here.
+            v.currentTime = resumeAt;
+            lastTimeRef.current = resumeAt;
+          } else if (
+            // Park on a later frame so the still isn't the black frame at 0:00.
+            // Only before any playback, and never when we're about to autoplay.
+            // Clamped to halfway so a clip shorter than posterTime still lands on
+            // a real frame instead of falling back to black.
             posterTime > 0 &&
             !autoPlay &&
             v.paused &&
@@ -539,6 +612,7 @@ export function VideoPlayer({
             v.duration > 2
           ) {
             v.currentTime = Math.min(posterTime, v.duration / 2);
+            lastTimeRef.current = v.currentTime;
             setPosterParked(true);
           }
           handleLoadSuccess();
