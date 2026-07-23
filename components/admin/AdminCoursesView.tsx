@@ -11,6 +11,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Input, Select, Field } from "@/components/ui/Input";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast";
+import { SortableList, DragHandle } from "@/components/ui/SortableList";
 import { formatUSD } from "@/lib/utils";
 import { CourseThumb } from "@/components/ui/CourseThumb";
 import type { AdminCourse } from "@/lib/serializers";
@@ -30,6 +31,16 @@ export function AdminCoursesView({
   courses: AdminCourse[];
   enrollCounts: Record<string, number>;
 }) {
+  // Local copy so a drag can reorder optimistically. Resynced during render
+  // whenever the server sends a fresh list — React's documented "adjust state
+  // when a prop changes" pattern, which avoids the extra pass an effect costs.
+  const [ordered, setOrdered] = useState(courses);
+  const [syncedFrom, setSyncedFrom] = useState(courses);
+  if (courses !== syncedFrom) {
+    setSyncedFrom(courses);
+    setOrdered(courses);
+  }
+
   const [createOpen, setCreateOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
@@ -68,19 +79,50 @@ export function AdminCoursesView({
     }
   }
 
+  /** Persist the dragged order; put the old one back if the save fails. */
+  async function handleReorder(next: AdminCourse[]) {
+    const previous = ordered;
+    setOrdered(next);
+    try {
+      const res = await fetch("/api/admin/courses/reorder", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: next.map((c) => c.id) }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setOrdered(previous);
+        toast(data.error ?? "Couldn't save the new order", "error");
+        return;
+      }
+      toast("Course order saved");
+    } catch {
+      setOrdered(previous);
+      toast("Couldn't save the new order", "error");
+    }
+  }
+
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13.5px] text-ink-muted">
-          {courses.length} course{courses.length === 1 ? "" : "s"} · manage
-          curriculum, videos and pricing
-        </p>
+        <div>
+          <p className="text-[13.5px] text-ink-muted">
+            {ordered.length} course{ordered.length === 1 ? "" : "s"} · manage
+            curriculum, videos and pricing
+          </p>
+          {ordered.length > 1 && (
+            <p className="mt-0.5 text-[12px] text-ink-muted">
+              Drag a card by its handle to reorder — this is the order visitors
+              see on the site.
+            </p>
+          )}
+        </div>
         <Button onClick={() => setCreateOpen(true)}>
           <Plus size={16} /> Create New Course
         </Button>
       </div>
 
-      {courses.length === 0 ? (
+      {ordered.length === 0 ? (
         <EmptyState
           icon={<BookOpen size={28} />}
           title="No courses yet"
@@ -92,14 +134,19 @@ export function AdminCoursesView({
           }
         />
       ) : (
-        <div className="grid gap-[22px] sm:grid-cols-2 xl:grid-cols-3">
-          {courses.map((course) => {
+        <SortableList
+          items={ordered}
+          getId={(c) => c.id}
+          onReorder={handleReorder}
+          label="course"
+          className="grid gap-[22px] sm:grid-cols-2 xl:grid-cols-3"
+          renderItem={(course, index) => {
             const lessonsWithVideo = course.modules.reduce(
               (n, m) => n + m.lessons.filter((l) => l.hasVideo).length,
               0
             );
             return (
-              <Card key={course.id} className="flex flex-col overflow-hidden">
+              <Card className="flex h-full flex-col overflow-hidden">
                 <CourseThumb
                   imageSrc={course.featuredImageSrc}
                   thumbnail={course.thumbnail}
@@ -109,6 +156,10 @@ export function AdminCoursesView({
                 />
                 <div className="flex flex-1 flex-col p-5">
                   <div className="mb-2 flex items-center gap-2">
+                    <DragHandle />
+                    <span className="text-[11px] font-bold tabular-nums text-ink-muted">
+                      #{index + 1}
+                    </span>
                     <Badge tone={CATEGORY_TONE[course.category] ?? "gray"}>
                       {course.category}
                     </Badge>
@@ -155,8 +206,8 @@ export function AdminCoursesView({
                 </div>
               </Card>
             );
-          })}
-        </div>
+          }}
+        />
       )}
 
       <Modal
