@@ -90,7 +90,7 @@ export function Shell({
     <div className="flex h-full flex-col overflow-y-auto bg-navy px-[18px] py-[26px]">
       <Link href="/" className="mb-8 block px-2">
         <span className="text-[19px] font-bold text-white">
-          Hari Om <span className="text-plum">Online</span>
+          Hariom <span className="text-plum">Online</span>
         </span>
         <span className="mt-0.5 block text-[10.5px] font-medium uppercase tracking-[0.14em] text-white/45">
           {brandSubtitle}

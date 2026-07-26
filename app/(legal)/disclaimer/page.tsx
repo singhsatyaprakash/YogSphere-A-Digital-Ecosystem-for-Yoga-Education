@@ -6,7 +6,7 @@ import { LegalDoc } from "@/components/legal/LegalDoc";
 export const metadata: Metadata = {
   title: "Disclaimer",
   description:
-    "Health, results and general disclaimers for the online yoga courses offered by Hari Om Yoga Vidya School.",
+    "Health, results and general disclaimers for the online yoga courses offered by Hariom Yoga Vidya School.",
   alternates: { canonical: "/disclaimer" },
 };
 
@@ -20,8 +20,8 @@ export default function DisclaimerPage() {
       />
       <LegalDoc lastUpdated="19 July 2026">
         <p>
-          The information and courses provided by Hari Om Yoga Vidya School
-          (&ldquo;Hari Om Online&rdquo;) are for general educational purposes only.
+          The information and courses provided by Hariom Yoga Vidya School
+          (&ldquo;Hariom Online&rdquo;) are for general educational purposes only.
           By using our platform and practising with our content, you acknowledge
           and agree to the following.
         </p>
@@ -41,7 +41,7 @@ export default function DisclaimerPage() {
           You are responsible for practising safely and within your own limits.
           Never force a posture or breath, and stop immediately if you feel pain,
           dizziness or discomfort. By participating, you assume full responsibility
-          for any risk of injury and release Hari Om Yoga Vidya School and its
+          for any risk of injury and release Hariom Yoga Vidya School and its
           teachers from liability to the fullest extent permitted by law.
         </p>
 
@@ -54,7 +54,7 @@ export default function DisclaimerPage() {
 
         <h2>4. Certification &amp; Recognition</h2>
         <p>
-          Hari Om Yoga Vidya School is a Yoga Alliance Registered School (RYS 200).
+          Hariom Yoga Vidya School is a Yoga Alliance Registered School (RYS 200).
           Completing a course and receiving a certificate does not guarantee
           employment, and recognition of any certificate by studios, employers or
           other organisations is at their sole discretion.
@@ -76,7 +76,7 @@ export default function DisclaimerPage() {
 
         <h2>7. Limitation of Liability</h2>
         <p>
-          To the maximum extent permitted by law, Hari Om Yoga Vidya School shall
+          To the maximum extent permitted by law, Hariom Yoga Vidya School shall
           not be liable for any injury, loss or damage arising from your use of our
           content or platform. This Disclaimer forms part of, and should be read
           with, our <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>.

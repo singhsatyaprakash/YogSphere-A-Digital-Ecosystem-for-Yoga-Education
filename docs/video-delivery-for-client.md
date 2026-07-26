@@ -1,9 +1,9 @@
 # How Your Course Videos Are Protected & Delivered
 
-**Prepared for:** Hari Om Yoga Vidya School, Rishikesh
+**Prepared for:** Hariom Yoga Vidya School, Rishikesh
 **Date:** July 2026
 
-This document explains, in plain language, how your course videos are stored, kept private, and played to students on the Hari Om Online platform — and the steps we take to make casual copying difficult.
+This document explains, in plain language, how your course videos are stored, kept private, and played to students on the Hariom Online platform — and the steps we take to make casual copying difficult.
 
 ---
 

@@ -1,6 +1,6 @@
-# Hari Om Online LMS — Project Status & Roadmap
+# Hariom Online LMS — Project Status & Roadmap
 
-**Prepared for:** Hari Om Yoga Vidya School, Rishikesh
+**Prepared for:** Hariom Yoga Vidya School, Rishikesh
 **Date:** July 2026
 **Status:** Version 1 build complete — ready to go live once final content and accounts are provided
 
@@ -8,7 +8,7 @@
 
 ## What This Platform Is
 
-Hari Om Online is your school's own online learning platform. Students from anywhere in the world can visit the website, browse your yoga courses, pay securely online, and start watching the course videos immediately — all inside their personal student dashboard. You (the school) manage everything — courses, videos, students, payments, and certificates — from a private admin panel. No third-party course marketplace is involved; the platform is fully yours.
+Hariom Online is your school's own online learning platform. Students from anywhere in the world can visit the website, browse your yoga courses, pay securely online, and start watching the course videos immediately — all inside their personal student dashboard. You (the school) manage everything — courses, videos, students, payments, and certificates — from a private admin panel. No third-party course marketplace is involved; the platform is fully yours.
 
 ---
 

@@ -24,7 +24,7 @@ export default async function ForgotPasswordPage({
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-cream px-4 py-10">
       <Link href="/" className="mb-8 text-2xl font-bold text-navy">
-        Hari Om <span className="text-plum">Online</span>
+        Hariom <span className="text-plum">Online</span>
       </Link>
       <div className="w-full max-w-[400px] rounded-[20px] border border-sand bg-white p-8 shadow-card-lg">
         <AuthForm initialView="forgot" callbackUrl={callbackUrl ?? "/app"} />

@@ -31,11 +31,11 @@ export const metadata: Metadata = {
   // Each public page sets its own canonical instead.
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "Hari Om Online — Yoga Teacher Training from Rishikesh",
-    template: "%s | Hari Om Online",
+    default: "Hariom Online — Yoga Teacher Training from Rishikesh",
+    template: "%s | Hariom Online",
   },
   description:
-    "Become a certified yoga teacher, anywhere in the world. Yoga Alliance recognized teacher training courses from Hari Om Yoga Vidya School, Rishikesh.",
+    "Become a certified yoga teacher, anywhere in the world. Yoga Alliance recognized teacher training courses from Hariom Yoga Vidya School, Rishikesh.",
 };
 
 export default function RootLayout({

@@ -6,7 +6,7 @@ import { LegalDoc } from "@/components/legal/LegalDoc";
 export const metadata: Metadata = {
   title: "Terms & Conditions",
   description:
-    "The terms governing your use of Hari Om Yoga Vidya School's online yoga school, courses, accounts and certificates.",
+    "The terms governing your use of Hariom Yoga Vidya School's online yoga school, courses, accounts and certificates.",
   alternates: { canonical: "/terms-and-conditions" },
 };
 
@@ -16,12 +16,12 @@ export default function TermsPage() {
       <PageHero
         eyebrow="Legal"
         title="Terms & Conditions"
-        subtitle="The agreement between you and Hari Om Yoga Vidya School."
+        subtitle="The agreement between you and Hariom Yoga Vidya School."
       />
       <LegalDoc lastUpdated="19 July 2026">
         <p>
           These Terms &amp; Conditions (&ldquo;Terms&rdquo;) govern your use of the
-          online school operated by Hari Om Yoga Vidya School (&ldquo;Hari Om
+          online school operated by Hariom Yoga Vidya School (&ldquo;Hariom
           Online&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;). By creating an
           account, purchasing a course or otherwise using our platform, you agree
           to these Terms. If you do not agree, please do not use the platform.
@@ -90,7 +90,7 @@ export default function TermsPage() {
         <h2>8. Intellectual Property</h2>
         <p>
           All course videos, text, graphics, logos and other materials are owned by
-          or licensed to Hari Om Yoga Vidya School and are protected by intellectual
+          or licensed to Hariom Yoga Vidya School and are protected by intellectual
           property laws. You may not copy, download (except where a feature
           expressly allows it), record, redistribute, publicly display, sell or
           create derivative works from any content without our written permission.
@@ -123,7 +123,7 @@ export default function TermsPage() {
         <h2>12. Disclaimers and Limitation of Liability</h2>
         <p>
           The platform and content are provided &ldquo;as is&rdquo; without
-          warranties of any kind. To the maximum extent permitted by law, Hari Om
+          warranties of any kind. To the maximum extent permitted by law, Hariom
           Yoga Vidya School shall not be liable for any indirect, incidental or
           consequential damages, and our total liability for any claim shall not
           exceed the amount you paid for the course giving rise to the claim.

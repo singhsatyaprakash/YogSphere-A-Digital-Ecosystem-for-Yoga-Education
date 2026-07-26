@@ -37,7 +37,7 @@ export function HowItWorks() {
       <div className="relative mx-auto max-w-[1180px] px-5 md:px-8">
         <SectionHead
           eyebrow="The Journey"
-          title="How Hari Om Online Works"
+          title="How Hariom Online Works"
           subtitle="Four steps from your first lesson to a certificate that opens doors."
         />
         <div className="relative grid gap-10 sm:grid-cols-2 lg:grid-cols-4">

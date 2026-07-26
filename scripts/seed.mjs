@@ -39,7 +39,7 @@ const adminRes = await users.updateOne(
   {
     $set: { role: "admin" },
     $setOnInsert: {
-      name: ADMIN_NAME || "Hari Om Admin",
+      name: ADMIN_NAME || "Hariom Admin",
       email: adminEmail,
       passwordHash,
       provider: "credentials",
@@ -63,7 +63,7 @@ const settingsRes = await settings.updateOne(
   {},
   {
     $setOnInsert: {
-      schoolName: "Hari Om Yoga Vidya School",
+      schoolName: "Hariom Yoga Vidya School",
       supportEmail: "info@hariomyogavidyaschool.com",
       supportPhone: "+91 92864 77047",
       whatsappCommunityUrl: "",
@@ -249,10 +249,12 @@ for (const def of courseDefs) {
 const announcements = db.collection("announcements");
 const admin = await users.findOne({ email: adminEmail });
 const annRes = await announcements.updateOne(
-  { title: "Welcome to Hari Om Online 🙏" },
+  { title: "Welcome to Hariom Online 🙏" },
   {
     $setOnInsert: {
-      title: "Welcome to Hari Om Online 🙏",
+      title: "Welcome to Hariom Online 🙏",
+      // "Hari Om!" here is the spoken greeting, not the school's name — it stays
+      // two words. The brand is "Hariom" everywhere it appears as a name.
       body: "Namaste! Your learning portal is live. Browse the courses, start your practice, and reach out to us on WhatsApp any time you need guidance. Hari Om!",
       audience: "all",
       pinned: true,

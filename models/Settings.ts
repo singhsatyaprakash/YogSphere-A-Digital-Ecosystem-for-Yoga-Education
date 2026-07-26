@@ -2,7 +2,7 @@ import { Schema, model, models, type InferSchemaType } from "mongoose";
 
 const SettingsSchema = new Schema(
   {
-    schoolName: { type: String, default: "Hari Om Yoga Vidya School" },
+    schoolName: { type: String, default: "Hariom Yoga Vidya School" },
     supportEmail: { type: String, default: "" },
     supportPhone: { type: String, default: "" },
     whatsappCommunityUrl: { type: String, default: "" },

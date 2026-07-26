@@ -129,7 +129,7 @@ export function Hero() {
             <span className="italic text-plum">wherever you are.</span>
           </h1>
           <p className="mb-9 max-w-[470px] text-[15.5px] leading-[1.75] text-ink-soft">
-            Authentic teacher training from Hari Om Yoga Vidya School,
+            Authentic teacher training from Hariom Yoga Vidya School,
             Rishikesh — recorded courses taught by real Himalayan teachers,
             with certification that studios worldwide recognise.
           </p>

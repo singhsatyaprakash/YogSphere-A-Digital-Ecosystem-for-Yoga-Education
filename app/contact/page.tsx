@@ -10,7 +10,7 @@ import { FloatingWhatsApp } from "@/components/landing/FloatingWhatsApp";
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Get in touch with Hari Om Yoga Vidya School, Tapovan, Rishikesh. Call, WhatsApp or email us — we're available 24/7 and would love to hear from you.",
+    "Get in touch with Hariom Yoga Vidya School, Tapovan, Rishikesh. Call, WhatsApp or email us — we're available 24/7 and would love to hear from you.",
   alternates: { canonical: "/contact" },
 };
 

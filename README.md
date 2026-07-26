@@ -1,6 +1,6 @@
-# Hari Om Online — Yoga LMS
+# Hariom Online — Yoga LMS
 
-Online learning platform for **Hari Om Yoga Vidya School, Rishikesh**. Students register, purchase recorded video courses (PayPal), and learn through a dashboard. Admins manage courses, curriculum, videos (stored on AWS S3, delivered via CloudFront signed URLs), payments, certificates and announcements.
+Online learning platform for **Hariom Yoga Vidya School, Rishikesh**. Students register, purchase recorded video courses (PayPal), and learn through a dashboard. Admins manage courses, curriculum, videos (stored on AWS S3, delivered via CloudFront signed URLs), payments, certificates and announcements.
 
 ## Stack
 

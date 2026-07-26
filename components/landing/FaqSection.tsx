@@ -8,7 +8,7 @@ import { SectionHead } from "./SectionHead";
 const HOME_FAQS: { q: string; a: string }[] = [
   {
     q: "Is this online yoga teacher training certificate recognized by Yoga Alliance?",
-    a: "Yes. Hari Om Yoga Vidya School is a Yoga Alliance Registered School (RYS 200), and our 100, 200, and 300-hour online courses follow the same curriculum standards as our in-person Rishikesh training.",
+    a: "Yes. Hariom Yoga Vidya School is a Yoga Alliance Registered School (RYS 200), and our 100, 200, and 300-hour online courses follow the same curriculum standards as our in-person Rishikesh training.",
   },
   {
     q: "Do I need to attend live classes, or can I learn at my own pace?",

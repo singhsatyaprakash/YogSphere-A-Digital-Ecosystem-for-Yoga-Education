@@ -56,10 +56,10 @@ export function Footer() {
         <div className="grid gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <p className="mb-3 font-serif text-[22px] font-semibold text-white">
-              Hari Om <span className="text-plum-soft">Online</span>
+              Hariom <span className="text-plum-soft">Online</span>
             </p>
             <p className="mb-5 max-w-[300px] text-[13px] leading-relaxed">
-              The online school of Hari Om Yoga Vidya School, Tapovan,
+              The online school of Hariom Yoga Vidya School, Tapovan,
               Rishikesh. Authentic yoga teacher training — anywhere in the
               world.
             </p>
@@ -155,7 +155,7 @@ export function Footer() {
             ))}
           </nav>
           <div className="flex flex-col items-center justify-between gap-2 text-[12px] sm:flex-row">
-            <p>© 2026 Hari Om Yoga Vidya School. All rights reserved.</p>
+            <p>© 2026 Hariom Yoga Vidya School. All rights reserved.</p>
             <p>Yoga Alliance Registered School · RYS 200</p>
           </div>
         </div>

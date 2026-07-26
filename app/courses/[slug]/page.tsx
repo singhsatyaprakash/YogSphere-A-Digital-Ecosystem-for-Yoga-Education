@@ -302,7 +302,7 @@ export default async function CourseDetailPage({
                     baseTotalUSD={baseTotalUSD}
                     razorpayEnabled={razorpayEnabled}
                     usdToInrRate={usdToInrRate}
-                    schoolName={settings.schoolName ?? "Hari Om Yoga Vidya School"}
+                    schoolName={settings.schoolName ?? "Hariom Yoga Vidya School"}
                     buyerName={session.user.name}
                     buyerEmail={session.user.email}
                   />

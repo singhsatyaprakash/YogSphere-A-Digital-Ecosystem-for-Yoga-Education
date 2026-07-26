@@ -27,7 +27,7 @@ export default async function LoginPage({
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-cream px-4 py-10">
       <Link href="/" className="mb-8 text-2xl font-bold text-navy">
-        Hari Om <span className="text-plum">Online</span>
+        Hariom <span className="text-plum">Online</span>
       </Link>
       {reason === "another-device" && (
         <div className="mb-4 w-full max-w-[400px] rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800">

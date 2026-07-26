@@ -1,6 +1,6 @@
 # Video Delivery Architecture
 
-This document explains how lesson videos are stored, secured, and streamed to students in the Hari Om Online LMS.
+This document explains how lesson videos are stored, secured, and streamed to students in the Hariom Online LMS.
 
 ## Overview
 

@@ -6,7 +6,7 @@ import { LegalDoc } from "@/components/legal/LegalDoc";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Hari Om Yoga Vidya School collects, uses, stores and protects your personal information when you use our online yoga school.",
+    "How Hariom Yoga Vidya School collects, uses, stores and protects your personal information when you use our online yoga school.",
   alternates: { canonical: "/privacy-policy" },
 };
 
@@ -20,7 +20,7 @@ export default function PrivacyPolicyPage() {
       />
       <LegalDoc lastUpdated="19 July 2026">
         <p>
-          This Privacy Policy explains how Hari Om Yoga Vidya School (&ldquo;Hari
+          This Privacy Policy explains how Hariom Yoga Vidya School (&ldquo;Hari
           Om Online&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo; or &ldquo;our&rdquo;)
           collects, uses and safeguards your information when you visit our
           website, create an account, or purchase and access our online courses.
@@ -138,7 +138,7 @@ export default function PrivacyPolicyPage() {
           <a href="mailto:info@hariomyogavidyaschool.com">
             info@hariomyogavidyaschool.com
           </a>{" "}
-          or reach us via the <Link href="/contact">Contact page</Link>. Hari Om
+          or reach us via the <Link href="/contact">Contact page</Link>. Hariom
           Yoga Vidya School, Tapovan, Rishikesh, Uttarakhand, India.
         </p>
       </LegalDoc>

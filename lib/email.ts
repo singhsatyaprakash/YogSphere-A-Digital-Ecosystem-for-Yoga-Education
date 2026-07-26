@@ -6,7 +6,7 @@ import { Resend } from "resend";
  */
 const apiKey = process.env.RESEND_API_KEY;
 const fromEmail = process.env.RESEND_EMAIL;
-const fromName = process.env.RESEND_FROM_NAME || "Hari Om";
+const fromName = process.env.RESEND_FROM_NAME || "Hariom";
 
 const resend = apiKey ? new Resend(apiKey) : null;
 
@@ -27,7 +27,7 @@ function codeEmailHtml(heading: string, intro: string, code: string) {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(15,20,35,0.06);">
             <tr>
               <td style="background:${PLUM};padding:28px 32px;">
-                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hari Om Online</div>
+                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hariom Online</div>
                 <div style="color:#e9dcea;font-size:13px;margin-top:2px;">Yoga Vidya School</div>
               </td>
             </tr>
@@ -50,7 +50,7 @@ function codeEmailHtml(heading: string, intro: string, code: string) {
             <tr>
               <td style="padding:16px 32px 28px;border-top:1px solid #f0eaf0;">
                 <p style="margin:0;font-size:12px;color:#a49aa8;">
-                  Hari Om Yoga Vidya School · <span style="color:${GOLD};">Hari Om</span> 🙏
+                  Hariom Yoga Vidya School · <span style="color:${GOLD};">Hariom</span> 🙏
                 </p>
               </td>
             </tr>
@@ -111,12 +111,12 @@ async function sendCodeEmail(opts: {
 export async function sendVerificationEmail(to: string, code: string) {
   await sendCodeEmail({
     to,
-    subject: `Your Hari Om verification code: ${code}`,
+    subject: `Your Hariom verification code: ${code}`,
     heading: "Verify your email",
     intro:
       "Namaste! Use the code below to confirm your email address and activate your account.",
     code,
-    text: `Your Hari Om verification code is ${code}. It expires in 10 minutes.`,
+    text: `Your Hariom verification code is ${code}. It expires in 10 minutes.`,
   });
 }
 
@@ -124,12 +124,12 @@ export async function sendVerificationEmail(to: string, code: string) {
 export async function sendPasswordResetEmail(to: string, code: string) {
   await sendCodeEmail({
     to,
-    subject: `Your Hari Om password reset code: ${code}`,
+    subject: `Your Hariom password reset code: ${code}`,
     heading: "Reset your password",
     intro:
       "We received a request to reset your password. Use the code below to set a new one.",
     code,
-    text: `Your Hari Om password reset code is ${code}. It expires in 10 minutes.`,
+    text: `Your Hariom password reset code is ${code}. It expires in 10 minutes.`,
   });
 }
 
@@ -137,12 +137,12 @@ export async function sendPasswordResetEmail(to: string, code: string) {
 export async function sendDeviceTakeoverEmail(to: string, code: string) {
   await sendCodeEmail({
     to,
-    subject: `Your Hari Om sign-in code: ${code}`,
+    subject: `Your Hariom sign-in code: ${code}`,
     heading: "Sign in on a new device",
     intro:
       "Your account is currently signed in on another device. Use the code below to sign out that device and continue here. If this wasn't you, change your password.",
     code,
-    text: `Your Hari Om sign-in code is ${code}. It signs out your other device and expires in 10 minutes. If this wasn't you, change your password.`,
+    text: `Your Hariom sign-in code is ${code}. It signs out your other device and expires in 10 minutes. If this wasn't you, change your password.`,
   });
 }
 
@@ -150,12 +150,12 @@ export async function sendDeviceTakeoverEmail(to: string, code: string) {
 export async function sendContactCodeEmail(to: string, code: string) {
   await sendCodeEmail({
     to,
-    subject: `Your Hari Om contact code: ${code}`,
+    subject: `Your Hariom contact code: ${code}`,
     heading: "Confirm your email",
     intro:
       "Namaste! Use the code below to confirm your email address and send us your message.",
     code,
-    text: `Your Hari Om contact verification code is ${code}. It expires in 10 minutes.`,
+    text: `Your Hariom contact verification code is ${code}. It expires in 10 minutes.`,
   });
 }
 
@@ -181,7 +181,7 @@ function purchaseEmailHtml(opts: {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(15,20,35,0.06);">
             <tr>
               <td style="background:${PLUM};padding:28px 32px;">
-                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hari Om Online</div>
+                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hariom Online</div>
                 <div style="color:#e9dcea;font-size:13px;margin-top:2px;">Yoga Vidya School</div>
               </td>
             </tr>
@@ -211,7 +211,7 @@ function purchaseEmailHtml(opts: {
             <tr>
               <td style="padding:16px 32px 28px;border-top:1px solid #f0eaf0;">
                 <p style="margin:0;font-size:12px;color:#a49aa8;">
-                  Hari Om Yoga Vidya School · <span style="color:${GOLD};">Hari Om</span> 🙏
+                  Hariom Yoga Vidya School · <span style="color:${GOLD};">Hariom</span> 🙏
                 </p>
               </td>
             </tr>
@@ -238,7 +238,7 @@ function ticketReplyEmailHtml(opts: {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(15,20,35,0.06);">
             <tr>
               <td style="background:${PLUM};padding:28px 32px;">
-                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hari Om Online</div>
+                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hariom Online</div>
                 <div style="color:#e9dcea;font-size:13px;margin-top:2px;">Yoga Vidya School</div>
               </td>
             </tr>
@@ -266,7 +266,7 @@ function ticketReplyEmailHtml(opts: {
             <tr>
               <td style="padding:16px 32px 28px;border-top:1px solid #f0eaf0;">
                 <p style="margin:0;font-size:12px;color:#a49aa8;">
-                  Hari Om Yoga Vidya School · <span style="color:${GOLD};">Hari Om</span> 🙏
+                  Hariom Yoga Vidya School · <span style="color:${GOLD};">Hariom</span> 🙏
                 </p>
               </td>
             </tr>
@@ -294,7 +294,7 @@ export async function sendTicketReplyEmail(
       : opts.replyPreview;
   await sendEmail({
     to,
-    subject: `Re: ${opts.subject} — Hari Om Support`,
+    subject: `Re: ${opts.subject} — Hariom Support`,
     html: ticketReplyEmailHtml({
       name,
       subject: opts.subject,
@@ -317,7 +317,7 @@ export async function sendPurchaseConfirmationEmail(
   const name = opts.name?.trim() || "Yogi";
   await sendEmail({
     to,
-    subject: `You're enrolled in ${opts.courseTitle} — Hari Om Online`,
+    subject: `You're enrolled in ${opts.courseTitle} — Hariom Online`,
     html: purchaseEmailHtml({
       name,
       courseTitle: opts.courseTitle,
@@ -365,7 +365,7 @@ function contactNotificationEmailHtml(opts: {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(15,20,35,0.06);">
             <tr>
               <td style="background:${PLUM};padding:28px 32px;">
-                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hari Om Online</div>
+                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hariom Online</div>
                 <div style="color:#e9dcea;font-size:13px;margin-top:2px;">Yoga Vidya School</div>
               </td>
             </tr>
@@ -386,7 +386,7 @@ function contactNotificationEmailHtml(opts: {
             <tr>
               <td style="padding:16px 32px 28px;border-top:1px solid #f0eaf0;">
                 <p style="margin:0;font-size:12px;color:#a49aa8;">
-                  Hari Om Yoga Vidya School · <span style="color:${GOLD};">Hari Om</span> 🙏
+                  Hariom Yoga Vidya School · <span style="color:${GOLD};">Hariom</span> 🙏
                 </p>
               </td>
             </tr>
