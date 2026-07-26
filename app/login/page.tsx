@@ -4,7 +4,14 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { AuthForm } from "@/components/landing/AuthForm";
 
-export const metadata: Metadata = { title: "Log In" };
+// noindex rather than a robots.txt Disallow: a blocked URL can still be indexed
+// (bare, with no snippet) if anything links to it, whereas a crawlable noindex
+// keeps it out for good. Nothing here is worth ranking, and signed-in visitors
+// are redirected away before render anyway.
+export const metadata: Metadata = {
+  title: "Log In",
+  robots: { index: false, follow: true },
+};
 
 export default async function LoginPage({
   searchParams,

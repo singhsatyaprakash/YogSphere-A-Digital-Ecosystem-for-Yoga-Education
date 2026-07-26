@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: "All Courses",
   description:
     "Explore Hari Om Yoga Vidya School's online yoga teacher training and specialty courses — 100/200/300-Hour YTTC, Meditation & Pranayama, and Ayurveda.",
+  alternates: { canonical: "/courses" },
 };
 
 async function getPublishedCourses(): Promise<CourseCardData[]> {

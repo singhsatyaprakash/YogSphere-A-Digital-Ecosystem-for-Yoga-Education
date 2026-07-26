@@ -4,7 +4,11 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { AuthForm } from "@/components/landing/AuthForm";
 
-export const metadata: Metadata = { title: "Reset Password" };
+// See the note in app/login/page.tsx — noindex, not a robots.txt Disallow.
+export const metadata: Metadata = {
+  title: "Reset Password",
+  robots: { index: false, follow: true },
+};
 
 export default async function ForgotPasswordPage({
   searchParams,

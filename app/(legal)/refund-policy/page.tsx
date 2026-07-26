@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Refund & Cancellation Policy",
   description:
     "Refund and cancellation terms for online courses purchased from Hari Om Yoga Vidya School.",
+  alternates: { canonical: "/refund-policy" },
 };
 
 export default function RefundPolicyPage() {

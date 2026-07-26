@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Terms & Conditions",
   description:
     "The terms governing your use of Hari Om Yoga Vidya School's online yoga school, courses, accounts and certificates.",
+  alternates: { canonical: "/terms-and-conditions" },
 };
 
 export default function TermsPage() {

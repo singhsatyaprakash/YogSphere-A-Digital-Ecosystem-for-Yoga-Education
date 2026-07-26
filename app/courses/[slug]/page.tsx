@@ -35,10 +35,17 @@ export async function generateMetadata({
   try {
     await dbConnect();
     const doc = await Course.findOne({ slug, isPublished: true });
-    if (doc) return { title: doc.title, description: doc.subtitle ?? undefined };
+    if (doc)
+      return {
+        title: doc.title,
+        description: doc.subtitle ?? undefined,
+        alternates: { canonical: `/courses/${slug}` },
+      };
   } catch {
     // metadata is best-effort
   }
+  // Unpublished, missing, or a DB blip — the page itself calls notFound(), so
+  // leave the canonical off rather than pointing at a URL that 404s.
   return { title: "Course" };
 }
 

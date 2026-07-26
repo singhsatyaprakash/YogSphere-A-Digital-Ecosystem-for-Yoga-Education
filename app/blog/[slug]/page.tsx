@@ -32,7 +32,13 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: post.seo.canonical ? { canonical: post.seo.canonical } : undefined,
+    // Always the frontend URL — deliberately NOT post.seo.canonical. Yoast and
+    // Rank Math emit a self-canonical pointing at the WordPress host, which in a
+    // headless setup is the CMS, not where readers land. Honouring it would tell
+    // Google the real article lives on the WordPress domain and deindex /blog
+    // here, while app/sitemap.ts submits these very URLs — the two would
+    // contradict each other.
+    alternates: { canonical: `/blog/${slug}` },
     openGraph: {
       type: "article",
       title,

@@ -3,6 +3,7 @@ import { Rubik, Cormorant_Garamond } from "next/font/google";
 import { SessionProvider } from "next-auth/react";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import ContentProtection from "@/components/ContentProtection";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
@@ -20,6 +21,15 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
+  // Resolves every relative canonical and Open Graph image below into an
+  // absolute URL. Without it Next.js emits <link rel="canonical" href="/about">,
+  // which crawlers ignore, and warns that OG images fall back to localhost.
+  //
+  // Note there is deliberately no `alternates` default here: metadata merges by
+  // top-level key, so a canonical set on the root layout would be inherited by
+  // every page that doesn't declare its own — pointing the whole site at "/".
+  // Each public page sets its own canonical instead.
+  metadataBase: new URL(siteUrl()),
   title: {
     default: "Hari Om Online — Yoga Teacher Training from Rishikesh",
     template: "%s | Hari Om Online",

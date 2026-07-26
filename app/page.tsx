@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { dbConnect } from "@/lib/db";
 import { Course } from "@/models/Course";
 import {
@@ -20,6 +21,13 @@ import { FaqSection } from "@/components/landing/FaqSection";
 import { CtaBanner } from "@/components/landing/CtaBanner";
 import { Footer } from "@/components/landing/Footer";
 import { FloatingWhatsApp } from "@/components/landing/FloatingWhatsApp";
+
+// Title and description come from the root layout; this only pins the canonical
+// so the homepage doesn't compete with any trailing-slash or campaign-tagged
+// variant of itself.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 import { CoursePromoPopup } from "@/components/landing/CoursePromoPopup";
 import { SpinWheelOffer } from "@/components/landing/SpinWheelOffer";
 

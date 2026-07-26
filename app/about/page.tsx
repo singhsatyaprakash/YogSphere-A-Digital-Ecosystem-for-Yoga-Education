@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   title: "About Us",
   description:
     "Hari Om Yoga Vidya School — rooted in tradition, transforming lives through yoga. 15+ years of authentic teaching from Tapovan, Rishikesh, with 3,000+ students trained worldwide.",
+  alternates: { canonical: "/about" },
 };
 
 const STATS = [

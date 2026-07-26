@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Disclaimer",
   description:
     "Health, results and general disclaimers for the online yoga courses offered by Hari Om Yoga Vidya School.",
+  alternates: { canonical: "/disclaimer" },
 };
 
 export default function DisclaimerPage() {

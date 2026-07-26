@@ -2,6 +2,17 @@ import type { MetadataRoute } from "next";
 import { dbConnect } from "@/lib/db";
 import { Course } from "@/models/Course";
 import { getAllPostSlugs } from "@/lib/wordpress";
+import { siteUrl } from "@/lib/site";
+
+/**
+ * Regenerate hourly. This route is otherwise generated once at build time and
+ * cached forever, which has two consequences worth avoiding: a course published
+ * after the last deploy would never reach the sitemap, and — because
+ * coursePaths() swallows errors and returns [] — a database that happened to be
+ * unreachable during the build would pin an empty sitemap in place until the
+ * next deploy. An hourly rebuild makes both self-healing.
+ */
+export const revalidate = 3600;
 
 /** Marketing pages that always exist, with a rough priority ordering. */
 const STATIC_ROUTES: { path: string; priority: number }[] = [
@@ -33,11 +44,10 @@ async function coursePaths(): Promise<{ slug: string; updatedAt?: Date }[]> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(
-    /\/+$/,
-    ""
-  );
+  const base = siteUrl();
 
+  // getAllPostSlugs never throws — an unset WORDPRESS_API_URL or an unreachable
+  // site yields [] — so the blog half degrades the same way coursePaths() does.
   const [courses, posts] = await Promise.all([coursePaths(), getAllPostSlugs()]);
 
   return [
