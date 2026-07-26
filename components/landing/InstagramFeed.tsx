@@ -26,13 +26,20 @@ function InstagramGlyph() {
 
 // Static grid reusing existing lifestyle photos. Swap for a live Instagram
 // embed (e.g. Elfsight/SnapWidget) once API access is set up.
+// Descriptions match lib/landing-images.ts for the files shared with it —
+// pose, meditation, breath, nature and cta all appear in both, and one photo
+// described two ways is how a site ends up announcing the same picture
+// differently on two sections of the same page.
 const TILES = [
-  { src: "/images/pose.jpg", alt: "Yoga asana practice" },
-  { src: "/images/meditation.jpg", alt: "Seated meditation" },
-  { src: "/images/breath.jpg", alt: "Pranayama breathing practice" },
-  { src: "/images/nature.jpg", alt: "Himalayan nature" },
-  { src: "/images/hero.jpg", alt: "Yoga at sunrise in Rishikesh" },
-  { src: "/images/cta.jpg", alt: "Outdoor yoga at golden hour" },
+  { src: "/images/pose.jpg", alt: "Student holding a standing yoga asana" },
+  { src: "/images/meditation.jpg", alt: "Student seated cross-legged in meditation" },
+  { src: "/images/breath.jpg", alt: "Student practising seated pranayama breathing" },
+  { src: "/images/nature.jpg", alt: "Misty Himalayan foothills above Rishikesh" },
+  { src: "/images/hero.jpg", alt: "Group yoga practice at sunrise on the banks of the Ganges in Rishikesh" },
+  {
+    src: "/images/cta.jpg",
+    alt: "Yoga practice outdoors at golden hour, silhouetted against a low sun",
+  },
 ];
 
 export function InstagramFeed() {

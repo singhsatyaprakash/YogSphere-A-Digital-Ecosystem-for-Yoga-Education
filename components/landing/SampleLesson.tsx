@@ -62,7 +62,13 @@ export function SampleLesson({ preview }: { preview: SamplePreview | null }) {
             >
               <Image
                 src={LANDING_IMAGES.hero.src}
-                alt={LANDING_IMAGES.hero.alt}
+                // Empty on purpose. This is the placeholder shown when no free
+                // preview lesson exists, and the wrapping link already carries
+                // aria-label="Explore our courses". Reusing the hero's alt here
+                // announced a sentence about graduating students holding
+                // certificates over what reads as a play button — describing the
+                // borrowed photo rather than what activating the link does.
+                alt=""
                 width={720}
                 height={405}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

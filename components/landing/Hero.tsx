@@ -11,12 +11,30 @@ const STATS = [
   { value: "4.9", label: "Student Rating" },
 ];
 
+// These badges are the only place the accreditations are stated — no caption
+// accompanies them — so each alt has to carry the credential on its own. Naming
+// them as badges also stops the row reading as five bare numbers in sequence.
 const RYS_LOGOS = [
-  { src: "/images/site-assets/rys-logos/rys-main.png", alt: "Yoga Alliance Registered School" },
-  { src: "/images/site-assets/rys-logos/rys-100.png", alt: "Yoga Alliance RYS 100" },
-  { src: "/images/site-assets/rys-logos/rys-200.png", alt: "Yoga Alliance RYS 200" },
-  { src: "/images/site-assets/rys-logos/rys-300.png", alt: "Yoga Alliance RYS 300" },
-  { src: "/images/site-assets/rys-logos/rys-500.png", alt: "Yoga Alliance RYS 500" },
+  {
+    src: "/images/site-assets/rys-logos/rys-main.png",
+    alt: "Yoga Alliance Registered Yoga School accreditation badge",
+  },
+  {
+    src: "/images/site-assets/rys-logos/rys-100.png",
+    alt: "Yoga Alliance RYS 100-hour accreditation badge",
+  },
+  {
+    src: "/images/site-assets/rys-logos/rys-200.png",
+    alt: "Yoga Alliance RYS 200-hour accreditation badge",
+  },
+  {
+    src: "/images/site-assets/rys-logos/rys-300.png",
+    alt: "Yoga Alliance RYS 300-hour accreditation badge",
+  },
+  {
+    src: "/images/site-assets/rys-logos/rys-500.png",
+    alt: "Yoga Alliance RYS 500-hour accreditation badge",
+  },
 ];
 
 /**
