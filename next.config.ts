@@ -26,6 +26,23 @@ const nextConfig: NextConfig = {
         ]
       : [],
   },
+  async redirects() {
+    return [
+      // The Part 2 course shipped with "traning" misspelled in its slug. The
+      // slug is renamed in Mongo (the source of truth); this keeps the old URL
+      // alive for anything already pointing at it — indexed results, inbound
+      // links, bookmarks. 308 so search engines transfer ranking to the new URL
+      // rather than treating it as a temporary detour.
+      //
+      // Safe to drop once Search Console shows no impressions on the old URL,
+      // realistically a year out. Until then it costs one routing rule.
+      {
+        source: "/courses/100-hour-teacher-traning-part-2",
+        destination: "/courses/100-hour-teacher-training-part-2",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

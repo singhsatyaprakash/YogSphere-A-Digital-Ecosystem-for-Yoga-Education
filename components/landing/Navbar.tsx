@@ -34,7 +34,7 @@ const NAV_LINKS: NavLink[] = [
     submenu: [
       { href: "/courses/100-hour-yttc", label: "100-hour (Part 1)" },
       { href: "/courses/200-hour-yttc", label: "200-Hour YTTC" },
-      { href: "/courses/100-hour-teacher-traning-part-2", label: "100-hour (Part 2)" },
+      { href: "/courses/100-hour-teacher-training-part-2", label: "100-hour (Part 2)" },
       { href: "/courses", label: "All Courses" },
     ],
   },
