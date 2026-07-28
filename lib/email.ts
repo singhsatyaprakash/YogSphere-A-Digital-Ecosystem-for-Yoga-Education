@@ -146,19 +146,6 @@ export async function sendDeviceTakeoverEmail(to: string, code: string) {
   });
 }
 
-/** Send the 6-digit code that confirms a contact-form submitter's email. */
-export async function sendContactCodeEmail(to: string, code: string) {
-  await sendCodeEmail({
-    to,
-    subject: `Your Hariom contact code: ${code}`,
-    heading: "Confirm your email",
-    intro:
-      "Namaste! Use the code below to confirm your email address and send us your message.",
-    code,
-    text: `Your Hariom contact verification code is ${code}. It expires in 10 minutes.`,
-  });
-}
-
 function usd(amount: number) {
   return `$${new Intl.NumberFormat("en-US", {
     minimumFractionDigits: 2,

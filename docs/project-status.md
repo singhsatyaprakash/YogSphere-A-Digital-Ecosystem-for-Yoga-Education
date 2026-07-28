@@ -1,3 +1,6 @@
+> ⚠️ **OUTDATED — superseded by [project-overview-for-client.md](./project-overview-for-client.md). Do not send this file to the client.**
+> Several statements below are no longer true: videos moved from WordPress to private AWS S3 + CloudFront; prices are stored and charged in USD (not displayed in ₹); and the platform now sends a full set of automated emails via Resend. Razorpay, Google sign-in, coupons, Spin-to-Win, support tickets, reviews, the teacher directory and the blog are all missing from it entirely.
+
 # Hariom Online LMS — Project Status & Roadmap
 
 **Prepared for:** Hariom Yoga Vidya School, Rishikesh

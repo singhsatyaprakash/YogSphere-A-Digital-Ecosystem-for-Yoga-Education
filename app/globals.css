@@ -95,6 +95,13 @@ body {
   }
 }
 
+/* reCAPTCHA v3 badge. It pins itself bottom-right, directly under the floating
+   WhatsApp button, so it is hidden. Google permits this only if the page shows
+   the "protected by reCAPTCHA" disclosure instead — see ContactForm.tsx. */
+.grecaptcha-badge {
+  visibility: hidden;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

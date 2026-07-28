@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { dbConnect } from "@/lib/db";
 import { ContactSubmission } from "@/models/ContactSubmission";
-import { confirmContactCode } from "@/lib/verification";
+import { verifyRecaptcha } from "@/lib/recaptcha";
 import { sendContactNotificationEmail } from "@/lib/email";
 
 const ContactSchema = z.object({
@@ -10,14 +10,13 @@ const ContactSchema = z.object({
   email: z.string().trim().email("Invalid email"),
   phone: z.string().trim().min(6, "Enter a valid phone number").max(30),
   message: z.string().trim().max(5000).optional(),
-  code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code"),
+  recaptchaToken: z.string().trim().min(1, "Verification failed"),
 });
 
-const codeMessages: Record<string, string> = {
-  invalid: "That code is incorrect. Please check and try again.",
-  expired: "That code has expired. Request a new one.",
-  too_many_attempts: "Too many attempts. Request a new code.",
-};
+// Shown for every reCAPTCHA rejection. Deliberately vague: telling a spammer
+// their score was too low tells them exactly what to tune.
+const RECAPTCHA_ERROR =
+  "We couldn't verify that you're human. Please refresh the page and try again.";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -35,14 +34,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const { name, email, phone, message, code } = parsed.data;
+  const { name, email, phone, message, recaptchaToken } = parsed.data;
 
-  const result = await confirmContactCode(email, code);
-  if (!result.ok) {
-    return NextResponse.json(
-      { error: codeMessages[result.reason] ?? "Verification failed", reason: result.reason },
-      { status: 400 }
-    );
+  const captcha = await verifyRecaptcha(recaptchaToken, "contact_form");
+  if (!captcha.ok) {
+    console.error("Contact form reCAPTCHA rejected:", captcha.reason);
+    return NextResponse.json({ error: RECAPTCHA_ERROR }, { status: 400 });
   }
 
   await dbConnect();

@@ -18,7 +18,7 @@ const VerificationCodeSchema = new Schema(
     },
     purpose: {
       type: String,
-      enum: ["email_verify", "password_reset", "contact_verify", "device_takeover"],
+      enum: ["email_verify", "password_reset", "device_takeover"],
       default: "email_verify",
       required: true,
     },

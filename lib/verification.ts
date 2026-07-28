@@ -6,7 +6,6 @@ import { VerificationCode } from "@/models/VerificationCode";
 import {
   sendVerificationEmail,
   sendPasswordResetEmail,
-  sendContactCodeEmail,
   sendDeviceTakeoverEmail,
 } from "@/lib/email";
 
@@ -17,7 +16,6 @@ const MAX_ATTEMPTS = 5;
 export type CodePurpose =
   | "email_verify"
   | "password_reset"
-  | "contact_verify"
   | "device_takeover";
 
 /** Cryptographically-random zero-padded 6-digit code. */
@@ -66,8 +64,6 @@ export async function issueCode(
 
   if (purpose === "password_reset") {
     await sendPasswordResetEmail(normalized, code);
-  } else if (purpose === "contact_verify") {
-    await sendContactCodeEmail(normalized, code);
   } else if (purpose === "device_takeover") {
     await sendDeviceTakeoverEmail(normalized, code);
   } else {
@@ -174,25 +170,6 @@ export async function confirmDeviceTakeover(
   await dbConnect();
 
   const result = await verifyCodeDoc(normalized, code, "device_takeover");
-  if (!result.ok) return result;
-
-  await VerificationCode.deleteOne({ _id: result.id });
-  return { ok: true };
-}
-
-/**
- * Validate a contact-form verification code. Unlike `confirmCode`, this does NOT
- * touch any `User` (contact submitters may not have an account) — it simply
- * proves the submitter controls the email. On success the code is consumed.
- */
-export async function confirmContactCode(
-  email: string,
-  code: string
-): Promise<ConfirmResult> {
-  const normalized = email.toLowerCase().trim();
-  await dbConnect();
-
-  const result = await verifyCodeDoc(normalized, code, "contact_verify");
   if (!result.ok) return result;
 
   await VerificationCode.deleteOne({ _id: result.id });
