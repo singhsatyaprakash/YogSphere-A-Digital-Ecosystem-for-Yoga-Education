@@ -92,7 +92,7 @@ Everything the platform depends on, what it does, and what it costs you. **Accou
 |---|---|---|
 | **Auth.js** | The sign-in system itself. Runs inside the platform — no external account or fee. | Included. |
 | **Google Sign-In (OAuth)** | Lets students sign in with their Google account instead of a password. | You own (Google Cloud project). Free. |
-| **Resend** | Sends every automated email: email verification, password reset, new-device sign-in code, purchase confirmation, support replies, and the contact-form notification to your inbox. Requires your sending domain to be verified. | You own. Free tier, then paid by volume. |
+| **Gmail SMTP** | Sends every automated email: email verification, password reset, new-device sign-in code, purchase confirmation, support replies, and the contact-form notification to your inbox. Uses Nodemailer with Gmail SMTP. | You own a Google account. |
 
 ### Content & marketing
 
@@ -147,7 +147,7 @@ No SMS provider (all one-time codes go by email), no Stripe, no Cloudinary or Bu
 2. **AWS** — an account with an S3 bucket, a CloudFront distribution, and access keys. (Already configured; ownership should be transferred to the school.)
 3. **PayPal Business** — live credentials. (Already live.)
 4. **Razorpay** — only if you want ₹ checkout. Live keys, plus a USD→INR rate set in Settings.
-5. **Resend** — an account with your sending domain verified, so emails come from your address and don't land in spam.
+5. **Gmail SMTP** — a Google account with 2-Step Verification enabled and an App Password configured as `SMTP_PASS`. Configure `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_SECURE=true`, and `SMTP_USER` with the Gmail address. `SMTP_FROM_NAME` controls the sender display name.
 6. **Google** — a Cloud project for Sign-In, plus your Analytics, Tag Manager and reCAPTCHA accounts.
 7. **Course content** — final videos, descriptions, prices, instructor names and photos. *The courses currently on the site are placeholders used for building and testing.*
 8. **School details** — certificate signatory name and title, support email and phone, and your social media links.

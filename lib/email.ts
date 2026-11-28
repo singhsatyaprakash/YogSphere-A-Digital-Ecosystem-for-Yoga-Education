@@ -1,18 +1,9 @@
-import { Resend } from "resend";
+import { sendEmail as sendSmtpEmail } from "./mailer";
 
 /**
- * Central transactional-email helper (Resend).
- * Env: RESEND_API_KEY, RESEND_EMAIL (from address), RESEND_FROM_NAME.
+ * Central transactional-email helper.
+ * SMTP settings are read by lib/mailer.ts.
  */
-const apiKey = process.env.RESEND_API_KEY;
-const fromEmail = process.env.RESEND_EMAIL;
-const fromName = process.env.RESEND_FROM_NAME || "Hariom";
-
-const resend = apiKey ? new Resend(apiKey) : null;
-
-function fromHeader() {
-  return fromEmail ? `${fromName} <${fromEmail}>` : undefined;
-}
 
 const PLUM = "#734875";
 const GOLD = "#c89b3c";
@@ -62,35 +53,17 @@ function codeEmailHtml(heading: string, intro: string, code: string) {
 </html>`;
 }
 
-/** Low-level send. Throws if Resend isn't configured or the send fails. */
+/** Low-level send. Throws if SMTP isn't configured or the send fails. */
 async function sendEmail(opts: {
   to: string;
   subject: string;
   html: string;
   text: string;
 }) {
-  if (!resend) {
-    throw new Error("RESEND_API_KEY is not set");
-  }
-  const from = fromHeader();
-  if (!from) {
-    throw new Error("RESEND_EMAIL is not set");
-  }
-
-  const { error } = await resend.emails.send({
-    from,
-    to: opts.to,
-    subject: opts.subject,
-    html: opts.html,
-    text: opts.text,
-  });
-
-  if (error) {
-    throw new Error(`Resend failed: ${error.message}`);
-  }
+  await sendSmtpEmail(opts);
 }
 
-/** Send a code email. Throws if Resend isn't configured or the send fails. */
+/** Send a code email. Throws if SMTP isn't configured or the send fails. */
 async function sendCodeEmail(opts: {
   to: string;
   subject: string;
@@ -267,7 +240,7 @@ function ticketReplyEmailHtml(opts: {
 
 /**
  * Notify a student that an admin replied to their support ticket. Throws if
- * Resend isn't configured or the send fails — callers should treat email as
+ * SMTP isn't configured or the send fails — callers should treat email as
  * best-effort and not block the reply on it.
  */
 export async function sendTicketReplyEmail(
@@ -293,7 +266,7 @@ export async function sendTicketReplyEmail(
 }
 
 /**
- * Confirm a completed course purchase / enrollment. Throws if Resend isn't
+ * Confirm a completed course purchase / enrollment. Throws if SMTP isn't
  * configured or the send fails — callers should treat email as best-effort and
  * not block the purchase on it.
  */
@@ -388,7 +361,7 @@ function contactNotificationEmailHtml(opts: {
 /**
  * Notify the site's contact inbox of a new (email-verified) contact-form
  * submission. Recipient is `CONTACT_NOTIFICATION_EMAIL`. Throws if that or
- * Resend is unconfigured — callers treat email as best-effort and must not
+ * SMTP is unconfigured — callers treat email as best-effort and must not
  * block saving the submission on it.
  */
 export async function sendContactNotificationEmail(opts: {
