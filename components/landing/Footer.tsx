@@ -141,8 +141,8 @@ export function Footer() {
               Contact
             </p>
             <ul className="space-y-2.5 text-[13px]">
-              <li>WhatsApp: +91 92864 77047</li>
-              <li>info@hariomyogavidyaschool.com</li>
+              <li>WhatsApp: +91 9999 8888 77</li>
+              <li>info@yogavidyaschool.com</li>
               <li>Tapovan, Rishikesh, India</li>
             </ul>
           </div>
@@ -161,7 +161,7 @@ export function Footer() {
             ))}
           </nav>
           <div className="flex flex-col items-center justify-between gap-2 text-[12px] sm:flex-row">
-            <p>© 2026 Hariom Yoga Vidya School. All rights reserved.</p>
+            <p>© 2026 YogSphere Yoga Vidya School. All rights reserved.</p>
             <p>Yoga Alliance Registered School · RYS 200</p>
           </div>
         </div>

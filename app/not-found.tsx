@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-cream px-4 text-center">
       <p className="mb-2 text-[19px] font-bold text-navy">
-        Hariom <span className="text-plum">Online</span>
+        YogSphere <span className="text-plum">Online</span>
       </p>
       <h1 className="mb-2 text-[64px] font-bold leading-none text-navy">404</h1>
       <p className="mb-7 max-w-sm text-[14px] text-ink-muted">

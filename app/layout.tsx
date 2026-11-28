@@ -39,11 +39,11 @@ export const metadata: Metadata = {
   // Each public page sets its own canonical instead.
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "Hariom Online — Yoga Teacher Training from Rishikesh",
-    template: "%s | Hariom Online",
+    default: "YogSphere Online — Yoga Teacher Training from Rishikesh",
+    template: "%s | YogSphere Online",
   },
   description:
-    "Become a certified yoga teacher, anywhere in the world. Yoga Alliance recognized teacher training courses from Hariom Yoga Vidya School, Rishikesh.",
+    "Become a certified yoga teacher, anywhere in the world. Yoga Alliance recognized teacher training courses from YogSphere Yoga Vidya School, Rishikesh.",
 };
 
 export default function RootLayout({

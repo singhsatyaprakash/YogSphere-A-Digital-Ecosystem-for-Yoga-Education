@@ -18,7 +18,7 @@ function codeEmailHtml(heading: string, intro: string, code: string) {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(15,20,35,0.06);">
             <tr>
               <td style="background:${PLUM};padding:28px 32px;">
-                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hariom Online</div>
+                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">YogSphere Online</div>
                 <div style="color:#e9dcea;font-size:13px;margin-top:2px;">Yoga Vidya School</div>
               </td>
             </tr>
@@ -41,7 +41,7 @@ function codeEmailHtml(heading: string, intro: string, code: string) {
             <tr>
               <td style="padding:16px 32px 28px;border-top:1px solid #f0eaf0;">
                 <p style="margin:0;font-size:12px;color:#a49aa8;">
-                  Hariom Yoga Vidya School · <span style="color:${GOLD};">Hariom</span> 🙏
+                  YogSphere Yoga Vidya School · <span style="color:${GOLD};">YogSphere</span> 🙏
                 </p>
               </td>
             </tr>
@@ -84,12 +84,12 @@ async function sendCodeEmail(opts: {
 export async function sendVerificationEmail(to: string, code: string) {
   await sendCodeEmail({
     to,
-    subject: `Your Hariom verification code: ${code}`,
+    subject: `Your YogSphere verification code: ${code}`,
     heading: "Verify your email",
     intro:
       "Namaste! Use the code below to confirm your email address and activate your account.",
     code,
-    text: `Your Hariom verification code is ${code}. It expires in 10 minutes.`,
+    text: `Your YogSphere verification code is ${code}. It expires in 10 minutes.`,
   });
 }
 
@@ -97,12 +97,12 @@ export async function sendVerificationEmail(to: string, code: string) {
 export async function sendPasswordResetEmail(to: string, code: string) {
   await sendCodeEmail({
     to,
-    subject: `Your Hariom password reset code: ${code}`,
+    subject: `Your YogSphere password reset code: ${code}`,
     heading: "Reset your password",
     intro:
       "We received a request to reset your password. Use the code below to set a new one.",
     code,
-    text: `Your Hariom password reset code is ${code}. It expires in 10 minutes.`,
+    text: `Your YogSphere password reset code is ${code}. It expires in 10 minutes.`,
   });
 }
 
@@ -110,12 +110,12 @@ export async function sendPasswordResetEmail(to: string, code: string) {
 export async function sendDeviceTakeoverEmail(to: string, code: string) {
   await sendCodeEmail({
     to,
-    subject: `Your Hariom sign-in code: ${code}`,
+    subject: `Your YogSphere sign-in code: ${code}`,
     heading: "Sign in on a new device",
     intro:
       "Your account is currently signed in on another device. Use the code below to sign out that device and continue here. If this wasn't you, change your password.",
     code,
-    text: `Your Hariom sign-in code is ${code}. It signs out your other device and expires in 10 minutes. If this wasn't you, change your password.`,
+    text: `Your YogSphere sign-in code is ${code}. It signs out your other device and expires in 10 minutes. If this wasn't you, change your password.`,
   });
 }
 
@@ -141,7 +141,7 @@ function purchaseEmailHtml(opts: {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(15,20,35,0.06);">
             <tr>
               <td style="background:${PLUM};padding:28px 32px;">
-                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hariom Online</div>
+                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">YogSphere Online</div>
                 <div style="color:#e9dcea;font-size:13px;margin-top:2px;">Yoga Vidya School</div>
               </td>
             </tr>
@@ -171,7 +171,7 @@ function purchaseEmailHtml(opts: {
             <tr>
               <td style="padding:16px 32px 28px;border-top:1px solid #f0eaf0;">
                 <p style="margin:0;font-size:12px;color:#a49aa8;">
-                  Hariom Yoga Vidya School · <span style="color:${GOLD};">Hariom</span> 🙏
+                  YogSphere Yoga Vidya School · <span style="color:${GOLD};">YogSphere</span> 🙏
                 </p>
               </td>
             </tr>
@@ -198,7 +198,7 @@ function ticketReplyEmailHtml(opts: {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(15,20,35,0.06);">
             <tr>
               <td style="background:${PLUM};padding:28px 32px;">
-                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hariom Online</div>
+                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">YogSphere Online</div>
                 <div style="color:#e9dcea;font-size:13px;margin-top:2px;">Yoga Vidya School</div>
               </td>
             </tr>
@@ -226,7 +226,7 @@ function ticketReplyEmailHtml(opts: {
             <tr>
               <td style="padding:16px 32px 28px;border-top:1px solid #f0eaf0;">
                 <p style="margin:0;font-size:12px;color:#a49aa8;">
-                  Hariom Yoga Vidya School · <span style="color:${GOLD};">Hariom</span> 🙏
+                  YogSphere Yoga Vidya School · <span style="color:${GOLD};">YogSphere</span> 🙏
                 </p>
               </td>
             </tr>
@@ -254,7 +254,7 @@ export async function sendTicketReplyEmail(
       : opts.replyPreview;
   await sendEmail({
     to,
-    subject: `Re: ${opts.subject} — Hariom Support`,
+    subject: `Re: ${opts.subject} — YogSphere Support`,
     html: ticketReplyEmailHtml({
       name,
       subject: opts.subject,
@@ -277,7 +277,7 @@ export async function sendPurchaseConfirmationEmail(
   const name = opts.name?.trim() || "Yogi";
   await sendEmail({
     to,
-    subject: `You're enrolled in ${opts.courseTitle} — Hariom Online`,
+    subject: `You're enrolled in ${opts.courseTitle} — YogSphere Online`,
     html: purchaseEmailHtml({
       name,
       courseTitle: opts.courseTitle,
@@ -325,7 +325,7 @@ function contactNotificationEmailHtml(opts: {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(15,20,35,0.06);">
             <tr>
               <td style="background:${PLUM};padding:28px 32px;">
-                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">Hariom Online</div>
+                <div style="color:#ffffff;font-size:20px;font-weight:600;letter-spacing:0.3px;">YogSphere Online</div>
                 <div style="color:#e9dcea;font-size:13px;margin-top:2px;">Yoga Vidya School</div>
               </td>
             </tr>
@@ -346,7 +346,7 @@ function contactNotificationEmailHtml(opts: {
             <tr>
               <td style="padding:16px 32px 28px;border-top:1px solid #f0eaf0;">
                 <p style="margin:0;font-size:12px;color:#a49aa8;">
-                  Hariom Yoga Vidya School · <span style="color:${GOLD};">Hariom</span> 🙏
+                  YogSphere Yoga Vidya School · <span style="color:${GOLD};">YogSphere</span> 🙏
                 </p>
               </td>
             </tr>

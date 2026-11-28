@@ -46,7 +46,7 @@ export default function ThankYouPage() {
         <PageHero
           eyebrow="Thank You"
           title="Message Received"
-          subtitle="Thank you for reaching out to Hariom Yoga Vidya School. Your message is with our team and we'll get back to you soon."
+          subtitle="Thank you for reaching out to YogSphere Yoga Vidya School. Your message is with our team and we'll get back to you soon."
         />
 
         <section className="mx-auto max-w-[820px] px-5 py-20 md:px-8 md:py-24">

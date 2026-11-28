@@ -6,7 +6,7 @@ import { LegalDoc } from "@/components/legal/LegalDoc";
 export const metadata: Metadata = {
   title: "Cookie Policy",
   description:
-    "How Hariom Yoga Vidya School uses cookies and similar technologies on its online yoga school.",
+    "How YogSphere Yoga Vidya School uses cookies and similar technologies on its online yoga school.",
   alternates: { canonical: "/cookie-policy" },
 };
 
@@ -20,7 +20,7 @@ export default function CookiePolicyPage() {
       />
       <LegalDoc lastUpdated="19 July 2026">
         <p>
-          This Cookie Policy explains how Hariom Yoga Vidya School (&ldquo;Hariom
+          This Cookie Policy explains how YogSphere Yoga Vidya School (&ldquo;YogSphere
           Online&rdquo;) uses cookies and similar technologies when you use our
           website. It should be read together with our{" "}
           <Link href="/privacy-policy">Privacy Policy</Link>.

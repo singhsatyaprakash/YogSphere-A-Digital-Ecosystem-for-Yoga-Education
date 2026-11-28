@@ -7,7 +7,7 @@ import { Reveal } from "./Reveal";
 const STORIES = [
   {
     quote:
-      "I trained with Hariom online from London and the depth was incredible. The teachers treat you like family — I now teach at two studios here.",
+      "I trained with YogSphere online from London and the depth was incredible. The teachers treat you like family — I now teach at two studios here.",
     name: "Emma Wilson",
     country: "United Kingdom",
     photo: "student-1",

@@ -8,7 +8,7 @@ import { SectionHead } from "./SectionHead";
 const HOME_FAQS: { q: string; a: string }[] = [
   {
     q: "Is this online yoga teacher training certificate recognized by Yoga Alliance?",
-    a: "Yes. Hariom Yoga Vidya School is a Yoga Alliance Registered School (RYS 200), and our 100, 200, and 300-hour online courses follow the same curriculum standards as our in-person Rishikesh training.",
+    a: "Yes. YogSphere Yoga Vidya School is a Yoga Alliance Registered School (RYS 200), and our 100, 200, and 300-hour online courses follow the same curriculum standards as our in-person Rishikesh training.",
   },
   {
     q: "Do I need to attend live classes, or can I learn at my own pace?",
@@ -16,7 +16,7 @@ const HOME_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "How is online training different from training in Rishikesh?",
-    a: "The curriculum, teachers, and certification are the same authentic training our Rishikesh school has taught for 15+ years — online simply removes the need to travel. If you'd prefer an immersive, in-person experience, our residential courses remain available at hariomyogavidyaschool.com.",
+    a: "The curriculum, teachers, and certification are the same authentic training our Rishikesh school has taught for 15+ years — online simply removes the need to travel. If you'd prefer an immersive, in-person experience, our residential courses remain available at our in-person school.",
   },
   {
     q: "What do I need to get started?",

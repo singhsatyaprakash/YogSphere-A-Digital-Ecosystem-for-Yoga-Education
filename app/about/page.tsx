@@ -13,7 +13,7 @@ import { FloatingWhatsApp } from "@/components/landing/FloatingWhatsApp";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Hariom Yoga Vidya School — rooted in tradition, transforming lives through yoga. 15+ years of authentic teaching from Tapovan, Rishikesh, with 3,000+ students trained worldwide.",
+    "YogSphere Yoga Vidya School — rooted in tradition, transforming lives through yoga. 15+ years of authentic teaching from Tapovan, Rishikesh, with 3,000+ students trained worldwide.",
   alternates: { canonical: "/about" },
 };
 
@@ -96,7 +96,7 @@ export default function AboutPage() {
             <div className="space-y-5 text-center text-[15px] leading-relaxed text-ink-soft">
               <p>
                 Founded more than fifteen years ago and inspired by the ancient
-                teachings of the Himalayan yogis, Hariom Yoga Vidya School was
+                teachings of the Himalayan yogis, YogSphere Yoga Vidya School was
                 born from a simple vision: to create a space where seekers could
                 come to heal, grow and discover their true selves.
               </p>

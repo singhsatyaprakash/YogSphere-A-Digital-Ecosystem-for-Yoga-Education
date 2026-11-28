@@ -59,8 +59,10 @@ Online learning platform for **Hariom Yoga Vidya School, Rishikesh**. Students r
 
 ## How payments work
 
-- Course prices are stored, charged, and displayed in **USD**.
-- Server-side flow: `create-order` (reads the course's USD price from the DB) → PayPal buttons → `capture-order` (verifies captured amount + currency before granting access). Enrollment = a `Purchase` document with `status: "completed"`.
+- Course prices and payment reporting use **USD**. Students can pay with PayPal or, when configured, Razorpay in INR. Both gateways recalculate the course price, coupon and platform fee on the server before creating an order.
+- A purchase grants access only after the server verifies the provider payment and marks its `Purchase` record `completed`. PayPal capture and Razorpay signature/captured-amount verification are handled server-side.
+- MongoDB stores payment records and course entitlements; actual funds are processed and settled by the provider into the merchant's provider account. The application does not hold a wallet or report a bank balance.
+- See [the detailed payment workflow](docs/payments/README.md) for the student journey, API routes, amount calculations, persistence fields, payment states, configuration, and current limitations.
 
 ## Certificates
 

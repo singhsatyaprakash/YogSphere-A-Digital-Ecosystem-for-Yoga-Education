@@ -6,7 +6,7 @@ import { LegalDoc } from "@/components/legal/LegalDoc";
 export const metadata: Metadata = {
   title: "Refund & Cancellation Policy",
   description:
-    "Refund and cancellation terms for online courses purchased from Hariom Yoga Vidya School.",
+    "Refund and cancellation terms for online courses purchased from YogSphere Yoga Vidya School.",
   alternates: { canonical: "/refund-policy" },
 };
 
@@ -21,7 +21,7 @@ export default function RefundPolicyPage() {
       <LegalDoc lastUpdated="19 July 2026">
         <p>
           This policy explains when refunds are available for online courses
-          purchased from Hariom Yoga Vidya School (&ldquo;Hariom Online&rdquo;).
+          purchased from YogSphere Yoga Vidya School (&ldquo;YogSphere Online&rdquo;).
           Because our courses are <strong>digital products</strong> delivered
           instantly, please read this carefully before you buy.
         </p>

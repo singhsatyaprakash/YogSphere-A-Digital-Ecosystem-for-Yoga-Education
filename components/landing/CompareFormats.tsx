@@ -16,7 +16,7 @@ const ROWS: { label: string; online: string; residential: string }[] = [
   {
     label: "Starting price",
     online: "$299 (100-Hour)",
-    residential: "Visit hariomyogavidyaschool.com",
+    residential: "Visit our in-person school",
   },
   {
     label: "Certification",

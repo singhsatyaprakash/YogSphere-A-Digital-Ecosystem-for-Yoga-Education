@@ -22,7 +22,7 @@ export const LANDING_IMAGES = {
     // Cropped to ~1.2 landscape so the whole graduating group stays in frame at
     // every breakpoint — see the hero image heights in components/landing/Hero.tsx.
     src: "/images/hero-images/hero-main.jpeg",
-    alt: "Graduating students of Hariom Yoga Vidya School holding their teacher training certificates, with the Himalayan foothills of Rishikesh behind them",
+    alt: "Graduating students of YogSphere Yoga Vidya School holding their teacher training certificates, with the Himalayan foothills of Rishikesh behind them",
   },
   cta: {
     src: "/images/cta.jpg",
@@ -43,15 +43,15 @@ export const LANDING_IMAGES = {
 export const INSTRUCTOR_IMAGES: Record<string, LandingImage> = {
   "teacher-1": {
     src: "/images/teachers/Yogi-Pramod-Sahoo.png",
-    alt: "Portrait of Yogi Pramod Sahoo, yoga teacher at Hariom Yoga Vidya School",
+    alt: "Portrait of Yogi Pramod Sahoo, yoga teacher at YogSphere Yoga Vidya School",
   },
   "teacher-2": {
     src: "/images/teachers/Yogi-Kusagra-img.webp",
-    alt: "Portrait of Yogi Kushagra, yoga teacher at Hariom Yoga Vidya School",
+    alt: "Portrait of Yogi Kushagra, yoga teacher at YogSphere Yoga Vidya School",
   },
   "teacher-3": {
     src: "/images/teachers/Yogi-Lakhi-Ram-img.webp",
-    alt: "Portrait of Yogi Lakhi Ram, yoga teacher at Hariom Yoga Vidya School",
+    alt: "Portrait of Yogi Lakhi Ram, yoga teacher at YogSphere Yoga Vidya School",
   },
 };
 

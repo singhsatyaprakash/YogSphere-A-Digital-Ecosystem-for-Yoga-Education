@@ -10,7 +10,7 @@ import { BlogGrid } from "@/components/blog/BlogGrid";
 export const metadata: Metadata = {
   title: "Blog",
   description:
-    "Writing from Hariom Yoga Vidya School — practice notes, philosophy, pranayama and Ayurveda from our teachers in Rishikesh.",
+    "Writing from YogSphere Yoga Vidya School — practice notes, philosophy, pranayama and Ayurveda from our teachers in Rishikesh.",
   alternates: { canonical: "/blog" },
 };
 

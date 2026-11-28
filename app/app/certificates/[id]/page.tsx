@@ -55,7 +55,7 @@ export default async function CertificateSheetPage({
       <div className="rounded-[4px] border-[3px] border-plum bg-white p-2 shadow-card-lg">
         <div className="border border-sand px-8 py-12 text-center md:px-16">
           <p className="mb-1 text-[20px] font-bold text-navy">
-            Hariom <span className="text-plum">Online</span>
+            YogSphere <span className="text-plum">Online</span>
           </p>
           <p className="mb-8 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-muted">
             {settings.schoolName} · Tapovan, Rishikesh
@@ -98,7 +98,7 @@ export default async function CertificateSheetPage({
 
           <div className="mx-auto max-w-[240px] border-t border-ink-muted/40 pt-2">
             <p className="text-[13.5px] font-semibold text-navy">
-              {settings.certificateSignatoryName || "Hariom Yoga Vidya School"}
+              {settings.certificateSignatoryName || "YogSphere Yoga Vidya School"}
             </p>
             <p className="text-[11px] text-ink-muted">
               {settings.certificateSignatoryTitle || "Director"}
