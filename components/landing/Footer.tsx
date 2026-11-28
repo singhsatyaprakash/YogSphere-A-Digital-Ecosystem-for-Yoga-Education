@@ -56,10 +56,10 @@ export function Footer() {
         <div className="grid gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <p className="mb-3 font-serif text-[22px] font-semibold text-white">
-              Hariom <span className="text-plum-soft">Online</span>
+              YogSphere <span className="text-plum-soft">Online</span>
             </p>
             <p className="mb-5 max-w-[300px] text-[13px] leading-relaxed">
-              The online school of Hariom Yoga Vidya School, Tapovan,
+              The online school of YogSphere - Yoga Vidya School, Tapovan,
               Rishikesh. Authentic yoga teacher training — anywhere in the
               world.
             </p>
@@ -107,7 +107,10 @@ export function Footer() {
             <ul className="space-y-2.5 text-[13px]">
               {PROGRAMS.map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className="transition-colors hover:text-plum">
+                  <Link
+                    href={l.href}
+                    className="transition-colors hover:text-plum"
+                  >
                     {l.label}
                   </Link>
                 </li>
@@ -122,7 +125,10 @@ export function Footer() {
             <ul className="space-y-2.5 text-[13px]">
               {PLATFORM.map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className="transition-colors hover:text-plum">
+                  <Link
+                    href={l.href}
+                    className="transition-colors hover:text-plum"
+                  >
                     {l.label}
                   </Link>
                 </li>

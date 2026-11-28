@@ -7,6 +7,7 @@ interface MongooseCache {
   promise: Promise<typeof mongoose> | null;
 }
 
+//to prevent creating multiple MongoDB connections...
 declare global {
   var _mongoose: MongooseCache | undefined;
 }
@@ -22,7 +23,7 @@ export async function dbConnect() {
   if (!cached.promise) {
     cached.promise = mongoose.connect(MONGODB_URI, {
       bufferCommands: false,
-      dbName: "hariom_lms"
+      dbName: "YogSphere"
     });
   }
   try {

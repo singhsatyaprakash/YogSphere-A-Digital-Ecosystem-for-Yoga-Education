@@ -28,6 +28,7 @@ import { FloatingWhatsApp } from "@/components/landing/FloatingWhatsApp";
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
+
 import { CoursePromoPopup } from "@/components/landing/CoursePromoPopup";
 import { SpinWheelOffer } from "@/components/landing/SpinWheelOffer";
 
@@ -70,6 +71,7 @@ async function getPreviewLesson(): Promise<SamplePreview | null> {
   }
 }
 
+// Landing Page....
 export default async function LandingPage() {
   const [courses, preview] = await Promise.all([
     getPublishedCourses(),

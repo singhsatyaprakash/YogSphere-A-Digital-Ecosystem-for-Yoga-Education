@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Input, Field } from "@/components/ui/Input";
@@ -76,8 +76,9 @@ export function AuthForm({
       ...(otp ? { otp } : {}),
     });
     if (res?.error) return false;
+    const session = await getSession();
     onSuccess?.();
-    router.push(callbackUrl);
+    router.push(session?.user?.role === "admin" ? "/admin" : callbackUrl);
     router.refresh();
     return true;
   }
@@ -227,7 +228,8 @@ export function AuthForm({
 
   async function handleGoogle() {
     setError(null);
-    await signIn("google", { callbackUrl });
+    const loginCallback = `/login?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+    await signIn("google", { callbackUrl: loginCallback });
   }
 
   async function requestResetCode(target: string) {

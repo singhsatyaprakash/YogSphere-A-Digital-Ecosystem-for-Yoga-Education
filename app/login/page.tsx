@@ -21,7 +21,16 @@ export default async function LoginPage({
   const { callbackUrl, tab, reason } = await searchParams;
   const session = await auth();
   if (session?.user) {
-    redirect(session.user.role === "admin" ? "/admin" : "/app");
+    if (session.user.role === "admin") redirect("/admin");
+
+    const destination = callbackUrl
+      ? new URL(callbackUrl, "http://localhost")
+      : new URL("/app", "http://localhost");
+    redirect(
+      destination.origin === "http://localhost"
+        ? `${destination.pathname}${destination.search}${destination.hash}`
+        : "/app"
+    );
   }
 
   return (

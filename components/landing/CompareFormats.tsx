@@ -45,7 +45,7 @@ export function CompareFormats() {
             <tr className="bg-navy text-white">
               <th className="px-5 py-4 font-serif text-[14px] font-medium">Feature</th>
               <th className="px-5 py-4 font-serif text-[14px] font-medium">
-                Online — Hariom Online
+                Online — YogSphere Online
               </th>
               <th className="px-5 py-4 font-serif text-[14px] font-medium">
                 Residential — Rishikesh
